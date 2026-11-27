@@ -125,8 +125,12 @@ Versions follow `MAJOR.MINOR.PATCH`.
 
 5. The tag starts the Release workflow (`.github/workflows/release.yml`): it runs `mvn verify`,
    packages Boussole with its own Java on Linux, macOS and Windows (`bin/package`), and
-   publishes the GitHub release with its section of the changelog and the three archives.
-   Check that it's green in the Actions tab.
+   prepares the GitHub release with its section of the changelog and the three archives, as a
+   **draft** that only the maintainer sees. Check that it's green in the Actions tab.
+
+6. Publish the draft: on the Releases page of the repository, open the draft of the tag, check
+   its notes and its three archives, then *Publish release*. Until then, nobody can download
+   the version.
 
    `bin/package` also works by hand, after `mvn package`, for the system it runs on. It needs a
    JDK whose files the system did not change, such as Temurin, in `JAVA_HOME`: the JDK of some
