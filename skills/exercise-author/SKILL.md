@@ -28,8 +28,9 @@ where each missing step is a choice among plausible ones, the wrong options bein
 Typed answers are short and precise: a value, a keyword, an address. Use `free` only for
 reasoning nothing else can check, such as writing a whole model.
 
-Options of a choice gap and right-hand sides of a `match` show in drop-down lists, which cannot
-draw maths: write them in plain text with Unicode (`≤`, `x₁`, `u²`), never `$…$`.
+Options of a choice gap and right-hand sides of a `match` draw maths like the statement: write
+`$T_r^j \le 0$`, never `T_r^j ≤ 0` (the learner would read the `_` and `^`). A bar inside a
+formula has no spaces around it (`$|x|$`) or is `\mid`: ` | ` separates the options.
 
 ## Statements
 

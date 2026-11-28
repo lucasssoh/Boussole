@@ -4,6 +4,11 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 also get a code name, minor ones their date; patch releases have neither. Until `1.0.0`, a
 minor release may break things and says so.
 
+## Unreleased
+
+### Fixed
+- **Maths in drop-down lists:** the options of a list, in a fill-in-the-blank or a matching question, now show their formulas drawn, as the statement does, instead of `T_r^j` written out. The units of a gap and the answer shown under a wrong gap draw their maths too, as does the chapter name on the first step. The playbooks now ask agents to write these options between dollars, like any other formula.
+
 ## 0.5.0 (November 27 2026)
 
 ### Added

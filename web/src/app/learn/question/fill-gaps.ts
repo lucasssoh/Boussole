@@ -2,25 +2,29 @@ import { ApplicationRef, ComponentRef, WritableSignal, createComponent } from '@
 import { CheckedItem, FillGapInput } from '../../core/api';
 import { ChoiceMenuComponent } from '../../shared/choice-menu.component';
 import { iconSvg } from '../../shared/icon.component';
+import { MarkdownRenderer } from '../../shared/markdown-renderer';
 
 /**
  * The fields of a fill exercise, placed where its statement has [[N]]: a drop-down list for a
  * choice gap, a short field otherwise. They sit inside rendered Markdown, so a short field is a
  * plain DOM element and a list a component created by hand; what the learner gives is kept in
- * {@link values}.
+ * {@link values}. A unit and an expected value may hold maths, like the options of a list.
  */
 export class FillGaps {
   private marks: CheckedItem[] = [];
   private locked = false;
   private expected: Readonly<Record<string, string>> = {};
   private menus: ComponentRef<ChoiceMenuComponent>[] = [];
+  private readonly renderer: MarkdownRenderer;
 
   constructor(
     private readonly gaps: FillGapInput[],
     readonly values: WritableSignal<Readonly<Record<number, string>>>,
     private readonly onEnter: () => void,
     private readonly app: ApplicationRef,
-  ) {}
+  ) {
+    this.renderer = app.injector.get(MarkdownRenderer);
+  }
 
   /** Replaces the gap markers of rendered Markdown by fields, keeping what was already given. */
   mountIn(root: HTMLElement): void {
@@ -30,7 +34,7 @@ export class FillGaps {
       if (gap) {
         holder.replaceChildren(this.field(gap));
         if (gap.unit) {
-          holder.append(Object.assign(document.createElement('span'), { className: 'unit', textContent: ` ${gap.unit}` }));
+          holder.append(' ', Object.assign(document.createElement('span'), { className: 'unit', innerHTML: this.renderer.renderInline(gap.unit) }));
         }
       }
     }
@@ -110,8 +114,7 @@ export class FillGaps {
       if (this.expected[key] !== undefined && mark?.correct !== true) {
         const expected = document.createElement('span');
         expected.className = 'expected';
-        expected.innerHTML = iconSvg('arrow-right', 14);
-        expected.append(` ${this.expected[key]}`);
+        expected.innerHTML = `${iconSvg('arrow-right', 14)} ${this.renderer.renderInline(this.expected[key])}`;
         holder.append(expected);
       }
     }

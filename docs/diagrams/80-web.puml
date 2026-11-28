@@ -139,6 +139,7 @@ SessionPageComponent --> TrackLanguagesComponent : switch, same place
 QuestionFooterComponent ..> IconComponent : hint, arrows
 FillGaps ..> IconComponent : iconSvg()
 FillGaps ..> ChoiceMenuComponent : a choice gap
+FillGaps ..> MarkdownRenderer : units, expected values
 ExerciseBlockComponent --> ChoiceMenuComponent : pairs
 CoursePageComponent --> LearnFacade
 CoursePageComponent --> CourseMapComponent : the map

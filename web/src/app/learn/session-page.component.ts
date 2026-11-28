@@ -96,7 +96,7 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
           @switch (shown.kind) {
             @case ('start') {
               <p class="eyebrow">
-                <span class="chapter-pill" [style.--tint]="chapterTint()"><span class="map-dot" aria-hidden="true"></span>{{ current.chapterTitle }}</span>
+                <span class="chapter-pill" [style.--tint]="chapterTint()"><span class="map-dot" aria-hidden="true"></span><app-rich-text [text]="current.chapterTitle" /></span>
                 <span class="tag" [class]="current.kind">{{ 'kind.' + current.kind | transloco }}</span>
                 {{ (timed() ? 'course.timed' : 'course.estimate') | transloco: { minutes: current.duration } }}
               </p>

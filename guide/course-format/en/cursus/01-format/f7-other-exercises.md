@@ -34,7 +34,8 @@ written_by:
 - The gaps of the statement and those of the answer match one to one (`F023` otherwise).
 - A gap may sit in code, inline or in a block, to complete a command or a line of a program:
   `` `ip [[1]] show` ``. Outside the statement of a fill exercise, `[[1]]` shows as written.
-- A list cannot show maths: write its options in plain text, with `≤` or `x²` rather than `$…$`.
+- The options of a list show maths as the statement does: write `$T_r^j \le 0$`, not `T_r^j ≤ 0`.
+  Inside a formula, a bar has no spaces around it (`$|x|$`), or it would split the option.
 
 :::tip
 For a proof or a line of reasoning, prefer **list** gaps: the learner picks each step among
@@ -249,21 +250,21 @@ in brackets, a number above 0. A rubric sits only in a `free` exercise.
 
 :::::checkpoint
 ::::mcq{#f7-c1}
-Why write `x²` rather than `$x^2$` in a list option?
+An option of a list says that $T_r^j$ is negative or zero. How do you write it?
 
-- [x] A drop-down list cannot show maths
-- [ ] So that the learner types faster
-  > In a list, the learner types nothing: they pick.
-- [ ] Maths is not allowed anywhere in an exercise
-  > Statements, MCQ choices, `order` items and the left-hand sides of a `match` may hold maths.
+- [x] `$T_r^j \le 0$`, as in the statement
+- [ ] `T_r^j ≤ 0`, in plain text
+  > Without the dollars, the learner reads the underscore and the caret as written: `T_r^j`.
+- [ ] `the coefficient is negative`, in words
+  > A list draws maths like the statement: keep the notation of the course.
 
 :::hint
-Where do the options of a list gap show?
+Does a drop-down list show maths differently from the statement?
 :::
 
 :::solution
-**A drop-down list cannot show maths.** Its options, like the right-hand sides of a `match`, are
-written in plain text, with symbols such as `≤`, `x₁` or `u²`.
+**`$T_r^j \le 0$`.** The options of a list, like the right-hand sides of a `match`, show maths as
+the statement does, between dollars.
 :::
 ::::
 :::::

@@ -50,7 +50,7 @@ type SelfGrade = 'got_it' | 'partly' | 'not_yet';
                 <input type="text" inputmode="decimal" [attr.aria-label]="'question.answer' | transloco" [ngModel]="typed()"
                        (ngModelChange)="type($event)" (keydown.enter)="check()" [disabled]="locked" autocomplete="off" />
                 @if (input.unit) {
-                  <span class="unit">{{ input.unit }}</span>
+                  <app-rich-text class="unit" [text]="input.unit" />
                 }
               </p>
             }

@@ -482,10 +482,10 @@ value, a keyword, an address), never a formula to write in LaTeX. A proof, an al
 equation is asked as a `fill` whose gaps are mostly **choices**: the learner completes the
 reasoning by picking each missing step.
 
-The options of a choice gap and the right-hand sides of a `match` are shown in drop-down lists,
-which cannot show maths: write them in plain text, with Unicode symbols where needed (`≤`, `x₁`,
-`u²`), never `$…$`. Statements, MCQ choices, `order` items and left-hand sides of a `match` may
-hold maths.
+Maths (`$…$`) is drawn wherever an exercise shows text: statements, MCQ choices, `order` items,
+both sides of a `match`, the options of a choice gap and their units. Write the notation of the
+course between dollars there too (`$T_r^j \le 0$`, not `T_r^j ≤ 0`). A bar with spaces around it
+separates the options of a gap, so a bar inside a formula has none (`$|x|$`) or is `\mid`.
 
 #### Multiple choice
 

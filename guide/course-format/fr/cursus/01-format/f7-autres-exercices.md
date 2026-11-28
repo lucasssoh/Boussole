@@ -35,8 +35,9 @@ l'énoncé, `[[1]]`, `[[2]]`… marquent les trous ; dans `:::answer`, une ligne
 - Un trou peut se placer dans du code, en ligne ou dans un bloc, pour compléter une commande ou
   une ligne de programme : `` `ip [[1]] show` ``. Hors de l'énoncé d'un exercice à trous,
   `[[1]]` s'affiche tel quel.
-- Une liste ne sait pas afficher de maths : écris ses options en texte simple, avec `≤` ou `x²`
-  plutôt que `$…$`.
+- Les options d'une liste affichent les maths comme l'énoncé : écris `$T_r^j \le 0$`, pas
+  `T_r^j ≤ 0`. Dans une formule, une barre n'a pas d'espaces autour (`$|x|$`), sinon elle
+  coupe l'option en deux.
 
 :::tip
 Pour une démonstration ou un raisonnement, préfère des trous à **liste** : l'apprenant choisit
@@ -254,22 +255,21 @@ exercice `free`.
 
 :::::checkpoint
 ::::mcq{#f7-c1}
-Pourquoi écrire `x²` plutôt que `$x^2$` dans une option de liste ?
+Une option de liste dit que $T_r^j$ est négatif ou nul. Comment l'écrire ?
 
-- [x] Une liste déroulante n'affiche pas les maths
-- [ ] Pour que l'apprenant tape plus vite
-  > Dans une liste, l'apprenant ne tape rien : il choisit.
-- [ ] Les maths sont interdites partout dans un exercice
-  > Les énoncés, les choix d'un QCM, les éléments d'un `order` et les côtés gauches d'un `match`
-  > peuvent en contenir.
+- [x] `$T_r^j \le 0$`, comme dans l'énoncé
+- [ ] `T_r^j ≤ 0`, en texte simple
+  > Sans les dollars, l'apprenant lit le tiret bas et l'accent circonflexe tels quels : `T_r^j`.
+- [ ] `le coefficient est négatif`, en mots
+  > Une liste dessine les maths comme l'énoncé : garde les notations du cours.
 
 :::hint
-Où s'affichent les options d'un trou à liste ?
+Une liste déroulante affiche-t-elle les maths autrement que l'énoncé ?
 :::
 
 :::solution
-**Une liste déroulante n'affiche pas les maths.** Ses options, comme les côtés droits d'un
-`match`, s'écrivent en texte simple, avec des symboles comme `≤`, `x₁` ou `u²`.
+**`$T_r^j \le 0$`.** Les options d'une liste, comme les côtés droits d'un `match`, affichent les
+maths comme l'énoncé, entre dollars.
 :::
 ::::
 :::::

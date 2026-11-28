@@ -37,6 +37,33 @@ describe('ProseBlockComponent', () => {
     fixture.destroy();
   });
 
+  it('draws the maths of a unit and of the expected value of a gap', () => {
+    TestBed.configureTestingModule({
+      imports: [ProseBlockComponent],
+      providers: [
+        { provide: LearnFacade, useValue: { sessionBase: () => '' } },
+        { provide: WebReferences, useValue: { preview: () => Promise.resolve(undefined) } },
+        { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+      ],
+    });
+
+    const fixture = TestBed.createComponent(ProseBlockComponent);
+    const gaps: FillGapInput[] = [{ number: 1, kind: 'choice', options: ['$T_r^j < 0$', '$T_r^j > 0$'], unit: '$\\text{m}^2$' }];
+    const fill = new FillGaps(gaps, signal({ 1: '$T_r^j > 0$' }), () => {}, TestBed.inject(ApplicationRef));
+    fixture.componentRef.setInput('markdown', 'Il faut [[1]].');
+    fixture.componentRef.setInput('fill', fill);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    fill.show(root, [{ key: '1', correct: false, feedback: null }], { 1: '$T_r^j < 0$' });
+
+    expect(root.querySelector('.unit .katex')).not.toBeNull();
+    expect(root.querySelector('.expected .katex')).not.toBeNull();
+    expect(root.querySelector('.expected')?.textContent).not.toContain('$');
+
+    fill.destroy();
+    fixture.destroy();
+  });
+
   it('opens a note cited in a sentence as a page of text, a PDF in the frame', () => {
     const panel = signal<unknown>(null);
     TestBed.configureTestingModule({
