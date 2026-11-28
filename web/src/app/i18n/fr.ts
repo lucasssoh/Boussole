@@ -68,6 +68,7 @@ export const FR: Translations = {
     previous: 'Séance précédente',
     course: 'Parcours',
     plan: 'Tracé',
+    foldTrail: 'Replier le Tracé',
     spent: '{{minutes}} min passées',
     begin: 'Commencer',
     nextScreen: 'Suivant',

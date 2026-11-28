@@ -90,6 +90,9 @@ const FIRST_NODE = 52;
   template: `
     @let current = session();
     <div class="path-head">
+      <button type="button" class="quiet path-fold" [attr.aria-label]="'session.foldTrail' | transloco" [title]="'session.foldTrail' | transloco" (click)="fold.emit()">
+        <app-icon name="sidebar" />
+      </button>
       <a class="path-back" [routerLink]="['/subjects', current.subject]" [queryParams]="{ chapter: current.chapterId }"><app-icon name="arrow-left" /> {{ learn.course()?.name }}</a>
       <h2 class="path-title"><app-rich-text [text]="current.title" /></h2>
       <p class="path-time">
@@ -190,6 +193,8 @@ export class SessionPathComponent {
   /** Screens after this one wait for an answer: they show locked. */
   readonly reachable = input.required<number>();
   readonly go = output<number>();
+  /** The learner puts the path away, to give the text the room. */
+  readonly fold = output<void>();
 
   protected readonly learn = inject(LearnFacade);
   protected readonly width = WIDTH;

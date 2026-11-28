@@ -44,6 +44,7 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
     class: 'player subject-scope',
     '[class.with-panel]': 'learn.panel() !== null',
     '[class.outline-open]': 'outlineOpen()',
+    '[class.trail-folded]': 'trailFolded()',
     '[class.code-plain]': 'opened()?.codeColors === false',
     '(document:keydown)': 'onKey($event)',
     '[style.--subject]': 'color()',
@@ -57,6 +58,7 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
         [reachable]="gate()"
         [attr.lang]="learn.course()?.lang"
         (go)="goTo($event); outlineOpen.set(false)"
+        (fold)="foldTrail()"
       />
       @if (outlineOpen()) {
         <button type="button" class="outline-backdrop" [attr.aria-label]="'panel.close' | transloco" (click)="outlineOpen.set(false)"></button>
@@ -64,7 +66,7 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
 
       <main class="session" [attr.lang]="learn.course()?.lang">
         <div class="screen-bar">
-          <button type="button" class="quiet outline-toggle" (click)="outlineOpen.set(!outlineOpen())"><app-icon name="menu" /> {{ 'session.plan' | transloco }}</button>
+          <button type="button" class="quiet outline-toggle" [attr.aria-expanded]="outlineOpen()" (click)="showTrail()"><app-icon name="menu" /> {{ 'session.plan' | transloco }}</button>
           <span class="screen-where"><app-rich-text [text]="where()" /></span>
           @if (run.replay()) {
             <span class="replay-tag" [title]="'replay.note' | transloco"><app-icon name="replay" /> {{ 'replay.tag' | transloco }}</span>
@@ -283,6 +285,8 @@ export class SessionPageComponent {
 
   protected readonly finishedIn = signal<number | null>(null);
   protected readonly outlineOpen = signal(false);
+  /** On a wide screen, the Trail put away by the learner, so that the text takes its room; kept in this browser. */
+  protected readonly trailFolded = signal(storedValue('trail', ['shown', 'folded'], 'shown') === 'folded');
   protected readonly opened = computed(() => {
     const session = this.learn.session();
     return session && session.subject === this.subject() && session.id === this.session() ? session : null;
@@ -510,6 +514,28 @@ export class SessionPageComponent {
     this.learn.panel.set(this.learn.panel()?.kind === 'documents' ? null : { kind: 'documents' });
   }
 
+  /** The Trail button: a drawer over the text on a narrow screen, the column back on a wide one. */
+  protected showTrail(): void {
+    if (narrowScreen()) {
+      this.outlineOpen.update((open) => !open);
+    } else {
+      this.setTrailFolded(false);
+    }
+  }
+
+  protected foldTrail(): void {
+    if (narrowScreen()) {
+      this.outlineOpen.set(false);
+    } else {
+      this.setTrailFolded(true);
+    }
+  }
+
+  private setTrailFolded(folded: boolean): void {
+    this.trailFolded.set(folded);
+    storeValue('trail', folded ? 'folded' : 'shown');
+  }
+
   protected goTo(index: number): void {
     if (index > this.gate()) {
       return;
@@ -628,4 +654,9 @@ function positionKey(subject: string, session: string): string {
 
 function screenNumbers(count: number): string[] {
   return Array.from({ length: count }, (_, index) => String(index + 1));
+}
+
+/** The width under which the Trail is a drawer over the text (as in styles.css). */
+function narrowScreen(): boolean {
+  return matchMedia('(max-width: 1100px)').matches;
 }

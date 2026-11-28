@@ -1470,6 +1470,33 @@ a.session-card:active {
 }
 
 /*
+ * Folded by the learner, the Trail's column closes like the panel's, and the Trail button of the
+ * bar brings it back. Hidden once closed, it is visible at once when it opens again.
+ */
+@media (min-width: 1101px) {
+  .player.trail-folded {
+    grid-template-columns: 0px minmax(0, 1fr) 0px;
+  }
+
+  .player.trail-folded.with-panel {
+    grid-template-columns: 0px minmax(0, 1fr) var(--panel-width);
+  }
+
+  .player .session-path {
+    transition: visibility 0s;
+  }
+
+  .player.trail-folded .session-path {
+    visibility: hidden;
+    transition: visibility 0s linear 0.28s;
+  }
+
+  .player.trail-folded .outline-toggle {
+    display: inline-flex;
+  }
+}
+
+/*
  * The screen sits between the bar above and the buttons below: centred when there is room (its
  * auto margins share the space), from the top when it is taller, never cut.
  */
@@ -1512,7 +1539,26 @@ a.session-card:active {
 }
 
 .path-head {
+  position: relative;
   padding: 1rem 1.1rem 0;
+}
+
+/* Folds the Trail away on a wide screen, closes the drawer on a narrow one. */
+.path-fold {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  padding: 0.3rem;
+  color: var(--muted);
+}
+
+.path-fold:hover {
+  color: var(--subject-ink);
+}
+
+.path-head .path-back {
+  display: inline-block;
+  margin-right: 2rem;
 }
 
 .path-back {

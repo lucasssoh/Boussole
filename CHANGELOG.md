@@ -6,6 +6,9 @@ minor release may break things and says so.
 
 ## Unreleased
 
+### Added
+- **Fold the Trail:** on a wide screen, the button at the top of the Trail folds it away, so the step takes all the room; the *Trail* button above the step brings it back. Boussole remembers your choice in this browser.
+
 ### Fixed
 - **Maths in drop-down lists:** the options of a list, in a fill-in-the-blank or a matching question, now show their formulas drawn, as the statement does, instead of `T_r^j` written out. The units of a gap and the answer shown under a wrong gap draw their maths too, as does the chapter name on the first step. The playbooks now ask agents to write these options between dollars, like any other formula.
 

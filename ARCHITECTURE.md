@@ -310,7 +310,8 @@ web/src/app/
   a zone per part (warm-up, each notion, checkpoint, practice, each its own tint), opened by a
   sign on the line; the component computes every position, and zones and line are one SVG; the
   path scrolls back to the current screen at each change of screen, and may be scrolled by hand,
-  its scroll bar on the left; green once seen, the colour of its verdict for a question with its
+  its scroll bar on the left, and folds away to give the text its room (kept in the browser,
+  `boussole.trail`); green once seen, the colour of its verdict for a question with its
   stars on a plate under it (`StarsComponent`), locked
   while a question before it waits for an answer; and the video or the document opened (the
   browser's own PDF viewer, at the page). The screen is in the address and, for the next

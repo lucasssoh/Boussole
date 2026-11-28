@@ -66,6 +66,7 @@ export const EN = {
     previous: 'Previous session',
     course: 'Track',
     plan: 'Trail',
+    foldTrail: 'Fold the Trail',
     spent: '{{minutes}} min spent',
     begin: 'Begin',
     nextScreen: 'Next',
