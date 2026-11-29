@@ -48,7 +48,7 @@ import { StarsComponent } from '../stars.component';
     @if (state().solution(); as solution) {
       @if (solution.blocks.length > 0) {
         <div class="correction-why">
-          <span class="correction-label">{{ 'question.why' | transloco }}</span>
+          <span class="correction-label">{{ (verdict() === 'wrong' || verdict() === 'partly' ? 'question.whatToDo' : 'question.why') | transloco }}</span>
           <app-block-list [blocks]="solution.blocks" />
         </div>
       }

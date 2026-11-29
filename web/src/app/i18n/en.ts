@@ -140,6 +140,7 @@ export const EN = {
     hint: 'Nudge',
     hintCount: 'Nudge {{number}} of {{total}}',
     why: 'Why',
+    whatToDo: 'What to do',
     solutionTitle: 'Solution',
     proposedCorrection: 'Suggested correction',
     saved: 'Answer saved: corrected at the end of the exam',

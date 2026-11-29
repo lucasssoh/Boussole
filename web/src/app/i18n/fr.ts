@@ -142,6 +142,7 @@ export const FR: Translations = {
     hint: 'Coup de pouce',
     hintCount: 'Coup de pouce {{number}} sur {{total}}',
     why: 'Pourquoi',
+    whatToDo: "Ce qu'il fallait faire",
     solutionTitle: 'Solution',
     proposedCorrection: 'Correction proposée',
     saved: "Réponse enregistrée : corrigée à la fin de l'examen",

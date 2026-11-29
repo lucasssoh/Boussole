@@ -3709,9 +3709,10 @@ mark.mark-focus {
   animation: pop 0.3s ease-out;
 }
 
+/* A wrong pick says so by its edge only: the eye goes to the right choice, in green, and to why. */
 .choices li.wrong {
   border-color: var(--wrong-strong);
-  background: var(--wrong-bg);
+  background: var(--surface);
   animation: shake 0.35s ease-in-out;
 }
 
@@ -3731,13 +3732,17 @@ mark.mark-focus {
 
 .feedback {
   margin: 0 1rem 0.8rem 2.9rem;
-  color: var(--wrong);
+  padding-left: 0.7rem;
+  border-left: 3px solid var(--wrong-strong);
+  color: var(--text);
   font-size: 0.95rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .choices li.correct .feedback {
+  border-left-color: var(--correct-strong);
   color: var(--correct);
+  font-weight: 700;
 }
 
 @keyframes pop {
@@ -4027,14 +4032,17 @@ input:disabled {
   background: var(--correct-bg);
 }
 
+/* Not right: the verdict in its colour on the edge and the title, the explanation on a calm ground to be read. */
 .correction.partly {
-  border-color: var(--partly-strong);
-  background: var(--partly-bg);
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: inset 6px 0 0 var(--partly-strong);
 }
 
 .correction.wrong {
-  border-color: var(--wrong-strong);
-  background: var(--wrong-bg);
+  border-color: var(--line);
+  background: var(--surface);
+  box-shadow: inset 6px 0 0 var(--wrong-strong);
 }
 
 .correction-head {

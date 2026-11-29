@@ -4,6 +4,11 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 also get a code name, minor ones their date; patch releases have neither. Until `1.0.0`, a
 minor release may break things and says so.
 
+## 0.8.1 (November 29 2026)
+
+### Changed
+- **A wrong answer, calmer:** a wrong choice is now only edged in red, its explanation in plain text, and the correction under the question sits on a plain ground with a red edge, under the heading *What to do*. Your eye goes to the right choice, in green, and to what you had to do, rather than to a block of red.
+
 ## 0.8.0 (November 29 2026)
 
 ### Added
