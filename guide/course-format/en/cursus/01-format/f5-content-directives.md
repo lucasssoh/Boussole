@@ -7,6 +7,7 @@ objectives:
   - Show coloured code and an algorithm with numbered lines.
   - Keep what the whole track comes back to in view with a landmark.
   - Show each state of a computation with a walkthrough, and colour what changes.
+  - Give the learner files to open in their own editor, with `project`.
 terms: [worked-example, directive, lexicon, notion]
 prerequisites: [boussole-format.format.f4]
 written_by:
@@ -467,6 +468,59 @@ learner can go back to the state before to compare.
 :::
 ::::
 
+## Files for your editor {#projects}
+
+**What if the exercise happens away from Boussole?** A model to complete, a program to fix, the
+data of a lab: the learner works in their own editor. Put the starting files in a folder of
+`cursus/projects/`, and point to it with `::project`:
+
+```
+cursus/projects/atelier/
+├── atelier.mod
+└── atelier.dat
+```
+
+```markdown
+::project[The workshop, to complete and run]{folder=atelier}
+```
+
+The step shows the label and a command to copy, `boussole project <track> atelier`. Typed in a
+terminal, it copies the folder for the learner, once, and says where it is. Boussole opens
+nothing: the learner opens the folder in their editor. Run again, the command keeps their copy,
+and their changes with it. The correction stays in the session, in a `:::solution`.
+
+:::example[A track to repair]
+This track gives you a small track on git, whose MCQ has no right answer ticked:
+
+::project[A track to repair in your editor]{folder=premier-parcours}
+
+1. Copy the command and type it in a terminal: it shows the folder and its files.
+2. Open `cursus/01-git/s1-creating-a-repository.md` in your editor.
+3. In that folder, `boussole validate .` reports `F022`: tick the right answer with `[x]`, and
+   run it again until `no problem`.
+:::
+
+::::mcq{#f5-a10}
+An exercise asks to fix a Python program in the learner's editor. Where does the starting program go?
+
+- [x] In a folder of `cursus/projects/`, given with `::project`
+- [ ] In `sources/`, with the documents of the course
+  > `sources/` holds the learner's documents, which Boussole never changes; the files of an exercise are written by the agent.
+- [ ] In a code block of the session, to copy by hand
+  > Fine for a few lines; for several files, `::project` gives them at once, with no copying mistake.
+- [ ] In the `:::solution`, so that it shows after the answer
+  > The solution shows the correction; the starting program is needed before.
+
+:::hint
+Look again at where the folder tree above keeps the files of a project.
+:::
+
+:::solution
+**In `cursus/projects/<folder>/`**, with `::project[…]{folder=<folder>}` in the session.
+`boussole project` copies that folder for the learner; the correction stays in the session.
+:::
+::::
+
 :::::checkpoint
 ::::exercise{#f5-c1 type=match}
 Match each need with its directive.
@@ -476,6 +530,7 @@ Show a whole solved case => example
 Show each state of a computation, one at a time => walkthrough
 Open a page of the book => pdf
 Cite a web page => link
+Give files to open in one's own editor => project
 Draw a small network => graph
 Write an algorithm in pseudo-code => algorithm
 :::
@@ -485,7 +540,7 @@ Directive names are plain English words.
 :::
 
 :::solution
-`example` for a solved case, `walkthrough` for the states of a computation one at a time, `pdf` for a document of `sources/`, `link` for a web page, `graph`
+`example` for a solved case, `walkthrough` for the states of a computation one at a time, `pdf` for a document of `sources/`, `link` for a web page, `project` for files to open in one's editor, `graph`
 for a diagram of a few nodes, `algorithm` for pseudo-code.
 :::
 ::::

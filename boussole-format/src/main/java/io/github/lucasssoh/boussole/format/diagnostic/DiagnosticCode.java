@@ -46,6 +46,7 @@ public enum DiagnosticCode {
     F049(ERROR, "algorithm empty or malformed"),
     F050(ERROR, "landmark without title or content"),
     F051(ERROR, "walkthrough malformed"),
+    F052(ERROR, "project without title, or its folder missing or empty"),
     P001(WARNING, "notion without exercise"),
     P002(WARNING, "notion with several examples"),
     P003(WARNING, "warmup not first, or practice not last"),

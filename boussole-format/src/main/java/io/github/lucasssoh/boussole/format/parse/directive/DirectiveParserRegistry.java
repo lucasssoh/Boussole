@@ -30,6 +30,7 @@ public final class DirectiveParserRegistry {
                 new VideoDirectiveParser(),
                 new PdfDirectiveParser(),
                 new LinkDirectiveParser(),
+                new ProjectDirectiveParser(),
                 new GraphDirectiveParser(),
                 new AlgorithmDirectiveParser(),
                 new ExerciseDirectiveParser(),

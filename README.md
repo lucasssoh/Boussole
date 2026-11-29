@@ -163,6 +163,15 @@ between its three screens.
 
 Folders next to your tracks that hold a plan show up too, ready to add.
 
+Some exercises happen in your own editor: a model to complete, a program to fix. Their step
+shows a command to copy. Type it in a terminal to get the files, then open them in your editor:
+
+```
+boussole project oc atelier      # copies the files and says where they are
+```
+
+Your copy is never replaced: run the command again to find it.
+
 To pair a device without the full screen, add `network: true` to `config.yaml` and restart
 Boussole:
 

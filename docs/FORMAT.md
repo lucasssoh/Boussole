@@ -37,6 +37,7 @@ configuration (see `ARCHITECTURE.md`, *Configuration*).
     ├── lexique.yaml          # the terms of the subject
     ├── sources.yaml          # what the course did with each document (§8)
     ├── assets/               # images used by sessions
+    ├── projects/             # files the learner works on in their own editor (§5.5, project)
     └── <chapter dir>/
         └── <session file>.md
 ```
@@ -315,6 +316,7 @@ each answer and the correction right after it.
 | `video` | leaf | A video beside the text: `youtube=<11-character video id>` for YouTube, or `src=<file>` for a video file of the sources folder (a lecture recording), never both. `start`, `end` as seconds, `m:ss` or `h:mm:ss`. The label is the caption. A file plays in the browser when it is MP4 (H.264), WebM or Ogg (`F038` otherwise). |
 | `pdf` | leaf or inline | Opens a file of `sources/` beside the text. `src=<file>` required; `page=N` optional. A Word or PowerPoint document (`doc`, `docx`, `odt`, `ppt`, `pptx`, `odp`) shows as the PDF LibreOffice makes of it: `page` counts the pages of that PDF. |
 | `mark` | inline | Colours a piece of text, most often a cell of a table: `:mark[1/2]{as=pivot}`. `as` says what it marks: `pivot` (the pivot, framed), `out` (what leaves or is struck out, in red, crossed), `in` (what enters or is new, in green), `focus` (where to look, in blue). A cell that holds only a mark takes its colour whole. Maths inside it is coloured too: `:mark[$T^y$]{as=out}`. |
+| `project` | leaf | Files the learner works on in their own editor: a model to finish, a program to fix, the data of a lab. `folder=<name>` required, a folder of `cursus/projects/` (lowercase letters, digits and dashes) holding the files they start from; the label says what they do with them (`F052` without a label, or when the folder is missing or empty). Boussole opens nothing: the step shows the command `boussole project <subject> <folder>`, which copies the folder into one of the learner's, once, and prints where it is. The copy is never replaced, so their work stays. Below. |
 | `link` | leaf or inline | A web page the course cites (documentation, an article, a reference), opened beside the text: `url=<https://…>` required, a whole web address. Boussole shows the page in place when its site allows it, and otherwise opens it in a window of its own, beside Boussole. The label is the caption, or the words of the sentence. |
 | `graph` | container | A small graph that Boussole draws and checks itself (below). The label is the caption; `layout=circle` (default), `row` or `layers`. |
 | `algorithm` | container | Pseudo-code, one step per line, its indentation showing what a loop or a test holds (below). The label is its title. Boussole numbers the lines, so that a question may point to « la ligne 3 ». |
@@ -382,6 +384,32 @@ phase 1.
 
 One stage per state, its title naming the move (« On divise la ligne du pivot », « On barre la
 colonne de $y$ »), never a jump of two moves at once. A walkthrough may sit in an `example`.
+
+#### The `project` directive
+
+For work done away from Boussole, in the learner's own editor: an OPL model and its data, a
+program to complete, a configuration to fix. The agent puts the starting files in a folder of
+`cursus/projects/`:
+
+```
+cursus/projects/atelier/
+├── atelier.mod
+└── atelier.dat
+```
+
+and points to it where the session needs it:
+
+```markdown
+::project[L'atelier, à compléter puis à lancer]{folder=atelier}
+```
+
+The step shows the label and the command to type, with a button that copies it:
+`boussole project oc atelier` (`--lang fr` is added when the track has several versions). The
+command copies the folder into `projects/<subject>/<folder>/` of Boussole's data folder, then
+prints that folder and its files; `--path` prints only the folder
+(`cd "$(boussole project oc atelier --path)"`). Run again, it keeps the learner's copy and says
+where it is. Boussole never launches an editor or a program: the learner opens the folder in
+theirs. The correction stays in the session (a `solution`, an `example`), not in the folder.
 
 #### The `graph` directive
 
@@ -453,7 +481,7 @@ Where each directive may appear:
 | `stage` | `walkthrough` |
 | `recall` | the same, and `stage`, `hint`, `solution` |
 | `note`, `tip`, `warning`, `beyond` | the same as `recall`, and `example`, `recall` |
-| `video`, `pdf`, `link`, `graph`, `algorithm` | anywhere except `answer` (in a `landmark` and a `stage` too) |
+| `video`, `pdf`, `link`, `project`, `graph`, `algorithm` | anywhere except `answer` (in a `landmark` and a `stage` too) |
 | `ref` | a notion, an introduction, a section, the body of a review or exam |
 | `answer` | `exercise` |
 | `rubric` | an `exercise` with `type=free` |
@@ -611,6 +639,7 @@ chapter.
 | `F049` | error | An `algorithm` empty, or holding another block than lines of pseudo-code. |
 | `F050` | error | A `landmark` without a title (`:::landmark[title]{#id}`) or with nothing inside. |
 | `F051` | error | A `walkthrough` without a title, with fewer than two stages, or with text outside its stages; a `stage` without a title, empty, or outside a `walkthrough`. |
+| `F052` | error | A `project` without a label, or whose folder of `cursus/projects/` is missing or holds no file. |
 | `F032` | warning | `video` that YouTube does not know (checked only with `--check-videos`). |
 | `P001` | warning | A notion without exercise or `mcq`. |
 | `P002` | warning | A notion with more than one `example`. |

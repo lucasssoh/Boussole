@@ -26,6 +26,15 @@ package "cli" {
     +{static} lock(folder, LocalDate)
     +{static} unlock(folder)
   }
+  class ProjectCommand <<@Command project>> {
+    subject, project : String
+    --lang, --path
+  }
+  class TrackProject <<copies cursus/projects/<folder>, once>> {
+    +{static} track(tracks, subject, language) : Optional<Path>
+    +{static} projects(track) : List<String>
+    +{static} copy(track, subject, project, home) : Copy
+  }
   class BriefCommand <<@Command brief>> {
     folder : Path
     only : List<String>
@@ -215,6 +224,8 @@ BoussoleCommand --> SourcesCommand : subcommand
 BoussoleCommand --> BriefCommand : subcommand
 BoussoleCommand --> LockCommand : subcommand
 LockCommand --> TrackLock
+BoussoleCommand --> ProjectCommand : subcommand
+ProjectCommand --> TrackProject
 BriefCommand --> TrackBrief
 BoussoleCommand --> IndexCommand : subcommand
 BoussoleCommand --> BusCommand : subcommand

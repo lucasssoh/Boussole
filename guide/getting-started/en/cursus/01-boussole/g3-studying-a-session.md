@@ -61,6 +61,11 @@ to it: **After** goes forward, **Before** goes back to compare, and the numbers 
 straight to a move. The colours say what changes: the pivot :mark[framed]{as=pivot}, what leaves
 :mark[struck in red]{as=out}, what enters :mark[in green]{as=in}, where to look :mark[in blue]{as=focus}.
 
+**"Is this done in my editor?"** When an exercise starts from files (a model, a program, the data
+of a lab), the step shows a **Files for your editor** frame and a command to copy,
+`boussole project …`. Type it in a terminal: it copies the files for you and says where they
+are. Open them in your editor; your changes stay, even if you run the command again.
+
 :::note
 :term[Guided mode]{id=guided-mode}: in a lesson, Next waits for your answer to the question
 shown. The correction is part of the lesson. A session that needs others first shows a lock

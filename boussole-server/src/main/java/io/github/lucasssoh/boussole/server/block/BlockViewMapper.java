@@ -19,6 +19,7 @@ import io.github.lucasssoh.boussole.format.model.block.AlgorithmBlock;
 import io.github.lucasssoh.boussole.format.model.block.GraphBlock;
 import io.github.lucasssoh.boussole.format.model.block.LandmarkBlock;
 import io.github.lucasssoh.boussole.format.model.block.LinkBlock;
+import io.github.lucasssoh.boussole.format.model.block.ProjectBlock;
 import io.github.lucasssoh.boussole.format.model.block.ExerciseType;
 import io.github.lucasssoh.boussole.format.model.block.McqBlock;
 import io.github.lucasssoh.boussole.format.model.block.McqChoice;
@@ -86,6 +87,7 @@ public final class BlockViewMapper {
             case PdfBlock pdf -> new BlockView.Pdf(pdf.label(), SourcePaths.of(sourcesDir, pdf.source().file()),
                     pdf.source().page().isPresent() ? pdf.source().page().getAsInt() : null);
             case LinkBlock link -> new BlockView.Link(link.label(), link.url());
+            case ProjectBlock project -> new BlockView.Project(project.label(), project.folder());
             case GraphBlock graph -> graph(graph);
             case AlgorithmBlock algorithm -> new BlockView.Algorithm(algorithm.label(),
                     algorithm.lines().stream().map(line -> new BlockView.AlgorithmLineView(line.depth(), line.text())).toList());

@@ -195,6 +195,7 @@ picocli. One class per command.
 | `boussole sources SUBJECT_DIR [--all]` | Lists the documents against `cursus/sources.yaml`: new, changed, pending, gone, with the entries to add. |
 | `boussole brief SUBJECT_DIR [--only DOCUMENT]…` | Says where a subject stands, for an agent that continues it: documents to take in, each chapter with its documents, sessions (written or not) and notions, the lexicon, the learner's profile. |
 | `boussole lock SUBJECT_DIR [--off]` | Locks a subject once every document is in (`locked` in `syllabus.yaml`): documents added later are left out (`F046`), the final mock exam can be written. `--off` unlocks it. |
+| `boussole project SUBJECT PROJECT [--lang LANG] [--path]` | Copies the files of a project of a track (`cursus/projects/<folder>/`, shown by a `::project` step) into `$XDG_DATA_HOME/boussole/projects/<subject>/<folder>/`, once, then prints that folder and its files; never replaces the learner's copy, launches nothing (`TrackProject`). |
 | `boussole index SUBJECT_DIR [--before SESSION]` | Lists every question of a subject, one per line, with how many times it is asked again (`::ref`): agents pick warmup and review questions there. |
 | `boussole devices [pair\|accept\|deny\|rename\|access\|remove]` | Pairs other devices of the network and manages them, through the running server's `/api/devices`. |
 | `boussole` (alone, beta) | In a terminal, the same full screen (Lanterna, `cli.admin`); without a terminal, the help: the server (start, stop, restart, network on or off in `config.yaml`), the devices (requests, pairing with its QR code), the tracks of `config.yaml` (validated as `boussole validate` does, with their documents to take into account; add or remove a folder). `ServerControl` and `TrackCheck` are what it shares with `open`, `stop` and `validate`. |
@@ -496,6 +497,7 @@ reminders:
 | Courses | the subject folders listed in the configuration, never inside Boussole |
 | Agent runs started from `boussole` | `<subject>/.boussole/runs/` |
 | Built-in tracks | `$XDG_DATA_HOME/boussole/guide/<track>/<language>/`, rewritten at each start |
+| The learner's copies of projects (`boussole project`) | `$XDG_DATA_HOME/boussole/projects/<subject>/<folder>/`, never rewritten |
 
 On macOS and Windows the equivalent per-user folders are used.
 

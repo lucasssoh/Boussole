@@ -1,0 +1,11 @@
+status: approved
+chapters:
+  - id: git
+    title: First steps with git
+    dir: 01-git
+    sessions:
+      - id: s1
+        title: Creating a repository
+        duration: 15
+        goal: Create a git repository in a folder.
+        file: s1-creating-a-repository.md

@@ -267,6 +267,13 @@ the stars follow from the weight ticked.
 - When the exam is written by hand, or the code is written in the learner's own editor, add
   `paper=true` to the exercise: no text area, the learner answers on paper and compares. Give
   `minutes=` the time the exam would allow.
+- When the learner works from files (a model and its data, a program to complete, a lab's
+  spreadsheet), put those files in `cursus/projects/<folder>/` and add
+  `::project[what they do with it]{folder=<folder>}` just before the exercise: the step shows
+  the command `boussole project <subject> <folder>`, which copies the folder for the learner to
+  open in their own editor. Only the starting files go in the folder; the correction stays in the
+  `:::solution`. Check every file runs as given (a gap to fill is a comment, not broken code,
+  unless fixing it is the exercise).
 - The solution still explains the reasoning; the rubric does not replace it.
 
 ## Check

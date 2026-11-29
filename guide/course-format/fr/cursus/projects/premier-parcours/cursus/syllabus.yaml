@@ -1,0 +1,11 @@
+status: approved
+chapters:
+  - id: git
+    title: Premiers pas avec git
+    dir: 01-git
+    sessions:
+      - id: s1
+        title: Créer un dépôt
+        duration: 15
+        goal: Créer un dépôt git dans un dossier.
+        file: s1-creer-un-depot.md

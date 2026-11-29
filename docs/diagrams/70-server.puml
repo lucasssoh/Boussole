@@ -70,6 +70,9 @@ package "block" {
     title
     stages : List<StageView>
   }
+  class "BlockView.Project" as ProjectView <<record>> {
+    label, folder
+  }
   class "BlockView.Algorithm" as AlgorithmView <<record>> {
     label : String
     lines : List<AlgorithmLineView>
@@ -157,6 +160,7 @@ HintView ..> BlockViewMapper
 SolutionView ..> BlockViewMapper
 BlockViewMapper ..> BlockView : no answers
 BlockView <|.. AlgorithmView
+BlockView <|.. ProjectView
 BlockView <|.. LandmarkView
 BlockView <|.. WalkthroughView
 SessionView *-- LandmarkView : landmarks kept in view

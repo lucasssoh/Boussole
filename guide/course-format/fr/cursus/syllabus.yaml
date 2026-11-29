@@ -26,8 +26,8 @@ chapters:
         file: f4-syntaxe-des-directives.md
       - id: f5
         title: "Expliquer : les directives de contenu"
-        duration: 20
-        goal: Choisir la bonne directive pour un exemple, un rappel, un document, une vidéo, un lien ou un schéma.
+        duration: 25
+        goal: Choisir la bonne directive pour un exemple, un rappel, un document, une vidéo, un lien, un schéma ou des fichiers à ouvrir dans son éditeur.
         file: f5-directives-de-contenu.md
       - id: f6
         title: "Poser une question : QCM et exercices"

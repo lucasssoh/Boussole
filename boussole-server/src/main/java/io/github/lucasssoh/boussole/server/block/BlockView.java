@@ -19,6 +19,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = BlockView.Video.class, name = "video"),
     @JsonSubTypes.Type(value = BlockView.Pdf.class, name = "pdf"),
     @JsonSubTypes.Type(value = BlockView.Link.class, name = "link"),
+    @JsonSubTypes.Type(value = BlockView.Project.class, name = "project"),
     @JsonSubTypes.Type(value = BlockView.Graph.class, name = "graph"),
     @JsonSubTypes.Type(value = BlockView.Algorithm.class, name = "algorithm"),
     @JsonSubTypes.Type(value = BlockView.Mcq.class, name = "mcq"),
@@ -65,6 +66,10 @@ public sealed interface BlockView {
 
     /** A web page cited by the course: {@code url} is a whole web address. */
     record Link(String label, String url) implements BlockView {
+    }
+
+    /** Files to work on in the learner's own editor: {@code boussole project <subject> <folder>} copies them out. */
+    record Project(String label, String folder) implements BlockView {
     }
 
     /**

@@ -24,6 +24,7 @@ import io.github.lucasssoh.boussole.format.model.block.FileVideoSource;
 import io.github.lucasssoh.boussole.format.model.block.LandmarkBlock;
 import io.github.lucasssoh.boussole.format.model.block.WalkthroughBlock;
 import io.github.lucasssoh.boussole.format.model.block.LinkBlock;
+import io.github.lucasssoh.boussole.format.model.block.ProjectBlock;
 import io.github.lucasssoh.boussole.format.model.block.McqChoice;
 import io.github.lucasssoh.boussole.format.model.block.McqBlock;
 import io.github.lucasssoh.boussole.format.model.block.LinkInlineDirective;
@@ -199,6 +200,21 @@ class SessionParsingTest {
             assertThat(messages(DiagnosticCode.F027)).containsExactly(
                     "`link`: `url` must be a whole web address, such as `https://docs.python.org/3/`, not `docs.python.org`",
                     "`link`: `url` must be a whole web address, such as `https://docs.python.org/3/`, not `ftp://exemple.org`");
+        }
+
+        @Test
+        void aProjectNamesAFolderOfFilesForTheLearnersEditor() {
+            SessionContent session = parse("::project[L'atelier, de zéro]{folder=atelier}\n\n"
+                    + "::project{folder=sans-titre}\n\n::project[Chemin]{folder=../ailleurs}\n\n::project[Rien]\n");
+
+            assertThat(session.blocks().findFirst().orElseThrow()).isInstanceOfSatisfying(ProjectBlock.class, project -> {
+                assertThat(project.label()).isEqualTo("L'atelier, de zéro");
+                assertThat(project.folder()).isEqualTo("atelier");
+            });
+            assertThat(messages(DiagnosticCode.F052)).containsExactly(
+                    "project `sans-titre` has no title: say what the learner does with it, `::project[L'atelier, de zéro]{folder=sans-titre}`");
+            assertThat(messages(DiagnosticCode.F027)).hasSize(2).first().asString().isEqualTo(
+                    "`project`: `folder` must be the name of a folder of cursus/projects/, in lowercase letters, digits and dashes, such as `atelier`, not `../ailleurs`");
         }
 
         @Test

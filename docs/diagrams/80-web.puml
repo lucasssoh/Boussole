@@ -83,6 +83,8 @@ package "learn.blocks" {
   class WalkthroughBlockComponent <<one stage at a time, Before and After>>
   class "algorithm-lines.ts" as AlgorithmLines <<markKeywords(), splitComment()>>
   class LinkBlockComponent
+  class ProjectBlockComponent <<the command to copy, boussole project>>
+  class "project-command.ts" as ProjectCommand <<projectCommand()>>
   class PinButtonComponent <<keeps a block in view beside the steps>>
   class WebReferences <<service>> {
     +preview(url) : Promise<PagePreview>
@@ -198,6 +200,8 @@ BlockListComponent --> WalkthroughBlockComponent : a template for the blocks of 
 AlgorithmBlockComponent ..> AlgorithmLines
 AlgorithmBlockComponent --> MarkdownRenderer : each line
 BlockListComponent --> LinkBlockComponent
+BlockListComponent --> ProjectBlockComponent
+ProjectBlockComponent ..> ProjectCommand
 SidePanelComponent ..> WebReferences : preview, window
 SidePanelComponent --> MarkdownDocumentComponent : cited Markdown file
 SidePanelComponent --> LandmarksPanelComponent : landmarks

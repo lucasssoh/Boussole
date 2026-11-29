@@ -63,6 +63,12 @@ autre, un cadre **Pas à pas** montre chaque état l'un après l'autre, avec le 
 geste. Les couleurs disent ce qui change : le pivot :mark[encadré]{as=pivot}, ce qui sort
 :mark[barré en rouge]{as=out}, ce qui entre :mark[en vert]{as=in}, où regarder :mark[en bleu]{as=focus}.
 
+**« Ça se fait dans mon éditeur ? »** Quand un exercice part de fichiers (un modèle, un programme,
+les données d'un TP), l'étape montre un cadre **Fichiers pour ton éditeur** et une commande à
+copier, `boussole project …`. Tape-la dans un terminal : elle copie les fichiers chez toi et te
+dit où ils sont. Ouvre-les dans ton éditeur ; tes changements restent, même si tu relances la
+commande.
+
 :::note
 :term[Mode guidé]{id=mode-guide} : dans une leçon, Suivant attend ta réponse à la question
 affichée. La correction fait partie de la leçon. Une séance qui en demande d'autres avant

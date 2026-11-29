@@ -124,6 +124,7 @@ export const EN = {
     algorithm: 'Algorithm',
     copy: 'Copy',
     copied: 'Copied',
+    project: 'Files for your editor',
   },
   question: {
     hook: 'Hook',

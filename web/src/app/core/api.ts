@@ -180,6 +180,7 @@ export type BlockView =
   | VideoBlockView
   | PdfBlockView
   | LinkBlockView
+  | ProjectBlockView
   | GraphBlockView
   | AlgorithmBlockView
   | McqBlockView
@@ -243,6 +244,13 @@ export interface LinkBlockView {
   type: 'link';
   label: string;
   url: string;
+}
+
+/** Files to work on in the learner's own editor, in `cursus/projects/<folder>/` of the track. */
+export interface ProjectBlockView {
+  type: 'project';
+  label: string;
+  folder: string;
 }
 
 /** What Boussole learned of a web page: may it show beside the text, and its title. */

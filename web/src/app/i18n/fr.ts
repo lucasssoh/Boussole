@@ -126,6 +126,7 @@ export const FR: Translations = {
     algorithm: 'Algorithme',
     copy: 'Copier',
     copied: 'Copié',
+    project: 'Fichiers pour ton éditeur',
   },
   question: {
     hook: 'Accroche',

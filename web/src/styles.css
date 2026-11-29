@@ -3622,6 +3622,73 @@ mark.mark-focus {
   font-weight: 900;
 }
 
+/* Projects: files for the learner's own editor, and the command that gives them */
+
+.project-card {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+
+.project-picture {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--subject-ink);
+}
+
+.project-text {
+  display: grid;
+  flex: 1;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.project-label {
+  font-weight: 700;
+}
+
+.project-command {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.project-command code {
+  min-width: 0;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-family: var(--mono);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.project-command button {
+  min-height: 36px;
+  padding: 0.2rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.project-command button.copied {
+  color: var(--correct);
+}
+
+@media (max-width: 520px) {
+  .project-picture {
+    display: none;
+  }
+}
+
 /* Questions */
 
 .question {

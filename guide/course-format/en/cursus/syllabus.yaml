@@ -26,8 +26,8 @@ chapters:
         file: f4-directive-syntax.md
       - id: f5
         title: "Explaining: content directives"
-        duration: 20
-        goal: Pick the right directive for an example, a reminder, a document, a video, a link or a diagram.
+        duration: 25
+        goal: Pick the right directive for an example, a reminder, a document, a video, a link, a diagram or files to open in one's own editor.
         file: f5-content-directives.md
       - id: f6
         title: "Asking a question: MCQs and exercises"

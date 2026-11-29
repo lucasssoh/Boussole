@@ -35,6 +35,7 @@ package "validate" {
     class ReferenceRule <<F030>>
     class ReferenceOrderRule <<F042>>
     class SourceFileRule <<F031>>
+    class ProjectFolderRule <<F052>>
     class SourceInventoryRule <<F033-F036, F046>>
     class SourceProvenanceRule <<F039>>
     class AuthorshipRule <<P012>>
@@ -92,6 +93,7 @@ ValidationRule <|.. FillGapsRule
 ValidationRule <|.. ReferenceRule
 ValidationRule <|.. ReferenceOrderRule
 ValidationRule <|.. SourceFileRule
+ValidationRule <|.. ProjectFolderRule
 ValidationRule <|.. SourceInventoryRule
 ValidationRule <|.. SourceProvenanceRule
 ValidationRule <|.. AuthorshipRule

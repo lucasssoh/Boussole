@@ -62,6 +62,10 @@ class PdfBlock <<record>> {
 class LinkBlock <<record>> {
   label, url : String
 }
+class ProjectBlock <<record>> {
+  label, folder : String
+  {static} PROJECTS_DIR = "cursus/projects"
+}
 class GraphBlock <<record>> {
   label : String
   +placedByAuthor() : boolean
@@ -157,6 +161,7 @@ Block <|.. GraphBlock
 Block <|.. AlgorithmBlock
 AlgorithmBlock *-- "1..*" AlgorithmLine : lines
 Block <|.. LinkBlock
+Block <|.. ProjectBlock
 GraphBlock *-- "1..*" GraphNode : nodes
 GraphBlock *-- "*" GraphEdge : edges
 GraphBlock --> GraphLayout : layout

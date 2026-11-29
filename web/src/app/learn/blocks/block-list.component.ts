@@ -11,6 +11,7 @@ import { GraphBlockComponent } from './graph-block.component';
 import { LinkBlockComponent } from './link-block.component';
 import { PinButtonComponent } from './pin-button.component';
 import { PdfBlockComponent } from './pdf-block.component';
+import { ProjectBlockComponent } from './project-block.component';
 import { ProseBlockComponent } from './prose-block.component';
 import { VideoBlockComponent } from './video-block.component';
 import { WalkthroughBlockComponent } from './walkthrough-block.component';
@@ -24,7 +25,7 @@ import { WalkthroughBlockComponent } from './walkthrough-block.component';
  */
 @Component({
   selector: 'app-block-list',
-  imports: [ProseBlockComponent, WalkthroughBlockComponent, VideoBlockComponent, PdfBlockComponent, LinkBlockComponent, GraphBlockComponent, AlgorithmBlockComponent, PinButtonComponent, McqBlockComponent, ExerciseBlockComponent, RichTextComponent, IconComponent, TranslocoPipe],
+  imports: [ProseBlockComponent, WalkthroughBlockComponent, VideoBlockComponent, PdfBlockComponent, LinkBlockComponent, ProjectBlockComponent, GraphBlockComponent, AlgorithmBlockComponent, PinButtonComponent, McqBlockComponent, ExerciseBlockComponent, RichTextComponent, IconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @for (block of blocks(); track $index) {
@@ -69,6 +70,9 @@ import { WalkthroughBlockComponent } from './walkthrough-block.component';
         }
         @case ('link') {
           <app-link-block [link]="block" />
+        }
+        @case ('project') {
+          <app-project-block [project]="block" />
         }
         @case ('graph') {
           <div class="pinnable">

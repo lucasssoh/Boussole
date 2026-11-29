@@ -24,6 +24,7 @@ import io.github.lucasssoh.boussole.format.validate.rule.ReferenceOrderRule;
 import io.github.lucasssoh.boussole.format.validate.rule.ReferenceRule;
 import io.github.lucasssoh.boussole.format.validate.rule.SessionIdMatchRule;
 import io.github.lucasssoh.boussole.format.validate.rule.SingleExampleRule;
+import io.github.lucasssoh.boussole.format.validate.rule.ProjectFolderRule;
 import io.github.lucasssoh.boussole.format.validate.rule.SourceFileRule;
 import io.github.lucasssoh.boussole.format.validate.rule.SourceInventoryRule;
 import io.github.lucasssoh.boussole.format.validate.rule.SourceProvenanceRule;
@@ -60,6 +61,7 @@ public final class Validator {
                 new ChapterOrderRule(),
                 new PlannedPrerequisitesRule(),
                 new SourceFileRule(),
+                new ProjectFolderRule(),
                 new SourceInventoryRule(),
                 new SourceProvenanceRule(),
                 new VideoExistsRule(),

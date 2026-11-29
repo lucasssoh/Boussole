@@ -7,6 +7,7 @@ objectives:
   - Montrer du code coloré et un algorithme aux lignes numérotées.
   - Garder en vue avec un repère ce à quoi tout le parcours revient.
   - Montrer chaque état d'un calcul avec un pas à pas, et colorer ce qui change.
+  - Donner à l'apprenant des fichiers à ouvrir dans son éditeur, avec `project`.
 terms: [worked-example, directive, lexicon, notion]
 prerequisites: [boussole-format.format.f4]
 written_by:
@@ -469,6 +470,60 @@ L'apprenant peut revenir à l'état d'avant pour comparer.
 :::
 ::::
 
+## Des fichiers pour ton éditeur {#projects}
+
+**Et si l'exercice se fait hors de Boussole ?** Un modèle à compléter, un programme à corriger,
+les données d'un TP : l'apprenant travaille dans son propre éditeur. Mets les fichiers de départ
+dans un dossier de `cursus/projects/`, et pointe vers lui avec `::project` :
+
+```
+cursus/projects/atelier/
+├── atelier.mod
+└── atelier.dat
+```
+
+```markdown
+::project[L'atelier, à compléter puis à lancer]{folder=atelier}
+```
+
+L'étape affiche l'étiquette et une commande à copier, `boussole project <parcours> atelier`.
+Tapée dans un terminal, elle copie le dossier chez l'apprenant, une seule fois, et dit où il
+est. Boussole n'ouvre rien : l'apprenant ouvre le dossier dans son éditeur. Relancée, la commande
+garde sa copie, et ses changements avec. La correction reste dans la séance, dans une
+`:::solution`.
+
+:::example[Un parcours à réparer]
+Ce parcours te donne un petit parcours sur git, dont le QCM n'a pas de bonne réponse cochée :
+
+::project[Un parcours à réparer dans ton éditeur]{folder=premier-parcours}
+
+1. Copie la commande et tape-la dans un terminal : elle affiche le dossier et ses fichiers.
+2. Ouvre `cursus/01-git/s1-creer-un-depot.md` dans ton éditeur.
+3. Dans ce dossier, `boussole validate .` signale `F022` : coche la bonne réponse avec `[x]`, et
+   relance-le jusqu'à `no problem`.
+:::
+
+::::mcq{#f5-a10}
+Un exercice demande de corriger un programme Python dans l'éditeur de l'apprenant. Où va le programme de départ ?
+
+- [x] Dans un dossier de `cursus/projects/`, donné avec `::project`
+- [ ] Dans `sources/`, avec les documents du cours
+  > `sources/` garde les documents de l'apprenant, que Boussole ne modifie jamais ; les fichiers d'un exercice sont écrits par l'agent.
+- [ ] Dans un bloc de code de la séance, à recopier à la main
+  > Possible pour quelques lignes ; pour plusieurs fichiers, `::project` les donne d'un coup, sans faute de recopie.
+- [ ] Dans la `:::solution`, pour qu'il apparaisse après la réponse
+  > La solution montre la correction ; le programme de départ, il le faut avant.
+
+:::hint
+Relis où l'arbre du dossier ci-dessus range les fichiers d'un projet.
+:::
+
+:::solution
+**Dans `cursus/projects/<dossier>/`**, avec `::project[…]{folder=<dossier>}` dans la séance.
+`boussole project` copie ce dossier chez l'apprenant ; la correction reste dans la séance.
+:::
+::::
+
 :::::checkpoint
 ::::exercise{#f5-c1 type=match}
 Associe chaque besoin à sa directive.
@@ -478,6 +533,7 @@ Montrer un cas résolu en entier => example
 Montrer chaque état d'un calcul, un à la fois => walkthrough
 Ouvrir une page du manuel => pdf
 Citer une page web => link
+Donner des fichiers à ouvrir dans son éditeur => project
 Dessiner un petit réseau => graph
 Écrire un algorithme en pseudo-code => algorithm
 :::
@@ -487,7 +543,7 @@ Les noms de directives sont des mots anglais : « exemple », « lien », « gra
 :::
 
 :::solution
-`example` pour un cas résolu, `walkthrough` pour les états d'un calcul un à un, `pdf` pour un document de `sources/`, `link` pour une page web,
+`example` pour un cas résolu, `walkthrough` pour les états d'un calcul un à un, `pdf` pour un document de `sources/`, `link` pour une page web, `project` pour des fichiers à ouvrir dans son éditeur,
 `graph` pour un schéma de quelques nœuds, `algorithm` pour du pseudo-code.
 :::
 ::::

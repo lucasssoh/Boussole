@@ -4,6 +4,11 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 also get a code name, minor ones their date; patch releases have neither. Until `1.0.0`, a
 minor release may break things and says so.
 
+## Unreleased
+
+### Added
+- **Files for your editor:** when an exercise starts from files, such as a model to complete or a program to fix, its step now shows a *Files for your editor* frame with a command to copy, `boussole project <track> <project>`. Typed in a terminal, it copies the files into a folder of yours and says where it is; open them in your own editor. Your copy is never replaced: run the command again to find it. Boussole opens nothing for you. Agents give the files with a new block, `::project[…]{folder=…}`, and keep them in `cursus/projects/`; the validator checks the folder is there (`F052`).
+
 ## 0.8.1 (November 29 2026)
 
 ### Changed
