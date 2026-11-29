@@ -62,6 +62,10 @@ final class BlockBuilder {
             context.report(DiagnosticCode.F020, number, "`" + name + "` is only allowed inside `exercise` or `mcq`, as :::" + name);
             return Optional.empty();
         }
+        if (name.equals("stage")) {
+            context.report(DiagnosticCode.F051, number, "`stage` is only allowed inside a `walkthrough`, as :::stage[what this stage shows]");
+            return Optional.empty();
+        }
         Optional<DirectiveParser> parser = registry.find(name);
         if (parser.isEmpty()) {
             context.report(DiagnosticCode.F020, number, "unknown directive `" + name + "`");

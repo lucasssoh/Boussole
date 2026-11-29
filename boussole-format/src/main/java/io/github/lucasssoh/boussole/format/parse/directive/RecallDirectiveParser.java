@@ -10,7 +10,7 @@ import java.util.Set;
 final class RecallDirectiveParser implements DirectiveParser {
 
     private static final DirectiveSpec SPEC = new DirectiveSpec(
-            "recall", DirectiveKind.CONTAINER, Set.of(), Set.of(), DirectivePlaces.union(DirectivePlaces.FLOW, Set.of("hint", "solution")));
+            "recall", DirectiveKind.CONTAINER, Set.of(), Set.of(), DirectivePlaces.union(DirectivePlaces.FLOW, Set.of("stage", "hint", "solution")));
 
     @Override
     public DirectiveSpec spec() {

@@ -78,6 +78,7 @@ package "parse.directive" {
   class ExampleDirectiveParser
   class RecallDirectiveParser
   class LandmarkDirectiveParser
+  class WalkthroughDirectiveParser <<stage parts>>
   class CalloutDirectiveParser
   class VideoDirectiveParser
   class PdfDirectiveParser
@@ -123,6 +124,7 @@ DirectiveParser ..> CheckedDirective
 DirectiveParser <|.. ExampleDirectiveParser
 DirectiveParser <|.. RecallDirectiveParser
 DirectiveParser <|.. LandmarkDirectiveParser
+DirectiveParser <|.. WalkthroughDirectiveParser
 DirectiveParser <|.. CalloutDirectiveParser
 DirectiveParser <|.. VideoDirectiveParser
 DirectiveParser <|.. PdfDirectiveParser

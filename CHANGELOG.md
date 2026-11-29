@@ -4,6 +4,13 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 also get a code name, minor ones their date; patch releases have neither. Until `1.0.0`, a
 minor release may break things and says so.
 
+## Unreleased
+
+### Added
+- **Step by step:** when an explanation goes from one state to another, such as a table before and after a pivot, a *Step by step* frame now shows each state one after the other, with the move that leads to it named above. *After* goes forward, *Before* goes back to compare, and the numbered moves at the top go straight to one. Agents write it with a new block, `::::walkthrough`, one `:::stage` per move.
+- **Colours that say what changes:** in a lesson, the pivot is framed in yellow, what leaves or is struck out is crossed in red, what enters is green, and where to look is blue; a table cell takes the colour whole. Agents mark them with `:mark[…]{as=pivot}`, `as=out`, `as=in` and `as=focus`.
+- **No more jumps in explanations:** the playbooks now ask agents to show every intermediate state of a computation, one move per stage, with the whole table each time, row operations set out in columns, and the link to the rule of the course.
+
 ## 0.7.0 (November 29 2026)
 
 ### Added

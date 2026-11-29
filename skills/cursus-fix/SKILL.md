@@ -47,6 +47,7 @@ are about the teaching contract and matter to the learner.
 | F047 | a `rubric` in an MCQ or in an exercise Boussole checks | remove the `rubric`, or make the exercise `type=free` if it is really marked by hand |
 | F048 | a `rubric` empty, twice, or with a line that is not `- [weight] text`, or a weight of 0 or not a number | write one criterion per item, `- [2] what the corrector checks`; merge two rubrics into one |
 | F050 | a `landmark` without a title or with nothing inside | `:::landmark[what it is]{#id}`, with the program, figure or table inside; FORMAT.md §5.5 |
+| F051 | a `walkthrough` without a title, with fewer than two stages or text outside them; a `stage` without a title, empty or outside a walkthrough | `::::walkthrough[what it walks through]` holding one `:::stage[the move]` per state, everything inside a stage; FORMAT.md §5.5 |
 | F049 | an `algorithm` empty, or holding another block (a note, an exercise) | write one step per line, indented under its loop or test; move the other block after the algorithm; FORMAT.md §5.5 |
 | F046 | a document arrived or changed after the learner locked the track | nothing: leave it out, and tell the learner. Never remove `locked` yourself; only they unlock the track |
 | P001–P005 | teaching contract | add the exercise, keep one example, move warmup/practice, add hints (MCQs too: one or two, never the answer), list terms |

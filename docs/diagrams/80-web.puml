@@ -80,6 +80,7 @@ package "learn.blocks" {
   class PdfBlockComponent
   class GraphBlockComponent
   class AlgorithmBlockComponent <<numbered lines, keywords, comments>>
+  class WalkthroughBlockComponent <<one stage at a time, Before and After>>
   class "algorithm-lines.ts" as AlgorithmLines <<markKeywords(), splitComment()>>
   class LinkBlockComponent
   class PinButtonComponent <<keeps a block in view beside the steps>>
@@ -111,7 +112,7 @@ package "learn.question" {
 }
 
 package "shared" {
-  class MarkdownRenderer <<markdown-it + KaTeX>>
+  class MarkdownRenderer <<markdown-it + KaTeX, :term :pdf :link :mark>>
   class "code-fence.ts" as CodeFence <<highlight.js, numbered and marked lines, gaps>>
   class "subjectColor()" as SubjectColor
   class RankEmblemComponent <<the gem of a rank, its division in relief>>
@@ -193,6 +194,7 @@ BlockListComponent --> VideoBlockComponent
 BlockListComponent --> PdfBlockComponent
 BlockListComponent --> GraphBlockComponent
 BlockListComponent --> AlgorithmBlockComponent
+BlockListComponent --> WalkthroughBlockComponent : a template for the blocks of a stage
 AlgorithmBlockComponent ..> AlgorithmLines
 AlgorithmBlockComponent --> MarkdownRenderer : each line
 BlockListComponent --> LinkBlockComponent

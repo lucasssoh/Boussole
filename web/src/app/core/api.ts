@@ -174,6 +174,7 @@ export type BlockView =
   | ProseBlockView
   | ExampleBlockView
   | LandmarkBlockView
+  | WalkthroughBlockView
   | RecallBlockView
   | CalloutBlockView
   | VideoBlockView
@@ -200,6 +201,18 @@ export interface ExampleBlockView {
 export interface LandmarkBlockView {
   type: 'landmark';
   id: string;
+  title: string;
+  blocks: BlockView[];
+}
+
+/** An explanation shown one stage at a time: each stage a state, and the move that leads to it. */
+export interface WalkthroughBlockView {
+  type: 'walkthrough';
+  title: string;
+  stages: WalkthroughStageView[];
+}
+
+export interface WalkthroughStageView {
   title: string;
   blocks: BlockView[];
 }

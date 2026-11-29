@@ -55,6 +55,12 @@ running example, a table, a figure) stays in view in the :term[Landmarks]{id=lan
 beside the steps. To keep something else there, an example, a formula set apart, a table or an
 algorithm, click its pin: it stays in every session of the track until you take it away.
 
+**"How did we get from this table to that one?"** When an explanation goes from one state to
+another, a **Step by step** frame shows each state one after the other, with the move that leads
+to it: **After** goes forward, **Before** goes back to compare, and the numbers at the top go
+straight to a move. The colours say what changes: the pivot :mark[framed]{as=pivot}, what leaves
+:mark[struck in red]{as=out}, what enters :mark[in green]{as=in}, where to look :mark[in blue]{as=focus}.
+
 :::note
 :term[Guided mode]{id=guided-mode}: in a lesson, Next waits for your answer to the question
 shown. The correction is part of the lesson. A session that needs others first shows a lock

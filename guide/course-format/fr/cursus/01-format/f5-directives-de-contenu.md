@@ -6,6 +6,7 @@ objectives:
   - Dessiner un schéma avec `graph` ou `mermaid`, et écrire des maths.
   - Montrer du code coloré et un algorithme aux lignes numérotées.
   - Garder en vue avec un repère ce à quoi tout le parcours revient.
+  - Montrer chaque état d'un calcul avec un pas à pas, et colorer ce qui change.
 terms: [worked-example, directive, lexicon, notion]
 prerequisites: [boussole-format.format.f4]
 written_by:
@@ -382,12 +383,99 @@ recopient plus.
 :::
 ::::
 
+## Pas à pas {#walkthroughs}
+
+**Et si l'explication passe d'un état à un autre ?** Un tableau avant et après un pivot, un
+fichier qui passe du répertoire de travail à l'index puis au dépôt : si le texte ne montre que le
+premier et le dernier état, l'apprenant doit deviner ce qui s'est passé entre les deux. Un
+`::::walkthrough` montre chaque état dans son propre `:::stage`, dont le titre nomme le geste qui
+y mène. L'apprenant voit la liste des gestes, avance avec *Après* et revient avec *Avant* pour
+comparer.
+
+Pour montrer ce qui change, colore-le avec `:mark`, le plus souvent dans une case de tableau :
+
+| Marque | Pour | Couleur |
+|---|---|---|
+| `:mark[2]{as=pivot}` | le pivot | :mark[encadré]{as=pivot} |
+| `:mark[T^y]{as=out}` | ce qui sort ou ce qu'on barre | :mark[barré]{as=out} |
+| `:mark[x_1]{as=in}` | ce qui entre ou ce qui est nouveau | :mark[vert]{as=in} |
+| `:mark[t]{as=focus}` | là où regarder | :mark[bleu]{as=focus} |
+
+~~~markdown
+::::walkthrough[Enregistrer un changement avec git]
+:::stage[Le fichier est modifié]
+| Fichier | Répertoire de travail | Index | Dernier commit |
+|---|---|---|---|
+| `notes.md` | :mark[nouveau]{as=focus} | ancien | ancien |
+:::
+
+:::stage[git add notes.md]
+`git add` copie la version du répertoire de travail dans l'index.
+
+| Fichier | Répertoire de travail | Index | Dernier commit |
+|---|---|---|---|
+| `notes.md` | nouveau | :mark[nouveau]{as=in} | ancien |
+:::
+::::
+~~~
+
+Un `:::stage` par geste, jamais deux gestes d'un coup, et l'état entier à chaque fois : le
+tableau complet, pas seulement les cases qui changent. Voici ce que voit l'apprenant :
+
+::::walkthrough[Enregistrer un changement avec git]
+:::stage[Le fichier est modifié]
+| Fichier | Répertoire de travail | Index | Dernier commit |
+|---|---|---|---|
+| `notes.md` | :mark[nouveau]{as=focus} | ancien | ancien |
+:::
+
+:::stage[git add notes.md]
+`git add` copie la version du répertoire de travail dans l'index.
+
+| Fichier | Répertoire de travail | Index | Dernier commit |
+|---|---|---|---|
+| `notes.md` | nouveau | :mark[nouveau]{as=in} | ancien |
+:::
+
+:::stage[git commit]
+`git commit` enregistre l'index : le dernier commit reçoit la nouvelle version.
+
+| Fichier | Répertoire de travail | Index | Dernier commit |
+|---|---|---|---|
+| `notes.md` | nouveau | nouveau | :mark[nouveau]{as=in} |
+:::
+::::
+
+::::mcq{#f5-a9}
+Ton explication d'un pivot du simplexe montre le tableau avant, puis le tableau après, avec
+« on obtient ». L'apprenant ne voit pas comment on passe de l'un à l'autre. Que changes-tu ?
+
+- [x] Un `::::walkthrough`, avec un `:::stage` par geste
+- [ ] Un second `:::example`, avec un autre pivot
+  > Un autre exemple aurait le même trou entre ses deux tableaux, et une notion n'a qu'un exemple (`P002`).
+- [ ] Un `:::tip`, avec la règle du pivot
+  > La règle dit comment calculer, mais l'apprenant ne voit toujours pas les états entre les deux tableaux.
+- [ ] Un `:::landmark`, avec les deux tableaux
+  > Un repère garde un contenu en vue ; il ne montre pas ce qui se passe entre les deux tableaux.
+
+:::hint
+Qu'est-ce qui manque à l'apprenant : la règle, ou les états entre les deux tableaux ?
+:::
+
+:::solution
+**Un `::::walkthrough`.** Il montre chaque état intermédiaire dans son propre `:::stage`, avec le
+geste qui y mène, et `:mark` colore ce qui change : le pivot, ce qui sort, ce qui entre.
+L'apprenant peut revenir à l'état d'avant pour comparer.
+:::
+::::
+
 :::::checkpoint
 ::::exercise{#f5-c1 type=match}
 Associe chaque besoin à sa directive.
 
 :::answer
-Montrer un cas traité pas à pas => example
+Montrer un cas résolu en entier => example
+Montrer chaque état d'un calcul, un à la fois => walkthrough
 Ouvrir une page du manuel => pdf
 Citer une page web => link
 Dessiner un petit réseau => graph
@@ -399,7 +487,7 @@ Les noms de directives sont des mots anglais : « exemple », « lien », « gra
 :::
 
 :::solution
-`example` pour un cas résolu, `pdf` pour un document de `sources/`, `link` pour une page web,
+`example` pour un cas résolu, `walkthrough` pour les états d'un calcul un à un, `pdf` pour un document de `sources/`, `link` pour une page web,
 `graph` pour un schéma de quelques nœuds, `algorithm` pour du pseudo-code.
 :::
 ::::

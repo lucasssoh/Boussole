@@ -21,7 +21,7 @@ final class CalloutDirectiveParser implements DirectiveParser {
                 DirectiveKind.CONTAINER,
                 Set.of(),
                 Set.of(),
-                DirectivePlaces.union(DirectivePlaces.FLOW, Set.of("example", "recall", "hint", "solution")));
+                DirectivePlaces.union(DirectivePlaces.FLOW, Set.of("example", "recall", "stage", "hint", "solution")));
     }
 
     @Override

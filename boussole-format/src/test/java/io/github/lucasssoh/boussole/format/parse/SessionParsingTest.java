@@ -22,6 +22,7 @@ import io.github.lucasssoh.boussole.format.model.block.ExerciseBlock;
 import io.github.lucasssoh.boussole.format.model.block.ProseBlock;
 import io.github.lucasssoh.boussole.format.model.block.FileVideoSource;
 import io.github.lucasssoh.boussole.format.model.block.LandmarkBlock;
+import io.github.lucasssoh.boussole.format.model.block.WalkthroughBlock;
 import io.github.lucasssoh.boussole.format.model.block.LinkBlock;
 import io.github.lucasssoh.boussole.format.model.block.McqChoice;
 import io.github.lucasssoh.boussole.format.model.block.McqBlock;
@@ -341,6 +342,74 @@ class SessionParsingTest {
             assertThat(messages(DiagnosticCode.F050)).containsExactly(
                     "landmark `vide` has no title: say what it is, `:::landmark[Le programme de l'exemple du cours]{#vide}`",
                     "landmark `vide` is empty: put inside it what the learner keeps in view (a program, a table, a graph)");
+        }
+    }
+
+    @Nested
+    class Walkthroughs {
+
+        @Test
+        void aWalkthroughKeepsItsStagesInOrder() {
+            SessionContent session = parse("""
+                    ::::walkthrough[Passer de la phase 1 à la phase 2]
+                    :::stage[Le tableau final de la phase 1]
+                    | Base | $T^1$ | $t$ |
+                    |---|---|---|
+                    | (2) | :mark[1/2]{as=pivot} | 1 |
+                    :::
+
+                    :::stage[On barre la colonne de $y$]
+                    La colonne :mark[$T^y$]{as=out} ne sert plus.
+
+                    :::note
+                    $y$ est hors base.
+                    :::
+                    :::
+                    ::::
+                    """);
+
+            assertThat(session.blocks().findFirst().orElseThrow()).isInstanceOfSatisfying(WalkthroughBlock.class, walkthrough -> {
+                assertThat(walkthrough.title()).isEqualTo("Passer de la phase 1 à la phase 2");
+                assertThat(walkthrough.stages()).extracting(stage -> stage.title())
+                        .containsExactly("Le tableau final de la phase 1", "On barre la colonne de $y$");
+                assertThat(walkthrough.stages().get(1).content()).hasSize(2);
+            });
+            assertThat(messages(DiagnosticCode.F051)).isEmpty();
+            assertThat(messages(DiagnosticCode.F027)).isEmpty();
+        }
+
+        @Test
+        void eachMistakeSaysWhatToWrite() {
+            parse("""
+                    ::::walkthrough
+                    Du texte hors d'une étape.
+
+                    :::stage
+                    :::
+                    ::::
+
+                    :::stage[Seule]
+                    Perdue.
+                    :::
+                    """);
+
+            assertThat(messages(DiagnosticCode.F051)).containsExactly(
+                    "a `walkthrough` holds only `stage` parts: put this in a :::stage[…], or before the walkthrough",
+                    "a stage has no title: name the move it shows, such as `:::stage[On divise la ligne du pivot]`",
+                    "the stage `` is empty: put in it the state it shows (a table, a system, a figure) and a sentence on the move",
+                    "the walkthrough has no title: say what it walks through, `::::walkthrough[Passer de la phase 1 à la phase 2]`",
+                    "a walkthrough needs at least two stages, it has 1: one :::stage[…] per state, from the first to the last",
+                    "`stage` is only allowed inside a `walkthrough`, as :::stage[what this stage shows]");
+        }
+
+        @Test
+        void aMarkSaysWhatItMarks() {
+            parse("Le pivot :mark[2]{as=pivot}, puis :mark[3]{as=red} et :mark[4].");
+
+            assertThat(messages(DiagnosticCode.F027)).containsExactly(
+                    "`mark`: `as=red` is not a mark; write `as=pivot` (the pivot), `as=out` (what leaves or is struck out),"
+                            + " `as=in` (what enters or is new) or `as=focus` (where to look)",
+                    "`mark` needs the attribute `as`");
         }
     }
 

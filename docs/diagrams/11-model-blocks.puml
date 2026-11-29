@@ -28,6 +28,12 @@ class ExampleBlock <<record>> {
   label : String
 }
 class RecallBlock <<record>>
+class WalkthroughBlock <<record>> {
+  title : String
+}
+class WalkthroughStage <<record>> {
+  title : String
+}
 class LandmarkBlock <<record>> {
   id : String
   title : String
@@ -139,6 +145,7 @@ Block <|.. ProseBlock
 Block <|.. ExampleBlock
 Block <|.. RecallBlock
 Block <|.. LandmarkBlock
+Block <|.. WalkthroughBlock
 Block <|.. CalloutBlock
 Block <|.. VideoBlock
 VideoBlock --> VideoSource : source
@@ -168,6 +175,8 @@ PdfBlock --> SourceReference : source
 ExampleBlock o-- "*" Block : content
 RecallBlock o-- "*" Block : content
 LandmarkBlock o-- "*" Block : content
+WalkthroughBlock *-- "2..*" WalkthroughStage : stages
+WalkthroughStage o-- "*" Block : content
 CalloutBlock o-- "*" Block : content
 CalloutBlock --> CalloutKind : kind
 

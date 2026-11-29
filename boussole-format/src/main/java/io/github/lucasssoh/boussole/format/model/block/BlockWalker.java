@@ -19,6 +19,7 @@ public final class BlockWalker {
             case ExampleBlock example -> example.content();
             case RecallBlock recall -> recall.content();
             case LandmarkBlock landmark -> landmark.content();
+            case WalkthroughBlock walkthrough -> walkthrough.stages().stream().flatMap(stage -> stage.content().stream()).toList();
             case CalloutBlock callout -> callout.content();
             case ExerciseBlock exercise -> concat(exercise.statement(), exercise.hints(), exercise.solution().stream().toList());
             case McqBlock mcq -> concat(mcq.statement(), mcq.hints(), mcq.solution().stream().toList());

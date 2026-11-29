@@ -14,6 +14,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = BlockView.Example.class, name = "example"),
     @JsonSubTypes.Type(value = BlockView.Recall.class, name = "recall"),
     @JsonSubTypes.Type(value = BlockView.Landmark.class, name = "landmark"),
+    @JsonSubTypes.Type(value = BlockView.Walkthrough.class, name = "walkthrough"),
     @JsonSubTypes.Type(value = BlockView.Callout.class, name = "callout"),
     @JsonSubTypes.Type(value = BlockView.Video.class, name = "video"),
     @JsonSubTypes.Type(value = BlockView.Pdf.class, name = "pdf"),
@@ -35,6 +36,13 @@ public sealed interface BlockView {
 
     /** What the track keeps coming back to: shown in place, and kept in view beside the steps. */
     record Landmark(String id, String title, List<BlockView> blocks) implements BlockView {
+    }
+
+    /** An explanation shown one stage at a time. */
+    record Walkthrough(String title, List<StageView> stages) implements BlockView {
+    }
+
+    record StageView(String title, List<BlockView> blocks) {
     }
 
     record Recall(List<BlockView> blocks) implements BlockView {

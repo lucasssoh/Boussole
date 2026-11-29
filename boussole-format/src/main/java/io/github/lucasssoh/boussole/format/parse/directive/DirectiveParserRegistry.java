@@ -22,6 +22,7 @@ public final class DirectiveParserRegistry {
                 new ExampleDirectiveParser(),
                 new RecallDirectiveParser(),
                 new LandmarkDirectiveParser(),
+                new WalkthroughDirectiveParser(),
                 new CalloutDirectiveParser(CalloutKind.NOTE),
                 new CalloutDirectiveParser(CalloutKind.TIP),
                 new CalloutDirectiveParser(CalloutKind.WARNING),

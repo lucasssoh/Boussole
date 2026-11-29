@@ -23,6 +23,12 @@ describe('MarkdownRenderer', () => {
     expect(html).toContain('data-pdf-page="4"');
   });
 
+  it('colours a :mark by what it marks, maths included', () => {
+    const html = renderer.render('| $T^1$ |\n|---|\n| :mark[$\\tfrac12$]{as=pivot} |\n\nLa colonne :mark[$T^y$]{as=out} part.', context);
+    expect(html).toContain('<mark class="mark mark-pivot"><span class="katex">');
+    expect(html).toContain('<mark class="mark mark-out">');
+  });
+
   it('marks the gaps of a fill exercise', () => {
     expect(renderer.render('La contrainte [[1]] est lâche.', { ...context, gaps: true })).toContain('<span class="gap" data-gap="1"></span>');
   });

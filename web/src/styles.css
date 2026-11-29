@@ -90,6 +90,19 @@
   --recall-ink: #7048e8;
   --hint-line: #fcc419;
   --hint-ink: #e67700;
+  /* The walkthrough, and the marks of a table: the pivot, what leaves, what enters, where to look. */
+  --walk-line: #63e6be;
+  --walk-bg: #e6fcf5;
+  --walk-ink: #087f5b;
+  --mark-pivot-line: #f08c00;
+  --mark-pivot-bg: #fff3bf;
+  --mark-pivot-ink: #9c5300;
+  --mark-out-bg: #ffe3e3;
+  --mark-out-ink: #c92a2a;
+  --mark-in-bg: #d3f9d8;
+  --mark-in-ink: #2b8a3e;
+  --mark-focus-bg: #d0ebff;
+  --mark-focus-ink: #1864ab;
   /* Pictures of a lesson are drawn for a white page. */
   --picture-bg: #ffffff;
   --picture-filter: none;
@@ -169,6 +182,18 @@
   --recall-ink: #a993ec;
   --hint-line: #8a7012;
   --hint-ink: #e0b24a;
+  --walk-line: #1f6b55;
+  --walk-bg: rgb(99 230 190 / 0.06);
+  --walk-ink: #6fd3b0;
+  --mark-pivot-line: #b5841c;
+  --mark-pivot-bg: rgb(252 196 25 / 0.14);
+  --mark-pivot-ink: #e6c25a;
+  --mark-out-bg: rgb(250 82 82 / 0.15);
+  --mark-out-ink: #ec8f88;
+  --mark-in-bg: rgb(64 192 87 / 0.14);
+  --mark-in-ink: #82d293;
+  --mark-focus-bg: rgb(116 192 252 / 0.14);
+  --mark-focus-ink: #8cc4ee;
   --picture-bg: #dfe3e7;
   --picture-filter: brightness(0.82);
 }
@@ -3360,6 +3385,181 @@ a.session-card:active {
 
 .frame.recall .frame-title {
   color: var(--recall-ink);
+}
+
+/* A walkthrough: the moves numbered above, one stage below, Before and After to go through them. */
+.frame.walkthrough {
+  border-color: var(--walk-line);
+  background: var(--walk-bg);
+}
+
+.frame.walkthrough .frame-title {
+  color: var(--walk-ink);
+}
+
+.walkthrough-moves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.6rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+button.walkthrough-move {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 0;
+  padding: 0.3rem 0.75rem 0.3rem 0.35rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+button.walkthrough-move.seen {
+  color: var(--text);
+}
+
+button.walkthrough-move.current {
+  border-color: var(--walk-ink);
+  background: var(--walk-ink);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--walk-ink) 60%, black);
+  color: var(--surface);
+}
+
+.walkthrough-number {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+button.walkthrough-move.seen .walkthrough-number {
+  background: color-mix(in srgb, var(--walk-ink) 22%, var(--surface));
+  color: var(--walk-ink);
+}
+
+button.walkthrough-move.current .walkthrough-number {
+  background: var(--surface);
+  color: var(--walk-ink);
+}
+
+.walkthrough-stage {
+  padding: 0.2rem 1rem 0.4rem;
+  border-radius: calc(var(--radius) - 4px);
+  background: var(--surface);
+}
+
+.walkthrough-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0.7rem 0 0.2rem;
+  font-size: 1.02rem;
+  color: var(--walk-ink);
+}
+
+.walkthrough-title .walkthrough-number {
+  background: var(--walk-ink);
+  color: var(--surface);
+}
+
+.walkthrough-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0.7rem 0 0.2rem;
+}
+
+.walkthrough-nav button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.walkthrough-count {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* On a phone, the moves are only their numbers: the title of the stage shown is just below. */
+@media (max-width: 640px) {
+  button.walkthrough-move {
+    padding: 0.25rem;
+  }
+
+  button.walkthrough-move app-rich-text {
+    display: none;
+  }
+
+  .walkthrough-stage {
+    padding: 0.1rem 0.6rem 0.3rem;
+  }
+}
+
+/* :mark in the text: the pivot framed, what leaves struck out in red, what enters in green, where to look in blue. */
+mark.mark {
+  padding: 0.05em 0.35em;
+  border-radius: 5px;
+  font-weight: 800;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+mark.mark-pivot {
+  background: var(--mark-pivot-bg);
+  color: var(--mark-pivot-ink);
+  box-shadow: inset 0 0 0 2px var(--mark-pivot-line);
+}
+
+mark.mark-out {
+  background: var(--mark-out-bg);
+  color: var(--mark-out-ink);
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+
+mark.mark-in {
+  background: var(--mark-in-bg);
+  color: var(--mark-in-ink);
+}
+
+mark.mark-focus {
+  background: var(--mark-focus-bg);
+  color: var(--mark-focus-ink);
+}
+
+/* A cell that holds only a mark takes its colour whole, so that a struck column or a new row reads at a glance. */
+.prose td:has(> mark.mark:only-child) > mark.mark {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.prose td:has(> mark.mark-pivot:only-child) {
+  background: var(--mark-pivot-bg);
+  box-shadow: inset 0 0 0 2px var(--mark-pivot-line);
+}
+
+.prose td:has(> mark.mark-out:only-child) {
+  background: var(--mark-out-bg);
+}
+
+.prose td:has(> mark.mark-in:only-child) {
+  background: var(--mark-in-bg);
+}
+
+.prose td:has(> mark.mark-focus:only-child) {
+  background: var(--mark-focus-bg);
 }
 
 .frame.warning {

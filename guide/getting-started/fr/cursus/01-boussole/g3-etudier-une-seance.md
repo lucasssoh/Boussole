@@ -57,6 +57,12 @@ droite, à côté des étapes. Pour y garder autre chose, un exemple, une formul
 tableau ou un algorithme, clique sur son épingle : il y reste dans toutes les séances du parcours,
 jusqu'à ce que tu le retires.
 
+**« Comment on est passé de ce tableau à celui-là ? »** Quand une explication va d'un état à un
+autre, un cadre **Pas à pas** montre chaque état l'un après l'autre, avec le geste qui y mène :
+**Après** avance, **Avant** revient pour comparer, et les numéros du haut mènent droit à un
+geste. Les couleurs disent ce qui change : le pivot :mark[encadré]{as=pivot}, ce qui sort
+:mark[barré en rouge]{as=out}, ce qui entre :mark[en vert]{as=in}, où regarder :mark[en bleu]{as=focus}.
+
 :::note
 :term[Mode guidé]{id=mode-guide} : dans une leçon, Suivant attend ta réponse à la question
 affichée. La correction fait partie de la leçon. Une séance qui en demande d'autres avant

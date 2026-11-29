@@ -66,6 +66,10 @@ package "block" {
     id, title
     blocks : List<BlockView>
   }
+  class "BlockView.Walkthrough" as WalkthroughView <<record>> {
+    title
+    stages : List<StageView>
+  }
   class "BlockView.Algorithm" as AlgorithmView <<record>> {
     label : String
     lines : List<AlgorithmLineView>
@@ -154,6 +158,7 @@ SolutionView ..> BlockViewMapper
 BlockViewMapper ..> BlockView : no answers
 BlockView <|.. AlgorithmView
 BlockView <|.. LandmarkView
+BlockView <|.. WalkthroughView
 SessionView *-- LandmarkView : landmarks kept in view
 BlockView --> InputView : exercise input
 BlockView --> HintsView : revealed only

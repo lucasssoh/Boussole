@@ -106,6 +106,10 @@ export const EN = {
   },
   block: {
     landmark: 'Landmark',
+    walkthrough: 'Step by step',
+    walkthroughBefore: 'Before',
+    walkthroughAfter: 'After',
+    walkthroughCount: '{{n}} of {{total}}',
     example: 'Example',
     recall: 'Reminder',
     note: 'Note',

@@ -13,16 +13,18 @@ import { PinButtonComponent } from './pin-button.component';
 import { PdfBlockComponent } from './pdf-block.component';
 import { ProseBlockComponent } from './prose-block.component';
 import { VideoBlockComponent } from './video-block.component';
+import { WalkthroughBlockComponent } from './walkthrough-block.component';
 
 /**
  * Shows a list of blocks, each with the component of its type. The switch mirrors the sealed
  * Block of boussole-format: a new block type is one more case here. Blocks that only hold other
- * blocks (example, landmark, recall, callout) are drawn here, around a nested list. An example, a
+ * blocks (example, landmark, recall, callout) are drawn here, around a nested list; a walkthrough
+ * gets the nested list as a template, for the stage it shows. An example, a
  * graph or an algorithm has a button that keeps it in view beside the steps of the track.
  */
 @Component({
   selector: 'app-block-list',
-  imports: [ProseBlockComponent, VideoBlockComponent, PdfBlockComponent, LinkBlockComponent, GraphBlockComponent, AlgorithmBlockComponent, PinButtonComponent, McqBlockComponent, ExerciseBlockComponent, RichTextComponent, IconComponent, TranslocoPipe],
+  imports: [ProseBlockComponent, WalkthroughBlockComponent, VideoBlockComponent, PdfBlockComponent, LinkBlockComponent, GraphBlockComponent, AlgorithmBlockComponent, PinButtonComponent, McqBlockComponent, ExerciseBlockComponent, RichTextComponent, IconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @for (block of blocks(); track $index) {
@@ -43,6 +45,9 @@ import { VideoBlockComponent } from './video-block.component';
             <app-block-list [blocks]="block.blocks" />
             <p class="landmark-note">{{ 'landmarks.inView' | transloco }}</p>
           </section>
+        }
+        @case ('walkthrough') {
+          <app-walkthrough-block [walkthrough]="block" [blocks]="stageBlocks" />
         }
         @case ('recall') {
           <aside class="frame recall">
@@ -88,6 +93,7 @@ import { VideoBlockComponent } from './video-block.component';
         }
       }
     }
+    <ng-template #stageBlocks let-blocks><app-block-list [blocks]="blocks" [fill]="fill()" /></ng-template>
   `,
 })
 export class BlockListComponent {

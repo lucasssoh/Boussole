@@ -15,10 +15,14 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Finds the inline directives {@code :term[…]}, {@code :pdf[…]} and {@code :link[…]} of a text, outside code. */
+/**
+ * Finds the inline directives {@code :term[…]}, {@code :pdf[…]}, {@code :link[…]} and
+ * {@code :mark[…]} of a text, outside code. A mark only colours its text, so it is checked here
+ * and not kept.
+ */
 final class InlineDirectiveScanner {
 
-    private static final Pattern INLINE = Pattern.compile("(?<![\\w:]):(term|pdf|link)\\[([^\\]]*)](?:\\{([^}]*)})?");
+    private static final Pattern INLINE = Pattern.compile("(?<![\\w:]):(term|pdf|link|mark)\\[([^\\]]*)](?:\\{([^}]*)})?");
     private static final Pattern CODE_SPAN = Pattern.compile("(`+)[^`]*?\\1");
 
     private final ParseContext context;
@@ -44,7 +48,9 @@ final class InlineDirectiveScanner {
         while (matcher.find()) {
             String label = matcher.group(2);
             String attributes = Optional.ofNullable(matcher.group(3)).orElse("");
-            if (matcher.group(1).equals("term")) {
+            if (matcher.group(1).equals("mark")) {
+                context.attributes("mark", attributes, Set.of("as"), Set.of(), number).ifPresent(found -> mark(found, number));
+            } else if (matcher.group(1).equals("term")) {
                 context.attributes("term", attributes, Set.of(), Set.of("id"), number)
                         .map(found -> new TermInlineDirective(label, found.text("id"), context.position(number)))
                         .ifPresent(inlines::add);
@@ -57,6 +63,17 @@ final class InlineDirectiveScanner {
                         .flatMap(found -> pdf(label, found, number))
                         .ifPresent(inlines::add);
             }
+        }
+    }
+
+    /** What a mark says about its text: the pivot, what leaves or is struck out, what enters or is new, where to look. */
+    static final Set<String> MARKS = Set.of("pivot", "out", "in", "focus");
+
+    private void mark(DirectiveAttributes attributes, int number) {
+        String kind = attributes.text("as").orElse("");
+        if (!MARKS.contains(kind)) {
+            context.report(DiagnosticCode.F027, number, "`mark`: `as=" + kind + "` is not a mark; write `as=pivot` (the pivot),"
+                    + " `as=out` (what leaves or is struck out), `as=in` (what enters or is new) or `as=focus` (where to look)");
         }
     }
 

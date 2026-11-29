@@ -44,8 +44,9 @@ by `learner.yaml` as the table after it says:
    2. The explanation: concrete, grounded in the sources. Introduce each term of the
       lexicon on first use with `:term[…]{id=…}`. Point to the source page with
       `::pdf[…]{src=… page=…}`.
-   3. **One** `:::example`, fully worked, step by step. One example per notion, never more:
-      further cases become exercises. **Fade the help** along a chapter: in its first session
+   3. **One** `:::example`, fully worked, step by step: every state shown, in a
+      `::::walkthrough` when it goes from one state to another (see the writing rules). One
+      example per notion, never more: further cases become exercises. **Fade the help** along a chapter: in its first session
       the examples are complete; later, once the method has been shown, a notion that applies
       it again may follow its short example with a **half-solved** `fill` (the first steps
       given, the last ones to complete) before the learner does it alone.
@@ -163,6 +164,34 @@ session should be split, and propose how.
   ```
 
   A computation in steps is an `aligned` block, one `=` per line (`&=` and `\\`).
+- **Show every state, never a jump**: the learner gets lost between two states the text does not
+  show (« on obtient le tableau suivant »). Whenever the explanation or the example takes a
+  table, a system, a figure or a configuration from one state to another (a pivot, a phase that
+  ends and the next that starts, a row or a column removed, a rewriting, a proof in steps, a
+  packet through the layers), write it as a `::::walkthrough` with one `:::stage` **per move**:
+  the state before, then each move on its own stage, its title naming it (« On divise la ligne du
+  pivot par le pivot », « On barre la colonne de $y$ »), down to the state after. Inside a stage:
+  - the state it leads to, whole (the full table, not only the cells that changed);
+  - what changed, coloured with `:mark`: `as=pivot` for the pivot, `as=out` for what leaves or
+    is struck out (each cell of a removed column or row), `as=in` for what enters or is new,
+    `as=focus` for where to look (the column of the ratios, the cell read);
+  - why the move is allowed, in a sentence, when it is not obvious (« $y$ est hors base, donc
+    nulle : retirer sa colonne ne change aucune égalité »);
+  - a computation on whole rows set out as a column sum, in a table, one value per column, never
+    a run of vectors in a sentence:
+
+    ```
+    |   |   | $T^1$ | $T^2$ | $t$ |
+    |---|---|---|---|---|
+    |   | ligne (4) | 1 | 1 | 3 |
+    | − | 1 × ligne (2) | 1/2 | 1 | 1 |
+    | = | nouvelle ligne (4) | **1/2** | **0** | **2** |
+    ```
+
+  Say how each operation relates to the rule of the course (« c'est la règle du rectangle
+  appliquée à toute la ligne : la division par le pivot est déjà faite »), so the learner
+  recognises the method of the teacher. The exercises keep their own format: their solutions
+  are already one step per line.
 - **Answers are never in the text**: the solution of an exercise is only in its `:::solution`.
   An `:::example` is the only place where a worked answer is visible.
 - **Say who wrote it**: the front matter gets `written_by` with your **exact model ID** (the one

@@ -108,6 +108,10 @@ export const FR: Translations = {
   },
   block: {
     landmark: 'Repère',
+    walkthrough: 'Pas à pas',
+    walkthroughBefore: 'Avant',
+    walkthroughAfter: 'Après',
+    walkthroughCount: '{{n}} sur {{total}}',
     example: 'Exemple',
     recall: 'Rappel',
     note: 'Remarque',

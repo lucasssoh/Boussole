@@ -308,10 +308,13 @@ each answer and the correction right after it.
 | `example` | container | A worked example, solution included and visible. One per notion. |
 | `recall` | container | A reminder of a term or prerequisite, just before it is needed. |
 | `landmark` | container | What the whole track keeps coming back to: the program of the running example, a figure, a table, an algorithm. `{#id}` required, unique in the track; the label is its title (`F050` without a title or content). Shown where it is written, then kept in view in a panel beside the steps of its session and of every session that lists it in `landmarks`. One or two per track: what the learner would otherwise scroll back to find. |
+| `walkthrough` | container | An explanation shown **one stage at a time**, for anything that goes from one state to another: a pivot, a phase that ends and the next that starts, a proof in steps, a packet going through the layers. It holds only `stage` parts, at least two; the label is its title (`F051` otherwise). The learner moves from one stage to the next and back, and sees the list of the moves above. Below. |
+| `stage` | container | One stage of a `walkthrough`: `:::stage[the move it shows]`, then the state it leads to (a table, a system, a figure) and the sentences on the move. Only inside a `walkthrough` (`F051`). |
 | `note`, `tip`, `warning`, `beyond` | container | Callouts. `beyond` holds what does **not** come from the documents of the track, and says where it comes from: a web source (`:link`) or general knowledge. |
 | `term` | inline | Hover definition from the lexicon. `{id=…}` is optional when the text equals a term or alias, ignoring case (`:term[Dépôt]` finds the term `dépôt`). |
 | `video` | leaf | A video beside the text: `youtube=<11-character video id>` for YouTube, or `src=<file>` for a video file of the sources folder (a lecture recording), never both. `start`, `end` as seconds, `m:ss` or `h:mm:ss`. The label is the caption. A file plays in the browser when it is MP4 (H.264), WebM or Ogg (`F038` otherwise). |
 | `pdf` | leaf or inline | Opens a file of `sources/` beside the text. `src=<file>` required; `page=N` optional. A Word or PowerPoint document (`doc`, `docx`, `odt`, `ppt`, `pptx`, `odp`) shows as the PDF LibreOffice makes of it: `page` counts the pages of that PDF. |
+| `mark` | inline | Colours a piece of text, most often a cell of a table: `:mark[1/2]{as=pivot}`. `as` says what it marks: `pivot` (the pivot, framed), `out` (what leaves or is struck out, in red, crossed), `in` (what enters or is new, in green), `focus` (where to look, in blue). A cell that holds only a mark takes its colour whole. Maths inside it is coloured too: `:mark[$T^y$]{as=out}`. |
 | `link` | leaf or inline | A web page the course cites (documentation, an article, a reference), opened beside the text: `url=<https://…>` required, a whole web address. Boussole shows the page in place when its site allows it, and otherwise opens it in a window of its own, beside Boussole. The label is the caption, or the words of the sentence. |
 | `graph` | container | A small graph that Boussole draws and checks itself (below). The label is the caption; `layout=circle` (default), `row` or `layers`. |
 | `algorithm` | container | Pseudo-code, one step per line, its indentation showing what a loop or a test holds (below). The label is its title. Boussole numbers the lines, so that a question may point to « la ligne 3 ». |
@@ -340,6 +343,45 @@ Then each later session that works on it lists it, `landmarks: [pl-cours]`, and 
 need not repeat it. Mark only what the track keeps coming back to; anything else, the learner can
 pin themself: every example, graph, algorithm, formula set apart and table has a button that keeps
 it in view beside the steps of the track.
+
+#### The `walkthrough` directive
+
+When an explanation goes from one state to another, the learner must see each state, not only
+the first and the last. A walkthrough shows them one at a time, each with the move that leads to
+it, and lets the learner go back to compare:
+
+```markdown
+::::walkthrough[Passer de la phase 1 à la phase 2]
+:::stage[Le tableau final de la phase 1]
+La phase 1 s'arrête : tous les coûts réduits sont $\le 0$ et le coin vaut 0.
+
+| Base | $T^1$ | $T^2$ | $T^y$ | $t$ |
+|---|---|---|---|---|
+| (2) | 1/2 | 1 | 1/2 | 1 |
+| $(\bar c, -z)$ | 0 | 0 | −1 | 0 |
+:::
+
+:::stage[On barre la colonne de $y$ et la ligne des coûts]
+$y$ est hors base, donc nulle : sa colonne ne sert plus. La ligne des coûts était celle de la
+phase 1.
+
+| Base | $T^1$ | $T^2$ | $T^y$ | $t$ |
+|---|---|---|---|---|
+| (2) | 1/2 | 1 | :mark[1/2]{as=out} | 1 |
+| $(\bar c, -z)$ | :mark[0]{as=out} | :mark[0]{as=out} | :mark[−1]{as=out} | :mark[0]{as=out} |
+:::
+
+:::stage[On recalcule les coûts avec le vrai objectif]
+| Base | $T^1$ | $T^2$ | $t$ |
+|---|---|---|---|
+| (2) | :mark[1/2]{as=pivot} | 1 | 1 |
+| $(\bar c, -z)$ | :mark[1/2]{as=in} | :mark[0]{as=in} | :mark[−1]{as=in} |
+:::
+::::
+```
+
+One stage per state, its title naming the move (« On divise la ligne du pivot », « On barre la
+colonne de $y$ »), never a jump of two moves at once. A walkthrough may sit in an `example`.
 
 #### The `graph` directive
 
@@ -407,9 +449,11 @@ Where each directive may appear:
 | `warmup`, `checkpoint`, `practice` | the top level of a session only |
 | `exercise`, `mcq` | a notion, an introduction, a section |
 | `example`, `landmark` | a notion, an introduction, a section |
-| `recall` | the same, and `hint`, `solution` |
+| `walkthrough` | a notion, an introduction, a section, an `example` |
+| `stage` | `walkthrough` |
+| `recall` | the same, and `stage`, `hint`, `solution` |
 | `note`, `tip`, `warning`, `beyond` | the same as `recall`, and `example`, `recall` |
-| `video`, `pdf`, `link`, `graph`, `algorithm` | anywhere except `answer` (in a `landmark` too) |
+| `video`, `pdf`, `link`, `graph`, `algorithm` | anywhere except `answer` (in a `landmark` and a `stage` too) |
 | `ref` | a notion, an introduction, a section, the body of a review or exam |
 | `answer` | `exercise` |
 | `rubric` | an `exercise` with `type=free` |
@@ -566,6 +610,7 @@ chapter.
 | `F048` | error | A `rubric` empty, given twice, or with a line that is not a criterion `- [weight] text`, or a weight that is not a number above 0. |
 | `F049` | error | An `algorithm` empty, or holding another block than lines of pseudo-code. |
 | `F050` | error | A `landmark` without a title (`:::landmark[title]{#id}`) or with nothing inside. |
+| `F051` | error | A `walkthrough` without a title, with fewer than two stages, or with text outside its stages; a `stage` without a title, empty, or outside a `walkthrough`. |
 | `F032` | warning | `video` that YouTube does not know (checked only with `--check-videos`). |
 | `P001` | warning | A notion without exercise or `mcq`. |
 | `P002` | warning | A notion with more than one `example`. |

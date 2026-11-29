@@ -6,6 +6,7 @@ objectives:
   - Draw a diagram with `graph` or `mermaid`, and write maths.
   - Show coloured code and an algorithm with numbered lines.
   - Keep what the whole track comes back to in view with a landmark.
+  - Show each state of a computation with a walkthrough, and colour what changes.
 terms: [worked-example, directive, lexicon, notion]
 prerequisites: [boussole-format.format.f4]
 written_by:
@@ -380,12 +381,99 @@ in `landmarks:`, and Boussole keeps it in view beside the steps: the questions n
 :::
 ::::
 
+## Step by step {#walkthroughs}
+
+**What if the explanation goes from one state to another?** A table before and after a pivot, a
+file that goes from the working directory to the index and then to the repository: if the text
+shows only the first and the last state, the learner has to guess what happened in between. A
+`::::walkthrough` shows each state in a `:::stage` of its own, whose title names the move that
+leads to it. The learner sees the list of the moves, goes forward with *After* and back with
+*Before* to compare.
+
+To show what changes, colour it with `:mark`, most often in a cell of a table:
+
+| Mark | For | Colour |
+|---|---|---|
+| `:mark[2]{as=pivot}` | the pivot | :mark[framed]{as=pivot} |
+| `:mark[T^y]{as=out}` | what leaves or is struck out | :mark[struck]{as=out} |
+| `:mark[x_1]{as=in}` | what enters or is new | :mark[green]{as=in} |
+| `:mark[t]{as=focus}` | where to look | :mark[blue]{as=focus} |
+
+~~~markdown
+::::walkthrough[Recording a change with git]
+:::stage[The file is changed]
+| File | Working directory | Index | Last commit |
+|---|---|---|---|
+| `notes.md` | :mark[new]{as=focus} | old | old |
+:::
+
+:::stage[git add notes.md]
+`git add` copies the version of the working directory into the index.
+
+| File | Working directory | Index | Last commit |
+|---|---|---|---|
+| `notes.md` | new | :mark[new]{as=in} | old |
+:::
+::::
+~~~
+
+One `:::stage` per move, never two moves at once, and the whole state each time: the full table,
+not only the cells that change. Here is what the learner sees:
+
+::::walkthrough[Recording a change with git]
+:::stage[The file is changed]
+| File | Working directory | Index | Last commit |
+|---|---|---|---|
+| `notes.md` | :mark[new]{as=focus} | old | old |
+:::
+
+:::stage[git add notes.md]
+`git add` copies the version of the working directory into the index.
+
+| File | Working directory | Index | Last commit |
+|---|---|---|---|
+| `notes.md` | new | :mark[new]{as=in} | old |
+:::
+
+:::stage[git commit]
+`git commit` records the index: the last commit gets the new version.
+
+| File | Working directory | Index | Last commit |
+|---|---|---|---|
+| `notes.md` | new | new | :mark[new]{as=in} |
+:::
+::::
+
+::::mcq{#f5-a9}
+Your explanation of a simplex pivot shows the table before, then the table after, with « we
+get ». The learner does not see how one leads to the other. What do you change?
+
+- [x] A `::::walkthrough`, with one `:::stage` per move
+- [ ] A second `:::example`, with another pivot
+  > Another example would have the same gap between its two tables, and a notion has only one example (`P002`).
+- [ ] A `:::tip`, with the pivot rule
+  > The rule says how to compute, but the learner still does not see the states between the two tables.
+- [ ] A `:::landmark`, with both tables
+  > A landmark keeps something in view; it does not show what happens between the two tables.
+
+:::hint
+What does the learner miss: the rule, or the states between the two tables?
+:::
+
+:::solution
+**A `::::walkthrough`.** It shows each intermediate state in a `:::stage` of its own, with the
+move that leads to it, and `:mark` colours what changes: the pivot, what leaves, what enters. The
+learner can go back to the state before to compare.
+:::
+::::
+
 :::::checkpoint
 ::::exercise{#f5-c1 type=match}
 Match each need with its directive.
 
 :::answer
-Show a case solved step by step => example
+Show a whole solved case => example
+Show each state of a computation, one at a time => walkthrough
 Open a page of the book => pdf
 Cite a web page => link
 Draw a small network => graph
@@ -397,7 +485,7 @@ Directive names are plain English words.
 :::
 
 :::solution
-`example` for a solved case, `pdf` for a document of `sources/`, `link` for a web page, `graph`
+`example` for a solved case, `walkthrough` for the states of a computation one at a time, `pdf` for a document of `sources/`, `link` for a web page, `graph`
 for a diagram of a few nodes, `algorithm` for pseudo-code.
 :::
 ::::
