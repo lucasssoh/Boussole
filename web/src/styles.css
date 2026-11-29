@@ -2995,6 +2995,9 @@ a.session-card:active {
   justify-content: safe center;
   margin: 1rem calc((100% - 100cqi) / 2);
   overflow-x: auto;
+  /* A thin bar in the colours of the theme: at night, never a white band under the table. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }
 
 .prose table {

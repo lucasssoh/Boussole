@@ -11,6 +11,9 @@ minor release may break things and says so.
 - **Colours that say what changes:** in a lesson, the pivot is framed in yellow, what leaves or is struck out is crossed in red, what enters is green, and where to look is blue; a table cell takes the colour whole. Agents mark them with `:mark[…]{as=pivot}`, `as=out`, `as=in` and `as=focus`.
 - **No more jumps in explanations:** the playbooks now ask agents to show every intermediate state of a computation, one move per stage, with the whole table each time, row operations set out in columns, and the link to the rule of the course.
 
+### Fixed
+- **Wide tables at night:** the bar that scrolls a wide table now takes the colours of the theme, instead of a white band under the table in the Night theme.
+
 ## 0.7.0 (November 29 2026)
 
 ### Added
