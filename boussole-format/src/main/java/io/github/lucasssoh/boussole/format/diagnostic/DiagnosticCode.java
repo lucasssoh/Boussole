@@ -59,7 +59,8 @@ public enum DiagnosticCode {
     P012(WARNING, "session that does not say who wrote it"),
     P013(WARNING, "track that does not say how demanding it is or its field"),
     P014(WARNING, "notion that cites no source"),
-    P015(WARNING, "MCQ whose right choice stands out");
+    P015(WARNING, "MCQ whose right choice stands out"),
+    P016(WARNING, "question that sends the learner elsewhere for its data");
 
     private final DiagnosticSeverity severity;
     private final String summary;

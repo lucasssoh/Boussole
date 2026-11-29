@@ -55,6 +55,7 @@ package "validate" {
     class TimedSessionContentRule <<P009>>
     class McqFeedbackRule <<P010>>
     class McqGiveawayRule <<P015>>
+    class BorrowedDataRule <<P016>>
     class "CourseIds, LessonNotions, LexiconTermResolver,\nIdSeen, TimedSessions" as RuleHelpers <<helpers>>
   }
 }

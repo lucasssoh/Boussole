@@ -59,5 +59,6 @@ are about the teaching contract and matter to the learner.
 | P009 | a review or exam holds a notion or a worked example | move it to a lesson; a timed session only asks questions |
 | P010 | a wrong MCQ choice has no feedback | add `  > why it is wrong` under it |
 | P015 | the right MCQ choice stands out: the only one with a reason, or much longer | give every choice the same form: each wrong one with the reason a learner would wrongly give, at the same length; or cut the reason from the right one and put it in the `:::solution`. Keep the order of the choices and which one is ticked |
+| P016 | a statement sends the learner to another session or question for its data (« l'atelier de s51 », « le tableau de s24-p1 ») | copy into the statement what the question needs: the program, the table it starts from, the values, set out as data (one item per line), and name where it comes from in words, not by its ID. If the whole track keeps coming back to it, make it a `:::landmark` listed in `landmarks` and say « à droite » instead of the ID. Keep the question and its answer as they are |
 
 Never "fix" an error by deleting content the learner needs, and never edit the sources folder.

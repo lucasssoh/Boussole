@@ -51,6 +51,14 @@ by itself.
   is to be found). When the answer follows from a construction of the course, the statement
   describes that construction; it never expects the learner to recall it unnamed. The learner
   should never have to try several configurations to guess which one the question means.
+- **The statement holds its own data**, even when the question goes on from an earlier example
+  or exercise: copy the program, the table it starts from and the values into the statement,
+  set out as data. Never « l'atelier de s51 » or « le tableau final de l'exercice s24-p1 »: the
+  learner does not have that session in view, its table often sits in a solution they no
+  longer see, and they do not know sessions by their IDs. Say where it comes from in words if
+  that helps (« L'entreprise de l'algorithme primal… »), then give it all. Only what the track keeps in view as a `:::landmark` may be pointed to,
+  « à droite ». The validator reports a statement that names another session or question
+  (`P016`).
 - The words, abbreviations and notations **of the course** (LS, $OPT$, $C_{\max}$) are kept as
   the teacher writes them: learning them is part of the course. What must be spelt out is the
   situation, not the vocabulary.

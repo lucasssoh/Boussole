@@ -4,6 +4,11 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 also get a code name, minor ones their date; patch releases have neither. Until `1.0.0`, a
 minor release may break things and says so.
 
+## Unreleased
+
+### Added
+- **Questions that hold their own data:** the validator now warns (`P016`) when the statement of a question sends you to another session or another exercise for its data, such as « le tableau final de l'exercice s24-p1 », which you no longer have in view. The playbooks ask agents to copy the program, the table and the values into the statement itself.
+
 ## 0.6.0 (November 29 2026)
 
 ### Added

@@ -582,6 +582,7 @@ chapter.
 | `P013` | warning | `subject.yaml` without `level` or `domain`. |
 | `P014` | warning | In a track with documents, a notion that cites no source: no `:pdf` page and no `:link`. |
 | `P015` | warning | A `mcq` whose right choice stands out: it is the only one to give a reason (« : … », « car », « parce que »…), or it is much longer than every wrong one (half as long again, and 15 characters more). |
+| `P016` | warning | An `exercise` or a `mcq` whose statement sends the learner to another session (« l'atelier de s51 ») or to another question (« le tableau final de l'exercice s24-p1 ») for its data: the statement gives what the question needs and names its origin in words, since the learner does not know sessions by their IDs, or the track keeps it in view with a `landmark`. Only IDs with a digit are looked for, outside formulas and code. |
 
 `P001`, `P002`, `P006` and `P007` apply to lessons only; `P004` does not apply to exams, which
 show no hints.
