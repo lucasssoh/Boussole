@@ -4,7 +4,7 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 also get a code name, minor ones their date; patch releases have neither. Until `1.0.0`, a
 minor release may break things and says so.
 
-## Unreleased
+## 0.6.0 (November 29 2026)
 
 ### Added
 - **Night theme:** a very dark theme for reading at night, near black with soft grey text and dimmed colours, so that nothing glares. Choose *Day*, *Night* or *System* in the settings (the gear); *System* follows your computer or phone. Pictures of a lesson are dimmed too.
