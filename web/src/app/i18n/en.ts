@@ -153,6 +153,8 @@ export const EN = {
   },
   settings: {
     title: 'Settings',
+    theme: 'Theme',
+    themes: { auto: 'System', light: 'Day', dark: 'Night' },
     language: 'Language',
     languages: { en: 'English', fr: 'Français' },
   },

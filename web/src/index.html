@@ -9,11 +9,21 @@
   <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#0b7a5f">
+  <script>
+    // The theme before anything is drawn, so that a night page never flashes white (ThemeService takes over).
+    (function () {
+      var choice = 'auto';
+      try { choice = localStorage.getItem('boussole.theme') || 'auto'; } catch (e) {}
+      var dark = choice === 'dark' || (choice !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      if (dark) { document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0b0d10'); }
+    })();
+  </script>
 </head>
 <body>
   <app-root>
-    <div style="position: fixed; inset: 0; display: grid; place-items: center; background: #fbfcfd; font-family: system-ui, sans-serif">
-      <div style="display: grid; justify-items: center; gap: 14px; color: #0b7a5f; font-weight: 900; font-size: 20px; animation: boot 0.3s ease-out 0.2s backwards">
+    <div style="position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg, #fbfcfd); font-family: system-ui, sans-serif">
+      <div style="display: grid; justify-items: center; gap: 14px; color: var(--subject-ink, #0b7a5f); font-weight: 900; font-size: 20px; animation: boot 0.3s ease-out 0.2s backwards">
         <img src="favicon.svg" alt="" width="56" height="56">
         Boussole
       </div>

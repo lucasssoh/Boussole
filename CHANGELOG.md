@@ -7,6 +7,7 @@ minor release may break things and says so.
 ## Unreleased
 
 ### Added
+- **Night theme:** a very dark theme for reading at night, near black with soft grey text and dimmed colours, so that nothing glares. Choose *Day*, *Night* or *System* in the settings (the gear); *System* follows your computer or phone. Pictures of a lesson are dimmed too.
 - **Fold the Trail:** on a wide screen, the button at the top of the Trail folds it away, so the step takes all the room; the *Trail* button above the step brings it back. Boussole remembers your choice in this browser.
 
 ### Fixed

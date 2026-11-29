@@ -9,9 +9,10 @@ export async function drawMermaidDiagrams(root: HTMLElement): Promise<void> {
   // boxes come out too narrow and the labels are cut.
   await document.fonts.ready;
   const font = getComputedStyle(root).fontFamily;
+  const night = document.documentElement.getAttribute('data-theme') === 'dark';
   mermaid.initialize({
     startOnLoad: false,
-    theme: 'neutral',
+    theme: night ? 'dark' : 'neutral',
     securityLevel: 'strict',
     fontFamily: font,
     themeVariables: { fontFamily: font },

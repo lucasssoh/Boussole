@@ -155,6 +155,8 @@ export const FR: Translations = {
   },
   settings: {
     title: 'Réglages',
+    theme: 'Thème',
+    themes: { auto: 'Système', light: 'Jour', dark: 'Nuit' },
     language: 'Langue',
     languages: { en: 'English', fr: 'Français' },
   },

@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { LadderStep } from './core/api';
 import { LanguageService } from './core/language.service';
+import { ThemeService } from './core/theme.service';
 import { RankPillComponent } from './shared/rank-pill.component';
 import { PromotionComponent } from './shared/promotion.component';
 import { formatPoints, roman } from './shared/ranks';
@@ -68,6 +69,7 @@ export class App {
   }
 
   constructor() {
+    inject(ThemeService);
     inject(ServerSettingsService).load();
     this.stats.refresh();
   }

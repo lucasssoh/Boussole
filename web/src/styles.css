@@ -6,7 +6,6 @@
 
 :root {
   color-scheme: light;
-  color-scheme: light;
   --bg: #fbfcfd;
   --surface: #fbfcfd;
   --surface-2: #e6edf2;
@@ -69,6 +68,109 @@
   --selection: #fff0a8;
   --code-mark-line: #f2b45a;
   --code-algorithm-line: #d0bfff;
+  /* The zones of the Trail and their signs. */
+  --warmup-zone: #fff0e0;
+  --warmup-sign: #e8590c;
+  --notion-alt-zone: #e7f5ff;
+  --notion-alt-sign: #1864ab;
+  --checkpoint-zone: #fff9db;
+  --checkpoint-sign: #b35c00;
+  --practice-zone: #f3f0ff;
+  --practice-sign: #6741d9;
+  --partly-dot: #adb5bd;
+  --partly-dot-edge: #868e96;
+  --end-line: #fcc419;
+  --end-bg: #fff3bf;
+  --end-edge: #f59f00;
+  --end-ink: #e67700;
+  /* The edges and titles of the framed blocks. */
+  --example-line: #74c0fc;
+  --example-ink: #1971c2;
+  --recall-line: #b197fc;
+  --recall-ink: #7048e8;
+  --hint-line: #fcc419;
+  --hint-ink: #e67700;
+  /* Pictures of a lesson are drawn for a white page. */
+  --picture-bg: #ffffff;
+  --picture-filter: none;
+  --selection-blend: multiply;
+}
+
+/*
+ * Nuit: a very dark ground for reading at night. Near black rather than blue, text of a soft grey
+ * rather than white, colours dimmed: nothing glares. The same tokens, other values.
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0b0d10;
+  --surface: #111418;
+  --surface-2: #1a1e23;
+  --text: #c9d0d7;
+  --muted: #7f8995;
+  --line: #262b32;
+  --brand: #3fbf96;
+  --on-subject: #eef2f4;
+  --correct: #7cc98b;
+  --correct-strong: #3a9a4e;
+  --correct-bg: rgb(64 192 87 / 0.1);
+  --wrong: #ef8f8f;
+  --wrong-strong: #d64b4b;
+  --wrong-bg: rgb(250 82 82 / 0.1);
+  --partly: #eab070;
+  --partly-strong: #d9802c;
+  --partly-bg: rgb(253 126 20 / 0.1);
+  --hint-bg: rgb(252 196 25 / 0.07);
+  --example-bg: rgb(116 192 252 / 0.07);
+  --recall-bg: rgb(177 151 252 / 0.08);
+  --beyond-bg: rgb(247 131 172 / 0.07);
+  --beyond-line: #9c3a60;
+  --beyond-ink: #e59ab7;
+  --how-to-bg: #0d1a16;
+  --how-to-ink: #73cdac;
+  --how-to-line: #1f6b54;
+  --how-to-strong: #2f9e7c;
+  --how-to-deep: #0a3a2d;
+  --discover-bg: #1a150d;
+  --discover-ink: #e6b46c;
+  --discover-line: #85591d;
+  --discover-strong: #6b4612;
+  --streak: #ec9a4c;
+  --star-empty-top: #2b3037;
+  --star-empty-bottom: #1d2127;
+  --star-empty-edge: #14171b;
+  --star-empty-line: #343a42;
+  --code-keyword: #c69bd6;
+  --code-type: #80b3e6;
+  --code-string: #8fcd9b;
+  --code-number: #dfa56b;
+  --code-meta: #a4a7d9;
+  --code-mark: rgb(252 196 25 / 0.16);
+  --selection: #4f4518;
+  --selection-blend: screen;
+  --code-mark-line: #85591d;
+  --code-algorithm-line: #5a4a94;
+  --warmup-zone: rgb(253 126 20 / 0.08);
+  --warmup-sign: #e08a4a;
+  --notion-alt-zone: rgb(116 192 252 / 0.08);
+  --notion-alt-sign: #74b0e6;
+  --checkpoint-zone: rgb(252 196 25 / 0.07);
+  --checkpoint-sign: #d9b24a;
+  --practice-zone: rgb(151 117 250 / 0.09);
+  --practice-sign: #a993ec;
+  --partly-dot: #5c6670;
+  --partly-dot-edge: #3d444c;
+  --end-line: #9a7a14;
+  --end-bg: #2a2410;
+  --end-edge: #6b5409;
+  --end-ink: #e6c25a;
+  --example-line: #2c5f8a;
+  --example-ink: #7cb6e8;
+  --recall-line: #54468f;
+  --recall-ink: #a993ec;
+  --hint-line: #8a7012;
+  --hint-ink: #e0b24a;
+  --picture-bg: #dfe3e7;
+  --picture-filter: brightness(0.82);
 }
 
 * {
@@ -86,6 +188,13 @@
   --subject-deep: color-mix(in srgb, var(--subject) 72%, black);
   /* The subject colour for text and icons: on a dark ground it is lightened to stay readable. */
   --subject-ink: var(--subject);
+}
+
+:root[data-theme='dark'],
+:root[data-theme='dark'] .subject-scope {
+  --subject-soft: color-mix(in srgb, var(--subject) 16%, var(--surface));
+  --subject-deep: color-mix(in srgb, var(--subject) 50%, black);
+  --subject-ink: color-mix(in srgb, var(--subject) 50%, #dfe5ea);
 }
 
 body {
@@ -131,7 +240,7 @@ a {
   height: 1px;
   overflow: visible;
   pointer-events: none;
-  mix-blend-mode: multiply;
+  mix-blend-mode: var(--selection-blend);
 }
 
 .selection-pills-layer rect {
@@ -1598,8 +1707,8 @@ a.session-card:active {
 
 .zone.warmup,
 .path-sign.warmup {
-  --zone: #fff0e0;
-  --sign: #e8590c;
+  --zone: var(--warmup-zone);
+  --sign: var(--warmup-sign);
 }
 
 .zone.notion,
@@ -1610,20 +1719,20 @@ a.session-card:active {
 
 .zone.notion-alt,
 .path-sign.notion-alt {
-  --zone: #e7f5ff;
-  --sign: #1864ab;
+  --zone: var(--notion-alt-zone);
+  --sign: var(--notion-alt-sign);
 }
 
 .zone.checkpoint,
 .path-sign.checkpoint {
-  --zone: #fff9db;
-  --sign: #b35c00;
+  --zone: var(--checkpoint-zone);
+  --sign: var(--checkpoint-sign);
 }
 
 .zone.practice,
 .path-sign.practice {
-  --zone: #f3f0ff;
-  --sign: #6741d9;
+  --zone: var(--practice-zone);
+  --sign: var(--practice-sign);
 }
 
 .zone.text,
@@ -1755,22 +1864,22 @@ a.session-card:active {
   border-color: var(--correct-strong);
   background: var(--correct-strong);
   box-shadow: 0 5px 0 var(--correct);
-  color: #ffffff;
+  color: var(--on-subject);
 }
 
 .path-node.wrong .path-dot {
   border-color: var(--wrong-strong);
   background: var(--wrong-strong);
   box-shadow: 0 5px 0 var(--wrong);
-  color: #ffffff;
+  color: var(--on-subject);
 }
 
 /* Partly right: neither the green of a right answer nor the red of a missed one, a grey full dot. */
 .path-node.partly .path-dot {
-  border-color: #adb5bd;
-  background: #adb5bd;
-  box-shadow: 0 5px 0 #868e96;
-  color: #ffffff;
+  border-color: var(--partly-dot);
+  background: var(--partly-dot);
+  box-shadow: 0 5px 0 var(--partly-dot-edge);
+  color: var(--on-subject);
 }
 
 .path-node.current .path-dot {
@@ -1803,10 +1912,10 @@ a.session-card:active {
 
 .path-node.end .path-dot {
   border-radius: 18px;
-  border-color: #fcc419;
-  background: #fff3bf;
-  box-shadow: 0 5px 0 #f59f00;
-  color: #e67700;
+  border-color: var(--end-line);
+  background: var(--end-bg);
+  box-shadow: 0 5px 0 var(--end-edge);
+  color: var(--end-ink);
 }
 
 .path-q {
@@ -1848,7 +1957,7 @@ a.session-card:active {
   padding: 0.15rem 0.6rem;
   border-radius: 999px;
   background: var(--recall-bg);
-  color: #7048e8;
+  color: var(--recall-ink);
   font-size: 0.82rem;
   font-weight: 900;
   white-space: nowrap;
@@ -2388,14 +2497,14 @@ a.session-card:active {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  border-color: #b197fc;
+  border-color: var(--recall-line);
   background: var(--recall-bg);
   font-weight: 700;
 }
 
 .frame.replay-note .icon-host {
   flex: none;
-  color: #7048e8;
+  color: var(--recall-ink);
 }
 
 .session-nav {
@@ -2847,7 +2956,8 @@ a.session-card:active {
   margin: 1rem auto;
   padding: 0.5rem;
   border-radius: 14px;
-  background: #ffffff;
+  background: var(--picture-bg);
+  filter: var(--picture-filter);
 }
 
 /*
@@ -3235,21 +3345,21 @@ a.session-card:active {
 }
 
 .frame.example {
-  border-color: #74c0fc;
+  border-color: var(--example-line);
   background: var(--example-bg);
 }
 
 .frame.example .frame-title {
-  color: #1971c2;
+  color: var(--example-ink);
 }
 
 .frame.recall {
-  border-color: #b197fc;
+  border-color: var(--recall-line);
   background: var(--recall-bg);
 }
 
 .frame.recall .frame-title {
-  color: #7048e8;
+  color: var(--recall-ink);
 }
 
 .frame.warning {
@@ -3262,12 +3372,12 @@ a.session-card:active {
 }
 
 .frame.hint {
-  border-color: #fcc419;
+  border-color: var(--hint-line);
   background: var(--hint-bg);
 }
 
 .frame.hint .frame-title {
-  color: #e67700;
+  color: var(--hint-ink);
 }
 
 /* Media cards */
