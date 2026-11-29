@@ -4,7 +4,7 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 also get a code name, minor ones their date; patch releases have neither. Until `1.0.0`, a
 minor release may break things and says so.
 
-## Unreleased
+## 0.8.0 (November 29 2026)
 
 ### Added
 - **Step by step:** when an explanation goes from one state to another, such as a table before and after a pivot, a *Step by step* frame now shows each state one after the other, with the move that leads to it named above. *After* goes forward, *Before* goes back to compare, and the numbered moves at the top go straight to one. Agents write it with a new block, `::::walkthrough`, one `:::stage` per move.
