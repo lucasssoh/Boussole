@@ -3390,7 +3390,7 @@ a.session-card:active {
   color: var(--recall-ink);
 }
 
-/* A walkthrough: the moves numbered above, one stage below, Before and After to go through them. */
+/* A walkthrough: Before and After above, one stage below, a rail of points beside it to jump to any stage. */
 .frame.walkthrough {
   border-color: var(--walk-line);
   background: var(--walk-bg);
@@ -3400,61 +3400,89 @@ a.session-card:active {
   color: var(--walk-ink);
 }
 
-.walkthrough-moves {
+.walkthrough-nav {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
   margin: 0.6rem 0;
-  padding: 0;
-  list-style: none;
 }
 
-button.walkthrough-move {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 0;
-  padding: 0.3rem 0.75rem 0.3rem 0.35rem;
-  border-radius: 999px;
+.walkthrough-nav button {
+  min-height: 36px;
+  padding: 0.25rem 0.9rem;
+}
+
+.walkthrough-count {
+  font-family: var(--mono);
   font-size: 0.85rem;
-  font-weight: 700;
   color: var(--muted);
 }
 
-button.walkthrough-move.seen {
-  color: var(--text);
+.walkthrough-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
 }
 
-button.walkthrough-move.current {
+.walkthrough-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: none;
+  margin: 0;
+  padding: 0.6rem 0;
+  list-style: none;
+}
+
+/* The button is a 22px target; the point drawn inside it is smaller. */
+button.walkthrough-dot {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+button.walkthrough-dot:active:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+}
+
+button.walkthrough-dot::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--walk-line);
+  border-radius: 999px;
+  background: var(--surface);
+  transition: height 0.15s, background 0.15s;
+}
+
+button.walkthrough-dot:hover::before {
+  background: color-mix(in srgb, var(--walk-line) 45%, var(--surface));
+}
+
+button.walkthrough-dot.seen::before {
+  background: var(--walk-line);
+}
+
+button.walkthrough-dot.current {
+  min-height: 34px;
+}
+
+button.walkthrough-dot.current::before {
+  height: 26px;
   border-color: var(--walk-ink);
   background: var(--walk-ink);
-  box-shadow: 0 3px 0 color-mix(in srgb, var(--walk-ink) 60%, black);
-  color: var(--surface);
-}
-
-.walkthrough-number {
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 999px;
-  background: var(--surface-2);
-  font-family: var(--mono);
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
-button.walkthrough-move.seen .walkthrough-number {
-  background: color-mix(in srgb, var(--walk-ink) 22%, var(--surface));
-  color: var(--walk-ink);
-}
-
-button.walkthrough-move.current .walkthrough-number {
-  background: var(--surface);
-  color: var(--walk-ink);
 }
 
 .walkthrough-stage {
+  flex: 1;
+  min-width: 0;
   padding: 0.2rem 1rem 0.4rem;
   border-radius: calc(var(--radius) - 4px);
   background: var(--surface);
@@ -3469,39 +3497,22 @@ button.walkthrough-move.current .walkthrough-number {
   color: var(--walk-ink);
 }
 
-.walkthrough-title .walkthrough-number {
+.walkthrough-number {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
   background: var(--walk-ink);
   color: var(--surface);
-}
-
-.walkthrough-nav {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  margin: 0.7rem 0 0.2rem;
-}
-
-.walkthrough-nav button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.walkthrough-count {
   font-family: var(--mono);
-  font-size: 0.85rem;
-  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
 }
 
-/* On a phone, the moves are only their numbers: the title of the stage shown is just below. */
 @media (max-width: 640px) {
-  button.walkthrough-move {
-    padding: 0.25rem;
-  }
-
-  button.walkthrough-move app-rich-text {
-    display: none;
+  .walkthrough-body {
+    gap: 0.3rem;
   }
 
   .walkthrough-stage {

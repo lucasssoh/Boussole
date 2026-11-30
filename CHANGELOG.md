@@ -9,6 +9,9 @@ minor release may break things and says so.
 ### Added
 - **Files for your editor:** when an exercise starts from files, such as a model to complete or a program to fix, its step now shows a *Files for your editor* frame with a command to copy, `boussole project <track> <project>`. Typed in a terminal, it copies the files into a folder of yours and says where it is; open them in your own editor. Your copy is never replaced: run the command again to find it. Boussole opens nothing for you. Agents give the files with a new block, `::project[…]{folder=…}`, and keep them in `cursus/projects/`; the validator checks the folder is there (`F052`).
 
+### Changed
+- **Step by step, lighter:** *Before* and *After* are now at the top of the frame, and the list of moves is gone: a column of points beside the stage shows where you are, and a click on a point goes straight to that stage. The title of the stage says which move it shows.
+
 ## 0.8.1 (November 29 2026)
 
 ### Changed

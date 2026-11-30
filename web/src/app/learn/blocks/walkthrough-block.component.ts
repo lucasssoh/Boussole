@@ -6,9 +6,9 @@ import { IconComponent } from '../../shared/icon.component';
 import { RichTextComponent } from '../../shared/rich-text.component';
 
 /**
- * An explanation shown one stage at a time: the numbered moves above, the current stage below,
- * Before and After to go through them. Every stage stays one click away, so the learner can go
- * back to the state before a move and compare. The blocks of a stage are drawn by the template
+ * An explanation shown one stage at a time: Before and After above, the current stage below with
+ * its title, and a rail of points beside it, one per stage. Every stage stays one click away, so
+ * the learner can go back to the state before a move and compare. The blocks of a stage are drawn by the template
  * the block list hands over, which keeps this component out of an import cycle with it.
  */
 @Component({
@@ -18,23 +18,6 @@ import { RichTextComponent } from '../../shared/rich-text.component';
   template: `
     <section class="frame walkthrough">
       <h4 class="frame-title">{{ 'block.walkthrough' | transloco }}@if (walkthrough().title) { — <app-rich-text [text]="walkthrough().title" />}</h4>
-      <ol class="walkthrough-moves">
-        @for (stage of walkthrough().stages; track $index) {
-          <li>
-            <button type="button" class="walkthrough-move" [class.current]="$index === current()" [class.seen]="$index < current()"
-                    [attr.aria-current]="$index === current() ? 'step' : null" (click)="current.set($index)">
-              <span class="walkthrough-number">{{ $index + 1 }}</span>
-              <app-rich-text [text]="stage.title" />
-            </button>
-          </li>
-        }
-      </ol>
-      @if (stage(); as shown) {
-        <div class="walkthrough-stage" aria-live="polite">
-          <h5 class="walkthrough-title"><span class="walkthrough-number">{{ current() + 1 }}</span> <app-rich-text [text]="shown.title" /></h5>
-          <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: shown.blocks }" />
-        </div>
-      }
       <div class="walkthrough-nav">
         <button type="button" [disabled]="current() === 0" (click)="move(-1)">
           <app-icon name="arrow-left" [size]="16" /> {{ 'block.walkthroughBefore' | transloco }}
@@ -43,6 +26,24 @@ import { RichTextComponent } from '../../shared/rich-text.component';
         <button type="button" [disabled]="current() === walkthrough().stages.length - 1" (click)="move(1)">
           {{ 'block.walkthroughAfter' | transloco }} <app-icon name="arrow-right" [size]="16" />
         </button>
+      </div>
+      <div class="walkthrough-body">
+        <ol class="walkthrough-rail">
+          @for (stage of walkthrough().stages; track $index) {
+            <li>
+              <button type="button" class="walkthrough-dot" [class.current]="$index === current()" [class.seen]="$index < current()"
+                      [attr.aria-current]="$index === current() ? 'step' : null"
+                      [attr.aria-label]="'block.walkthroughCount' | transloco: { n: $index + 1, total: walkthrough().stages.length }"
+                      (click)="current.set($index)"></button>
+            </li>
+          }
+        </ol>
+        @if (stage(); as shown) {
+          <div class="walkthrough-stage" aria-live="polite">
+            <h5 class="walkthrough-title"><span class="walkthrough-number">{{ current() + 1 }}</span> <app-rich-text [text]="shown.title" /></h5>
+            <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: shown.blocks }" />
+          </div>
+        }
       </div>
     </section>
   `,

@@ -80,7 +80,7 @@ package "learn.blocks" {
   class PdfBlockComponent
   class GraphBlockComponent
   class AlgorithmBlockComponent <<numbered lines, keywords, comments>>
-  class WalkthroughBlockComponent <<one stage at a time, Before and After>>
+  class WalkthroughBlockComponent <<one stage at a time, Before and After above, a rail of points>>
   class "algorithm-lines.ts" as AlgorithmLines <<markKeywords(), splitComment()>>
   class LinkBlockComponent
   class ProjectBlockComponent <<the command to copy, boussole project>>
