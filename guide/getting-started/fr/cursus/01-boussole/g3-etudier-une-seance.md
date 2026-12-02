@@ -34,6 +34,7 @@ appuyer dessus. Les touches restent les mêmes d'une étape à l'autre :
 | **C** | Vérifier |
 | **U** | un coup de pouce |
 | **B** / **A** | Avant / Après, dans un pas à pas |
+| **W** | un autre pas à pas, quand une étape en a plusieurs : encadré, il prend **B**, **A** et ses propres touches |
 | **D** / **M** | les documents / les repères |
 | **R** | Partie + |
 | autres lettres | les liens de la leçon, dans l'ordre |

@@ -1,13 +1,15 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, signal } from '@angular/core';
 import { KeyHintsService } from '../core/key-hints.service';
 import { typingIn } from '../learn/arrow-keys';
-import { SHOW_KEY, activate, assignKeys, hintStep, labelPlace, visibleTargets } from './key-hints';
+import { SHOW_KEY, activate, assignKeys, hintStep, inView, keepFocus, labelPlace, visibleTargets } from './key-hints';
 
 interface Hint {
   element: HTMLElement;
   label: string;
   /** Waiting (Next before the answer): its key shows, dimmed, and does nothing yet. */
   off: boolean;
+  /** A step by step to bring the focus to, rather than a control to press. */
+  focus: boolean;
   left: number;
   top: number;
 }
@@ -42,6 +44,8 @@ export class KeyHintsComponent {
   private readonly typing = signal(typingIn(document.activeElement));
   private readonly wanted = computed(() => (this.setting.choice() === 'shown' && !this.typing()) || this.once());
   private frame = 0;
+  /** The step by step whose controls have keys, when the step has several. */
+  private focused: HTMLElement | null = null;
 
   constructor() {
     const host: HTMLElement = inject(ElementRef).nativeElement;
@@ -100,17 +104,23 @@ export class KeyHintsComponent {
     if (!this.wanted()) {
       this.hints.set([]);
       this.typed.set('');
+      this.mark([]);
       return;
     }
     // Only the step itself: neither the header nor the Trail nor the side panel.
     const step = document.querySelector('main.session');
-    const targets = step ? visibleTargets(step) : [];
+    const walkthroughs = step ? inView(step) : [];
+    this.focused = keepFocus(this.focused, walkthroughs);
+    this.mark(walkthroughs);
+    const targets = step ? visibleTargets(step, this.focused) : [];
     const labels = assignKeys(targets.map((target) => target.kind));
     const hints = targets.flatMap((target, index) => labels[index] === '' ? [] : [{
       element: target.element,
       label: labels[index],
       off: target.off,
-      ...labelPlace(target.x, target.y, labels[index].length),
+      focus: target.kind.kind === 'focus',
+      // The key of a step by step sits just left of its title, not on its first letter.
+      ...labelPlace(target.kind.kind === 'focus' ? target.x - 18 : target.x, target.y, labels[index].length),
     }]);
     const before = this.hints();
     const same = before.length === hints.length && before.every((hint, index) => hint.element === hints[index].element && hint.label === hints[index].label);
@@ -156,14 +166,31 @@ export class KeyHintsComponent {
       this.typed.set(step.typed);
       return;
     }
-    const { element, off } = hints[step.index];
+    const { element, off, focus } = hints[step.index];
     this.typed.set('');
     if (off) {
+      return;
+    }
+    if (focus) {
+      // The first of the two keys: the step by step takes the focus, the keys stay shown.
+      this.focused = element;
+      this.place();
       return;
     }
     this.once.set(false);
     activate(element);
     this.later();
+  }
+
+  /** Frames the step by step in focus when there are several, so that the eye finds what B and A move. */
+  private mark(walkthroughs: readonly HTMLElement[]): void {
+    for (const walkthrough of Array.from(document.querySelectorAll<HTMLElement>('.walkthrough'))) {
+      const marked = walkthroughs.length > 1 && walkthrough === this.focused;
+      // Touched only when it changes: a class written again would wake the observer for nothing.
+      if (walkthrough.classList.contains('key-focus') !== marked) {
+        walkthrough.classList.toggle('key-focus', marked);
+      }
+    }
   }
 
   /** The key is the labels': the arrow keys of the steps and the handlers of the page do not see it. */

@@ -3410,6 +3410,12 @@ a.session-card:active {
   background: var(--walk-bg);
 }
 
+/* The step by step that B and A move, when a step has several (KeyHintsComponent). */
+.frame.walkthrough.key-focus {
+  outline: 3px solid var(--walk-ink);
+  outline-offset: 3px;
+}
+
 .frame.walkthrough .frame-title {
   color: var(--walk-ink);
 }

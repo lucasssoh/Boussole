@@ -1,10 +1,12 @@
 import { SCROLL_KEYS } from '../learn/scroll-keys';
-import { OTHER_KEYS, PART_KEYS, RESERVED_KEYS, ROLE_KEYS, SHOW_KEY, TargetKind, activate, assignKeys, hintStep, kindOf, labelPlace, labelWidth, matching, seriesLabels } from './key-hints';
+import { FOCUS_KEY, INNER_KEYS, OTHER_KEYS, PART_KEYS, RESERVED_KEYS, ROLE_KEYS, SHOW_KEY, focusLabels, keepFocus, TargetKind, activate, assignKeys, hintStep, kindOf, labelPlace, labelWidth, matching, seriesLabels } from './key-hints';
 
 const role = (name: keyof typeof ROLE_KEYS): TargetKind => ({ kind: 'role', role: name });
 const part: TargetKind = { kind: 'part' };
 const option: TargetKind = { kind: 'option' };
 const other: TargetKind = { kind: 'other' };
+const inner: TargetKind = { kind: 'inner' };
+const focus: TargetKind = { kind: 'focus' };
 
 describe('key hints', () => {
   it('give each role its own key, never the key that shows the labels nor a part or other key', () => {
@@ -72,6 +74,30 @@ describe('key hints', () => {
     }
   });
 
+  it('reach a step by step in two keys: w brings the focus, then the same keys inside it', () => {
+    expect(focusLabels(1)).toEqual([FOCUS_KEY]);
+    expect(focusLabels(2)).toEqual(['w1', 'w2']);
+    const first = assignKeys([role('before'), role('after'), inner, inner, focus, role('next')]);
+    expect(first).toEqual(['b', 'a', INNER_KEYS[0], INNER_KEYS[1], 'w', 'n']);
+    // The same step by step with more around it: its keys do not move.
+    const crowded = assignKeys([other, other, part, focus, role('before'), role('after'), inner, inner, focus, other, role('next')]);
+    expect([crowded[4], crowded[5], crowded[6], crowded[7]]).toEqual(['b', 'a', INNER_KEYS[0], INNER_KEYS[1]]);
+    expect([crowded[3], crowded[8]]).toEqual(['w1', 'w2']);
+  });
+
+  it('keep the focus on a step by step while it is in the window, else on the first in it', () => {
+    expect(keepFocus('b', ['a', 'b'])).toBe('b');
+    expect(keepFocus('c', ['a', 'b'])).toBe('a');
+    expect(keepFocus(null, ['a'])).toBe('a');
+    expect(keepFocus('a', [])).toBeNull();
+  });
+
+  it('keep the series of keys apart, so that no label starts another', () => {
+    const series = [Object.values(ROLE_KEYS).join(''), PART_KEYS, OTHER_KEYS, FOCUS_KEY, INNER_KEYS];
+    const all = series.join('');
+    expect(new Set(all).size).toBe(all.length);
+  });
+
   it('a second control of a role joins the others', () => {
     expect(assignKeys([role('check'), role('check')])).toEqual(['c', 'g']);
   });
@@ -82,7 +108,13 @@ describe('key hints', () => {
     const twelve = seriesLabels(12, PART_KEYS);
     expect(twelve.slice(0, 9)).toEqual(Array.from('123456789'));
     expect(twelve.slice(9)).toEqual(['01', '02', '03']);
-    expect(seriesLabels(30, PART_KEYS).filter((label) => label === '').length).toBe(30 - 19);
+    const thirty = seriesLabels(30, PART_KEYS);
+    expect(thirty.every((label) => label !== '')).toBe(true);
+    expect(new Set(thirty).size).toBe(30);
+    for (const a of thirty) {
+      expect(thirty.filter((b) => b !== a && b.startsWith(a))).toEqual([]);
+    }
+    expect(seriesLabels(101, PART_KEYS).filter((label) => label === '').length).toBe(1);
   });
 
   it('read the role of a control from data-key', () => {

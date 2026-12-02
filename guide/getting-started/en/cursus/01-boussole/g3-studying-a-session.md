@@ -34,6 +34,7 @@ The keys stay the same from one step to the next:
 | **C** | Check |
 | **U** | a nudge |
 | **B** / **A** | Before / After, in a step by step |
+| **W** | another step by step, when a step has several: framed, it takes **B**, **A** and its own keys |
 | **D** / **M** | the documents / the landmarks |
 | **R** | Replay |
 | other letters | the links of the lesson, in order |

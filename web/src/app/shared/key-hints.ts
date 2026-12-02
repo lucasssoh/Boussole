@@ -31,10 +31,18 @@ export type KeyRole = keyof typeof ROLE_KEYS;
 export const PART_KEYS = '1234567890';
 
 /** Everything else in the step (links of the lesson, a pin, a copy button): these letters, in order. */
-export const OTHER_KEYS = 'geiotyqwvxzs';
+export const OTHER_KEYS = 'geiotys';
+
+/**
+ * A step by step is reached in two keys when the step has several: `w` on the title of each one not
+ * in focus brings the focus to it (`w`, or `w1`, `w2`… when there are several); `b` and `a` then
+ * act on the one in focus, and what is inside it takes these letters, the same whatever is around.
+ */
+export const FOCUS_KEY = 'w';
+export const INNER_KEYS = 'zxvq';
 
 /** Every key a label may start with. */
-const LABEL_KEYS = Object.values(ROLE_KEYS).join('') + PART_KEYS + OTHER_KEYS;
+const LABEL_KEYS = Object.values(ROLE_KEYS).join('') + PART_KEYS + OTHER_KEYS + FOCUS_KEY + INNER_KEYS;
 
 /** What a label can be put on: what a learner would click, tap or type in. */
 export const HINT_TARGETS = [
@@ -52,20 +60,38 @@ export const HINT_TARGETS = [
 
 /**
  * `count` labels from a series of keys, none the beginning of another: single keys while they are
- * enough; beyond, the last key starts two-key labels for the overflow only (`9`, then `01`, `02`…
- * for parts). A target past even those has no label.
+ * enough; beyond, the last keys start two-key labels for the overflow only, as few of them as
+ * needed (`9`, then `01`, `02`… for parts). A target past even those has no label.
  */
 export function seriesLabels(count: number, keys: string): string[] {
   if (count <= keys.length) {
     return Array.from(keys.slice(0, count));
   }
-  const prefix = keys[keys.length - 1];
-  const labels = [...Array.from(keys.slice(0, -1)), ...Array.from(keys, (key) => prefix + key)];
+  let prefixes = 1;
+  while (prefixes < keys.length && keys.length - prefixes + prefixes * keys.length < count) {
+    prefixes++;
+  }
+  const singles = Array.from(keys.slice(0, keys.length - prefixes));
+  const doubles = Array.from(keys.slice(keys.length - prefixes)).flatMap((prefix) => Array.from(keys, (key) => prefix + key));
+  const labels = [...singles, ...doubles];
   return Array.from({ length: count }, (_, index) => labels[index] ?? '');
 }
 
+/** The keys that bring the focus to the other step by steps: `w` alone, or `w1`, `w2`… */
+export function focusLabels(count: number): string[] {
+  return count === 1 ? [FOCUS_KEY] : seriesLabels(count, PART_KEYS).map((label) => (label === '' ? '' : FOCUS_KEY + label));
+}
+
 /** What a target is, for its key. */
-export type TargetKind = { kind: 'role'; role: KeyRole } | { kind: 'part' } | { kind: 'option' } | { kind: 'other' };
+export type TargetKind =
+  | { kind: 'role'; role: KeyRole }
+  | { kind: 'part' }
+  | { kind: 'option' }
+  | { kind: 'other' }
+  /** Inside the step by step in focus. */
+  | { kind: 'inner' }
+  /** A step by step not in focus, to bring the focus to. */
+  | { kind: 'focus' };
 
 export function kindOf(element: Element): TargetKind {
   const key = element.getAttribute('data-key');
@@ -89,6 +115,8 @@ export function assignKeys(kinds: readonly TargetKind[]): string[] {
   const parts: number[] = [];
   const options: number[] = [];
   const others: number[] = [];
+  const inner: number[] = [];
+  const focus: number[] = [];
   kinds.forEach((kind, index) => {
     if (kind.kind === 'role' && !taken.has(kind.role)) {
       taken.add(kind.role);
@@ -97,6 +125,10 @@ export function assignKeys(kinds: readonly TargetKind[]): string[] {
       parts.push(index);
     } else if (kind.kind === 'option') {
       options.push(index);
+    } else if (kind.kind === 'inner') {
+      inner.push(index);
+    } else if (kind.kind === 'focus') {
+      focus.push(index);
     } else {
       others.push(index);
     }
@@ -104,6 +136,8 @@ export function assignKeys(kinds: readonly TargetKind[]): string[] {
   const numbered = options.length > 0 ? options : parts;
   seriesLabels(numbered.length, PART_KEYS).forEach((label, n) => (labels[numbered[n]] = label));
   seriesLabels(others.length, OTHER_KEYS).forEach((label, n) => (labels[others[n]] = label));
+  seriesLabels(inner.length, INNER_KEYS).forEach((label, n) => (labels[inner[n]] = label));
+  focusLabels(focus.length).forEach((label, n) => (labels[focus[n]] = label));
   return labels;
 }
 
@@ -156,15 +190,22 @@ export interface HintTarget {
 /**
  * The targets a learner can see and reach right now in `root`, in the order of the page. A control
  * of a role stays labelled while it waits (Next before the answer, dimmed): its key does not move.
+ * Of the step by steps, only the one in focus (`focused`) shows its controls; each of the others
+ * shows the key that brings the focus to it, on its title.
  */
-export function visibleTargets(root: ParentNode): HintTarget[] {
+export function visibleTargets(root: ParentNode, focused: Element | null = null): HintTarget[] {
   const found: HintTarget[] = [];
   for (const element of Array.from(root.querySelectorAll<HTMLElement>(HINT_TARGETS))) {
     // A control left out of the Tab order (the veil behind a panel) or out of the labels is no target.
     if (element.closest('[inert], [aria-hidden="true"], .key-hints') || element.matches('[tabindex="-1"], [data-key="none"]')) {
       continue;
     }
-    const kind = kindOf(element);
+    const walkthrough = element.closest('.walkthrough');
+    if (walkthrough && walkthrough !== focused) {
+      continue;
+    }
+    const own = kindOf(element);
+    const kind: TargetKind = walkthrough && own.kind === 'other' ? { kind: 'inner' } : own;
     const off = element.matches(':disabled, [aria-disabled="true"]');
     if (off && kind.kind !== 'role') {
       continue;
@@ -189,7 +230,29 @@ export function visibleTargets(root: ParentNode): HintTarget[] {
     }
     found.push({ element, kind, off, x: Math.max(box.left, 0), y: Math.max(box.top, 0) });
   }
+  for (const walkthrough of inView(root)) {
+    const title = walkthrough.querySelector('.frame-title') ?? walkthrough;
+    const box = title.getBoundingClientRect();
+    const probe = document.elementFromPoint(Math.min(Math.max(box.left + 12, 0), innerWidth - 1), Math.min(Math.max(box.top + box.height / 2, 0), innerHeight - 1));
+    // Under the Trail drawer or a panel, a step by step is out of reach.
+    if (walkthrough !== focused && box.bottom > 0 && box.top < innerHeight && (!probe || walkthrough.contains(probe))) {
+      found.push({ element: walkthrough, kind: { kind: 'focus' }, off: false, x: Math.max(box.left, 0), y: Math.max(box.top, 0) });
+    }
+  }
   return found;
+}
+
+/** The step by steps of `root` at least partly in the window, in their order. */
+export function inView(root: ParentNode): HTMLElement[] {
+  return Array.from(root.querySelectorAll<HTMLElement>('.walkthrough')).filter((walkthrough) => {
+    const box = walkthrough.getBoundingClientRect();
+    return box.height > 0 && box.bottom > 0 && box.top < innerHeight;
+  });
+}
+
+/** The step by step in focus: the same while it is in the window, else the first one in it. */
+export function keepFocus<T>(current: T | null, shown: readonly T[]): T | null {
+  return current !== null && shown.includes(current) ? current : (shown[0] ?? null);
 }
 
 /** The element itself if it has a size, else the first thing inside it that has one. */
