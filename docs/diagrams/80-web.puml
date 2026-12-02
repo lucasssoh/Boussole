@@ -72,7 +72,8 @@ package "learn" {
   class "pinnablePieces()" as PinnablePieces <<the formulas set apart and the tables of a text>>
   class MarkdownDocumentComponent <<a cited Markdown document, rendered beside the lesson>>
   class "sessionDocuments()" as SessionDocuments <<what the session cites, by document and page>>
-  class ScreenPanDirective <<the screen moved sideways as a whole: middle button, two fingers>>
+  class ScreenPanDirective <<the screen moved sideways as a whole: middle button, two fingers, h l; j k scroll>>
+  class "scroll-keys.ts" as ScrollKeys <<h j k l as in vim: the side panel if open, else the page>>
   class "screen-pan.ts" as ScreenPan <<panRange(), clampPan(), sideways()>>
 }
 
@@ -136,7 +137,7 @@ package "shared" {
   class SelectionPillsDirective <<the text selected in a lesson or a document, drawn as yellow pills>>
   class "selection-pills.ts" as SelectionPills <<the lines of a selection, cut to what is shown, as pills>>
   class KeyHintsComponent <<the key of each control of the step (main.session only); none while typing>>
-  class "key-hints.ts" as KeyHints <<a key per role (data-key): n p c h b a d l r; parts 1 2 3…; other letters>>
+  class "key-hints.ts" as KeyHints <<a key per role (data-key): n p c u b a d m r; parts 1 2 3…; other letters; never f h j k l>>
   class IconComponent <<SVG icons, no emoji>> {
     +iconSvg(name) : string
   }
@@ -196,6 +197,8 @@ SessionPageComponent --> SidePanelComponent : documents, screen
 SessionPageComponent ..> SessionDocuments
 SessionPageComponent ..> ScreenPanDirective : the session area
 ScreenPanDirective ..> ScreenPan
+ScreenPanDirective ..> ScrollKeys
+KeyHints ..> ScrollKeys : leaves h j k l out
 SessionDocuments ..> SessionPlan
 LearnFacade --> BoussoleApi
 BlockListComponent --> ProseBlockComponent

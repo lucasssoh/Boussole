@@ -32,11 +32,13 @@ The keys stay the same from one step to the next:
 | **N** / **P** | Next / Previous |
 | **1**, **2**, **3**… | the choices of a question, or its gaps and lists, in order; the options of an open list |
 | **C** | Check |
-| **H** | a nudge |
+| **U** | a nudge |
 | **B** / **A** | Before / After, in a step by step |
-| **D** / **L** | the documents / the landmarks |
+| **D** / **M** | the documents / the landmarks |
 | **R** | Replay |
 | other letters | the links of the lesson, in order |
+| **J** / **K** | scroll down / up, the side panel when it is open |
+| **H** / **L** | move left / right |
 
 In an answer field, the keys go to your answer; **Esc** leaves the field. The settings, under the
 gear, hide the keys: **F** then shows them once.

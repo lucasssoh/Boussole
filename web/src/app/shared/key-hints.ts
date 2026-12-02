@@ -1,20 +1,25 @@
+import { SCROLL_KEYS } from '../learn/scroll-keys';
+
 /** The key that shows the letters once, when the learner has hidden them. It is never a label. */
 export const SHOW_KEY = 'f';
 
+/** Keys that are never a label: `f`, and `h` `j` `k` `l`, which scroll as in vim. */
+export const RESERVED_KEYS = SHOW_KEY + Object.keys(SCROLL_KEYS).join('');
+
 /**
  * The keys of the controls every step has, always the same, so that they are learnt like the
- * face of the button: `n`ext, `p`revious, `c`heck, `h` for a nudge (a hint), `b`efore and `a`fter
- * in a step by step, `d`ocuments, `l`andmarks, `r`eplay. Set on a control by `data-key="<role>"`.
+ * face of the button: `n`ext, `p`revious, `c`heck, `u` for a nudge, `b`efore and `a`fter in a
+ * step by step, `d`ocuments, `m` for the landmarks, `r`eplay. Set on a control by `data-key="<role>"`.
  */
 export const ROLE_KEYS = {
   next: 'n',
   previous: 'p',
   check: 'c',
-  nudge: 'h',
+  nudge: 'u',
   before: 'b',
   after: 'a',
   documents: 'd',
-  landmarks: 'l',
+  landmarks: 'm',
   replay: 'r',
 } as const;
 export type KeyRole = keyof typeof ROLE_KEYS;
@@ -26,7 +31,7 @@ export type KeyRole = keyof typeof ROLE_KEYS;
 export const PART_KEYS = '1234567890';
 
 /** Everything else in the step (links of the lesson, a pin, a copy button): these letters, in order. */
-export const OTHER_KEYS = 'jkgeioutymqwvxzs';
+export const OTHER_KEYS = 'geiotyqwvxzs';
 
 /** Every key a label may start with. */
 const LABEL_KEYS = Object.values(ROLE_KEYS).join('') + PART_KEYS + OTHER_KEYS;
@@ -123,6 +128,10 @@ export function hintStep(labels: readonly string[], typed: string, key: string):
     return typed === '' ? { kind: 'pass' } : { kind: 'typed', typed: typed.slice(0, -1) };
   }
   if (key.length !== 1 || !LABEL_KEYS.includes(key.toLowerCase())) {
+    return { kind: 'pass' };
+  }
+  if (RESERVED_KEYS.includes(key)) {
+    // A scroll key keeps scrolling, even halfway through a two-key label.
     return { kind: 'pass' };
   }
   const next = typed + key.toLowerCase();

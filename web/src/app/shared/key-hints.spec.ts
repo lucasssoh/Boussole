@@ -1,4 +1,5 @@
-import { OTHER_KEYS, PART_KEYS, ROLE_KEYS, SHOW_KEY, TargetKind, activate, assignKeys, hintStep, kindOf, labelPlace, labelWidth, matching, seriesLabels } from './key-hints';
+import { SCROLL_KEYS } from '../learn/scroll-keys';
+import { OTHER_KEYS, PART_KEYS, RESERVED_KEYS, ROLE_KEYS, SHOW_KEY, TargetKind, activate, assignKeys, hintStep, kindOf, labelPlace, labelWidth, matching, seriesLabels } from './key-hints';
 
 const role = (name: keyof typeof ROLE_KEYS): TargetKind => ({ kind: 'role', role: name });
 const part: TargetKind = { kind: 'part' };
@@ -17,17 +18,42 @@ describe('key hints', () => {
     }
   });
 
+  it('give a nudge U and the landmarks M', () => {
+    expect(ROLE_KEYS.nudge).toBe('u');
+    expect(ROLE_KEYS.landmarks).toBe('m');
+  });
+
+  it('never use F or the scroll keys h j k l in a label, even past the overflow', () => {
+    expect(RESERVED_KEYS).toBe('f' + Object.keys(SCROLL_KEYS).join(''));
+    const kinds: TargetKind[] = [
+      ...Array(40).fill(other), ...Array(30).fill(part),
+      ...(Object.keys(ROLE_KEYS) as (keyof typeof ROLE_KEYS)[]).map(role),
+    ];
+    for (const label of assignKeys(kinds)) {
+      for (const key of RESERVED_KEYS) {
+        expect(label).not.toContain(key);
+      }
+    }
+  });
+
+  it('leave the scroll keys to the page, even halfway through a label', () => {
+    for (const key of Object.keys(SCROLL_KEYS)) {
+      expect(hintStep(['n', 'sg'], '', key)).toEqual({ kind: 'pass' });
+      expect(hintStep(['n', 'sg'], 's', key)).toEqual({ kind: 'pass' });
+    }
+  });
+
   it('keep the key of a role whatever else is on the step', () => {
     const alone = assignKeys([role('previous'), role('next')]);
     const crowded = assignKeys([other, other, part, part, part, role('check'), role('nudge'), other, role('previous'), role('next')]);
     expect(alone).toEqual(['p', 'n']);
     expect(crowded.slice(-2)).toEqual(['p', 'n']);
     expect(crowded[5]).toBe('c');
-    expect(crowded[6]).toBe('h');
+    expect(crowded[6]).toBe('u');
   });
 
   it('number the parts of an answer from 1 in their order, and the rest with letters in theirs', () => {
-    expect(assignKeys([other, part, role('check'), part, other, part])).toEqual(['j', '1', 'c', '2', 'k', '3']);
+    expect(assignKeys([other, part, role('check'), part, other, part])).toEqual(['g', '1', 'c', '2', 'e', '3']);
   });
 
   it('give the numbers to the options of an open list, the parts waiting', () => {
@@ -47,7 +73,7 @@ describe('key hints', () => {
   });
 
   it('a second control of a role joins the others', () => {
-    expect(assignKeys([role('check'), role('check')])).toEqual(['c', 'j']);
+    expect(assignKeys([role('check'), role('check')])).toEqual(['c', 'g']);
   });
 
   it('use two keys for the overflow only', () => {
@@ -70,7 +96,7 @@ describe('key hints', () => {
   it('keep the labels that fit what is typed', () => {
     const labels = ['1', '01', '02', 'n'];
     expect(matching(labels, '0')).toEqual([1, 2]);
-    expect(matching(['', 'j'], '')).toEqual([1]);
+    expect(matching(['', 'g'], '')).toEqual([1]);
   });
 
   it('pick on the last key, narrow before, leave to the page a key that fits nothing', () => {

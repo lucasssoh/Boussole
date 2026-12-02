@@ -3554,6 +3554,11 @@ button.walkthrough-dot.current::before {
   }
 }
 
+/* Moved by a key (h, l): the screen glides; by the hand or a swipe, it follows at once. */
+.session > .screen.pan-glide {
+  transition: translate 0.2s ease-out;
+}
+
 /* Moved by the middle button: the hand that holds it, no text selected on the way. */
 .panning,
 .panning * {
@@ -6266,6 +6271,9 @@ app-pin-button {
   flex-shrink: 0;
   min-width: 0;
   overflow-x: auto;
+  /* A thin bar in the colours of the theme: at night, never a white band under a wide table. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
   padding: 0.5rem 0.9rem;
   border: 2px solid var(--how-to-line);
   border-radius: var(--radius);

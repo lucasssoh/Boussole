@@ -32,11 +32,13 @@ appuyer dessus. Les touches restent les mêmes d'une étape à l'autre :
 | **N** / **P** | Suivant / Précédent |
 | **1**, **2**, **3**… | les choix d'une question, ou ses trous et ses listes, dans l'ordre ; les options d'une liste ouverte |
 | **C** | Vérifier |
-| **H** | un coup de pouce |
+| **U** | un coup de pouce |
 | **B** / **A** | Avant / Après, dans un pas à pas |
-| **D** / **L** | les documents / les repères |
+| **D** / **M** | les documents / les repères |
 | **R** | Partie + |
 | autres lettres | les liens de la leçon, dans l'ordre |
+| **J** / **K** | défiler vers le bas / le haut, le panneau de côté s'il est ouvert |
+| **H** / **L** | se déplacer à gauche / à droite |
 
 Dans un champ de réponse, les touches vont dans ta réponse ; **Échap** sort du champ. Les réglages,
 sous la roue dentée, masquent les touches : **F** les affiche alors une fois.

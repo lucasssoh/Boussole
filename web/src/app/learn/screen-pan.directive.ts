@@ -1,12 +1,16 @@
 import { DestroyRef, Directive, ElementRef, effect, inject, input } from '@angular/core';
 import { typingIn } from './arrow-keys';
 import { clampPan, panRange, scrollsByItself, sideways, wheelPixels } from './screen-pan';
+import { scrollDirection, scrollStep, scrollableIn } from './scroll-keys';
 
 /**
  * The screen moves sideways as a whole, as a picture does in a drawing program, when a piece of it
  * is wider than the view: with the middle button held down (up and down too, the page scrolls),
  * or with a sideways move of two fingers on a trackpad, from anywhere on the page. The wheel
  * keeps scrolling up and down. Back in place at each new step.
+ *
+ * The keys of vim scroll too (scroll-keys.ts): `j` and `k` up and down, `h` and `l` sideways,
+ * moving the screen as a swipe does; with the side panel open, they scroll the panel instead.
  */
 @Directive({ selector: '[appScreenPan]' })
 export class ScreenPanDirective {
@@ -86,12 +90,22 @@ export class ScreenPanDirective {
 
     const onResize = () => this.move(0);
 
+    const onKey = (event: KeyboardEvent) => {
+      const direction = scrollDirection(event);
+      if (!direction) {
+        return;
+      }
+      event.preventDefault();
+      this.scrollBy(direction, event.repeat);
+    };
+
     this.host.addEventListener('pointerdown', onDown);
     addEventListener('pointermove', onMove);
     addEventListener('pointerup', onUp);
     addEventListener('pointercancel', onUp);
     addEventListener('wheel', onWheel, { passive: false });
     addEventListener('resize', onResize);
+    document.addEventListener('keydown', onKey);
     inject(DestroyRef).onDestroy(() => {
       this.host.removeEventListener('pointerdown', onDown);
       removeEventListener('pointermove', onMove);
@@ -99,6 +113,7 @@ export class ScreenPanDirective {
       removeEventListener('pointercancel', onUp);
       removeEventListener('wheel', onWheel);
       removeEventListener('resize', onResize);
+      document.removeEventListener('keydown', onKey);
       document.documentElement.classList.remove('panning');
     });
   }
@@ -116,6 +131,31 @@ export class ScreenPanDirective {
     const style = getComputedStyle(this.host);
     const view = new DOMRect(box.left + parseFloat(style.paddingLeft), box.top, box.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight), box.height);
     return panRange(screen, view, this.offset);
+  }
+
+  /** A scroll key: the side panel if it is open, else the page, and the screen sideways. */
+  private scrollBy([x, y]: readonly [number, number], repeat: boolean): void {
+    const behavior: ScrollBehavior = repeat || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+    const panel = document.querySelector('app-side-panel');
+    if (panel) {
+      const box = scrollableIn(panel, y !== 0 ? 'y' : 'x');
+      if (box) {
+        box.scrollBy({ left: x * scrollStep(box.clientWidth, repeat), top: y * scrollStep(box.clientHeight, repeat), behavior });
+      }
+      return;
+    }
+    if (y !== 0) {
+      scrollBy({ top: y * scrollStep(innerHeight, repeat), behavior });
+      return;
+    }
+    const range = this.range();
+    const screen = this.screen();
+    if (screen && behavior === 'smooth') {
+      // A key glides; a hand or a swipe is followed at once.
+      screen.classList.add('pan-glide');
+      setTimeout(() => screen.classList.remove('pan-glide'), 250);
+    }
+    this.move(clampPan(this.offset - x * scrollStep(this.host.clientWidth, repeat), range));
   }
 
   private move(offset: number): void {
