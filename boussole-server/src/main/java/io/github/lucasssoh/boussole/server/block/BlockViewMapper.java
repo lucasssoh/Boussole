@@ -77,8 +77,7 @@ public final class BlockViewMapper {
             case ExampleBlock example -> new BlockView.Example(example.label(), blocks(example.content()));
             case RecallBlock recall -> new BlockView.Recall(blocks(recall.content()));
             case LandmarkBlock landmark -> new BlockView.Landmark(landmark.id(), landmark.title(), blocks(landmark.content()));
-            case WalkthroughBlock walkthrough -> new BlockView.Walkthrough(walkthrough.title(), walkthrough.stages().stream()
-                    .map(stage -> new BlockView.StageView(stage.title(), blocks(stage.content()))).toList());
+            case WalkthroughBlock walkthrough -> walkthrough(walkthrough);
             case CalloutBlock callout -> new BlockView.Callout(callout.kind().name().toLowerCase(Locale.ROOT), blocks(callout.content()));
             case VideoBlock video -> new BlockView.Video(video.label(),
                     video.source() instanceof YoutubeVideoSource youtube ? youtube.youtubeId() : null,
@@ -97,8 +96,34 @@ public final class BlockViewMapper {
         };
     }
 
+    /**
+     * The graphs of a walkthrough keep the places of its first one: a node is where it was at the
+     * stage before, so the learner sees what changed and not a figure turned around. A graph that
+     * gives its own places, or holds a node the first one has not, is placed on its own.
+     */
+    private BlockView walkthrough(WalkthroughBlock walkthrough) {
+        Optional<Map<String, GraphPlacement.Point>> first = walkthrough.stages().stream()
+                .flatMap(stage -> stage.content().stream())
+                .filter(GraphBlock.class::isInstance)
+                .map(GraphBlock.class::cast)
+                .findFirst()
+                .map(GraphPlacement::place);
+        return new BlockView.Walkthrough(walkthrough.title(), walkthrough.stages().stream()
+                .map(stage -> new BlockView.StageView(stage.title(), stage.content().stream()
+                        .map(block -> block instanceof GraphBlock graph && !graph.placedByAuthor() && first.isPresent()
+                                && graph.nodes().stream().allMatch(node -> first.get().containsKey(node.id()))
+                                ? graph(graph, first.get())
+                                : block(block))
+                        .toList()))
+                .toList());
+    }
+
     private static BlockView.Graph graph(GraphBlock graph) {
-        Map<String, GraphPlacement.Point> places = GraphPlacement.place(graph);
+        return graph(graph, GraphPlacement.place(graph));
+    }
+
+    /** {@code places}: those of the graph, or of a graph it follows, which may hold more nodes. */
+    private static BlockView.Graph graph(GraphBlock graph, Map<String, GraphPlacement.Point> places) {
         List<BlockView.GraphNodeView> nodes = graph.nodes().stream().map(node -> {
             GraphPlacement.Point at = places.get(node.id());
             return new BlockView.GraphNodeView(node.id(), node.label().orElse(node.id()), at.x(), at.y(), node.emphasized());

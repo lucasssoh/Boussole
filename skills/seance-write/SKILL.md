@@ -173,7 +173,8 @@ session should be split, and propose how.
   the state before, then each move on its own stage, its title naming it (« On divise la ligne du
   pivot par le pivot », « On barre la colonne de $y$ »), down to the state after. Inside a stage:
   - the state it leads to, whole (the full table, not only the cells that changed); a `graph`
-    is shown first in the stage, above the sentences, wherever you write it;
+    is shown first in the stage, above the sentences, wherever you write it, and keeps the
+    places of the first graph of the walkthrough: put every node in that first graph;
   - what changed, coloured with `:mark`: `as=pivot` for the pivot, `as=out` for what leaves or
     is struck out (each cell of a removed column or row), `as=in` for what enters or is new,
     `as=focus` for where to look (the column of the ratios, the cell read);
