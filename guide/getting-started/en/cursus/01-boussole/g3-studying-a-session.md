@@ -24,9 +24,22 @@ written_by:
 
 **Next** and **Previous**, or the arrow keys, move from one step to the other.
 
-No mouse needed: a small letter sits on every button, link and choice. Type it to press it. In an
-answer field, the letters go to your answer; **Esc** leaves the field. The settings, under the gear,
-hide the letters: **F** then shows them once.
+No mouse needed: in the step, every button, link and choice shows its key. Type it to press it.
+The keys stay the same from one step to the next:
+
+| Key | Does |
+|---|---|
+| **N** / **P** | Next / Previous |
+| **1**, **2**, **3**… | the choices of a question, or its gaps and lists, in order; the options of an open list |
+| **C** | Check |
+| **H** | a nudge |
+| **B** / **A** | Before / After, in a step by step |
+| **D** / **L** | the documents / the landmarks |
+| **R** | Replay |
+| other letters | the links of the lesson, in order |
+
+In an answer field, the keys go to your answer; **Esc** leaves the field. The settings, under the
+gear, hide the keys: **F** then shows them once.
 
 Something wider than the window? Hold the middle button of the mouse and drag, or swipe sideways
 with two fingers on a trackpad: the whole step moves.

@@ -38,6 +38,7 @@ import { holdChoice } from '../arrow-keys';
               <li [class.correct]="expected?.correct" [class.wrong]="corrected && isPicked && !expected?.correct" [class.picked]="isPicked">
                 <label>
                   <input
+                    data-key="part"
                     [type]="question.multiple ? 'checkbox' : 'radio'"
                     [checked]="isPicked"
                     [disabled]="state().answered()"

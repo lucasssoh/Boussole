@@ -25,11 +25,11 @@ import { QuestionState } from './question-state';
         @if (confirming(); as message) {
           <span class="confirm" role="alertdialog" [attr.aria-label]="message">
             <span class="confirm-text">{{ message }}</span>
-            <button type="button" class="primary" [disabled]="question.busy()" (click)="send()">{{ 'question.confirmYes' | transloco }}</button>
+            <button type="button" class="primary" data-key="check" [disabled]="question.busy()" (click)="send()">{{ 'question.confirmYes' | transloco }}</button>
             <button type="button" (click)="confirming.set(null)">{{ 'question.confirmNo' | transloco }}</button>
           </span>
         } @else {
-          <button type="button" class="primary" [disabled]="question.busy() || !ready()" (click)="ask()">
+          <button type="button" class="primary" data-key="check" [disabled]="question.busy() || !ready()" (click)="ask()">
             {{ 'question.check' | transloco }}
           </button>
           @if (incomplete() && !ready()) {
@@ -38,12 +38,12 @@ import { QuestionState } from './question-state';
         }
       }
       @if (question.isFree && !question.solution()) {
-        <button type="button" class="primary" [disabled]="question.busy()" (click)="question.showSolution()">
+        <button type="button" class="primary" data-key="check" [disabled]="question.busy()" (click)="question.showSolution()">
           {{ 'free.compare' | transloco }}
         </button>
       }
       @if (question.hintsLeft()) {
-        <button type="button" [disabled]="question.busy()" (click)="question.nextHint()">
+        <button type="button" data-key="nudge" [disabled]="question.busy()" (click)="question.nextHint()">
           <app-icon name="hint" /> {{ 'question.hint' | transloco }} ({{ question.hints().length + 1 }}/{{ question.hintTotal }})
         </button>
       }

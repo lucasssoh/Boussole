@@ -19,11 +19,11 @@ import { RichTextComponent } from '../../shared/rich-text.component';
     <section class="frame walkthrough">
       <h4 class="frame-title">{{ 'block.walkthrough' | transloco }}@if (walkthrough().title) { — <app-rich-text [text]="walkthrough().title" />}</h4>
       <div class="walkthrough-nav">
-        <button type="button" [disabled]="current() === 0" (click)="move(-1)">
+        <button type="button" data-key="before" [disabled]="current() === 0" (click)="move(-1)">
           <app-icon name="arrow-left" [size]="16" /> {{ 'block.walkthroughBefore' | transloco }}
         </button>
         <span class="walkthrough-count">{{ 'block.walkthroughCount' | transloco: { n: current() + 1, total: walkthrough().stages.length } }}</span>
-        <button type="button" [disabled]="current() === walkthrough().stages.length - 1" (click)="move(1)">
+        <button type="button" data-key="after" [disabled]="current() === walkthrough().stages.length - 1" (click)="move(1)">
           {{ 'block.walkthroughAfter' | transloco }} <app-icon name="arrow-right" [size]="16" />
         </button>
       </div>
@@ -31,7 +31,7 @@ import { RichTextComponent } from '../../shared/rich-text.component';
         <ol class="walkthrough-rail">
           @for (stage of walkthrough().stages; track $index) {
             <li>
-              <button type="button" class="walkthrough-dot" [class.current]="$index === current()" [class.seen]="$index < current()"
+              <button type="button" class="walkthrough-dot" data-key="none" [class.current]="$index === current()" [class.seen]="$index < current()"
                       [attr.aria-current]="$index === current() ? 'step' : null"
                       [attr.aria-label]="'block.walkthroughCount' | transloco: { n: $index + 1, total: walkthrough().stages.length }"
                       (click)="current.set($index)"></button>

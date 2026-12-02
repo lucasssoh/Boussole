@@ -107,7 +107,7 @@
   --picture-bg: #ffffff;
   --picture-filter: none;
   --selection-blend: multiply;
-  /* The letters on the buttons: keycaps that stand out on any ground. */
+  /* The keys on the buttons: keycaps that stand out on any ground. */
   --key-hint-bg: #ffffff;
   --key-hint-ink: #1e2b3a;
   --key-hint-edge: #8a9aa8;
@@ -4279,6 +4279,12 @@ input:disabled {
 
 .key-hint-typed {
   opacity: 0.4;
+}
+
+/* A control that waits (Next before the answer): its key stays in place, faded. */
+.key-hint-off {
+  opacity: 0.45;
+  box-shadow: none;
 }
 
 .key-hints-note {

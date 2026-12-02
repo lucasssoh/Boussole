@@ -7,7 +7,7 @@ import { KEY_HINTS_CHOICES, KeyHintsService } from './key-hints.service';
 
 /**
  * The gear of the header: a small panel pulled down under it, with the theme, the language and the
- * letters on the buttons.
+ * keys on the buttons.
  * Opening, the panel comes first and its contents pop in one after the other; closing, they go
  * in the reverse order (--o) and the panel last.
  */

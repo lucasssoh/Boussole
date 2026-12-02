@@ -1,47 +1,98 @@
-import { HINT_LETTERS, activate, hintLabels, hintStep, labelPlace, labelWidth, matching } from './key-hints';
+import { OTHER_KEYS, PART_KEYS, ROLE_KEYS, SHOW_KEY, TargetKind, activate, assignKeys, hintStep, kindOf, labelPlace, labelWidth, matching, seriesLabels } from './key-hints';
+
+const role = (name: keyof typeof ROLE_KEYS): TargetKind => ({ kind: 'role', role: name });
+const part: TargetKind = { kind: 'part' };
+const option: TargetKind = { kind: 'option' };
+const other: TargetKind = { kind: 'other' };
 
 describe('key hints', () => {
-  it('use single letters while they are enough', () => {
-    expect(hintLabels(3)).toEqual(['a', 's', 'd']);
-    expect(new Set(hintLabels(HINT_LETTERS.length)).size).toBe(HINT_LETTERS.length);
+  it('give each role its own key, never the key that shows the labels nor a part or other key', () => {
+    const keys = Object.values(ROLE_KEYS);
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const key of [...keys, ...OTHER_KEYS, ...PART_KEYS]) {
+      expect(key).not.toBe(SHOW_KEY);
+    }
+    for (const key of keys) {
+      expect(OTHER_KEYS).not.toContain(key);
+    }
   });
 
-  it('use labels of one length, none the beginning of another, beyond that', () => {
-    const labels = hintLabels(40);
-    expect(new Set(labels).size).toBe(40);
-    expect(labels.every((label) => label.length === 2)).toBe(true);
+  it('keep the key of a role whatever else is on the step', () => {
+    const alone = assignKeys([role('previous'), role('next')]);
+    const crowded = assignKeys([other, other, part, part, part, role('check'), role('nudge'), other, role('previous'), role('next')]);
+    expect(alone).toEqual(['p', 'n']);
+    expect(crowded.slice(-2)).toEqual(['p', 'n']);
+    expect(crowded[5]).toBe('c');
+    expect(crowded[6]).toBe('h');
+  });
+
+  it('number the parts of an answer from 1 in their order, and the rest with letters in theirs', () => {
+    expect(assignKeys([other, part, role('check'), part, other, part])).toEqual(['j', '1', 'c', '2', 'k', '3']);
+  });
+
+  it('give the numbers to the options of an open list, the parts waiting', () => {
+    expect(assignKeys([part, part, option, option, role('next')])).toEqual(['', '', '1', '2', 'n']);
+  });
+
+  it('put no key twice on a step, and none the beginning of another', () => {
+    const kinds: TargetKind[] = [
+      ...Array(14).fill(part), ...Array(20).fill(other),
+      role('next'), role('previous'), role('check'), role('next'),
+    ];
+    const labels = assignKeys(kinds).filter((label) => label !== '');
+    expect(new Set(labels).size).toBe(labels.length);
     for (const a of labels) {
       expect(labels.filter((b) => b !== a && b.startsWith(a))).toEqual([]);
     }
   });
 
-  it('keep the labels that fit what is typed', () => {
-    const labels = hintLabels(40);
-    expect(matching(labels, 'a').length).toBe(HINT_LETTERS.length);
-    expect(matching(labels, 'AS')).toEqual([1]);
+  it('a second control of a role joins the others', () => {
+    expect(assignKeys([role('check'), role('check')])).toEqual(['c', 'j']);
   });
 
-  it('pick on the last letter, narrow before, leave to the page a key that fits nothing', () => {
-    const labels = hintLabels(40);
-    expect(hintStep(labels, '', 'a')).toEqual({ kind: 'typed', typed: 'a' });
-    expect(hintStep(labels, 'a', 's')).toEqual({ kind: 'pick', index: 1 });
-    expect(hintStep(labels, '', 'A')).toEqual({ kind: 'typed', typed: 'a' });
-    expect(hintStep(hintLabels(3), '', 'd')).toEqual({ kind: 'pick', index: 2 });
-    expect(hintStep(hintLabels(3), '', 'q')).toEqual({ kind: 'pass' });
-    expect(hintStep(labels, '', '1')).toEqual({ kind: 'pass' });
+  it('use two keys for the overflow only', () => {
+    expect(seriesLabels(3, PART_KEYS)).toEqual(['1', '2', '3']);
+    expect(seriesLabels(10, PART_KEYS)).toEqual(Array.from(PART_KEYS));
+    const twelve = seriesLabels(12, PART_KEYS);
+    expect(twelve.slice(0, 9)).toEqual(Array.from('123456789'));
+    expect(twelve.slice(9)).toEqual(['01', '02', '03']);
+    expect(seriesLabels(30, PART_KEYS).filter((label) => label === '').length).toBe(30 - 19);
+  });
+
+  it('read the role of a control from data-key', () => {
+    const element = (html: string) => Object.assign(document.createElement('div'), { innerHTML: html }).firstElementChild!;
+    expect(kindOf(element('<button data-key="next"></button>'))).toEqual(role('next'));
+    expect(kindOf(element('<input data-key="part" />'))).toEqual(part);
+    expect(kindOf(element('<li role="option"></li>'))).toEqual(option);
+    expect(kindOf(element('<a href="#"></a>'))).toEqual(other);
+  });
+
+  it('keep the labels that fit what is typed', () => {
+    const labels = ['1', '01', '02', 'n'];
+    expect(matching(labels, '0')).toEqual([1, 2]);
+    expect(matching(['', 'j'], '')).toEqual([1]);
+  });
+
+  it('pick on the last key, narrow before, leave to the page a key that fits nothing', () => {
+    const labels = ['n', 'p', '1', '01', '02'];
+    expect(hintStep(labels, '', 'n')).toEqual({ kind: 'pick', index: 0 });
+    expect(hintStep(labels, '', 'N')).toEqual({ kind: 'pick', index: 0 });
+    expect(hintStep(labels, '', '1')).toEqual({ kind: 'pick', index: 2 });
+    expect(hintStep(labels, '', '0')).toEqual({ kind: 'typed', typed: '0' });
+    expect(hintStep(labels, '0', '2')).toEqual({ kind: 'pick', index: 4 });
+    expect(hintStep(labels, '', 'c')).toEqual({ kind: 'pass' });
+    expect(hintStep(labels, '', SHOW_KEY)).toEqual({ kind: 'pass' });
     expect(hintStep(labels, '', 'ArrowRight')).toEqual({ kind: 'pass' });
-    expect(hintStep(labels, 'a', 'ArrowRight')).toEqual({ kind: 'pass' });
   });
 
   it('start again after a slip', () => {
-    const labels = hintLabels(30);
-    expect(hintStep(labels, 's', 'z')).toEqual({ kind: 'typed', typed: '' });
+    expect(hintStep(['01', '02'], '0', 'n')).toEqual({ kind: 'typed', typed: '' });
   });
 
-  it('take back a letter on Backspace and all of them on Escape, else leave both keys to the page', () => {
-    const labels = hintLabels(40);
-    expect(hintStep(labels, 'a', 'Escape')).toEqual({ kind: 'typed', typed: '' });
-    expect(hintStep(labels, 'a', 'Backspace')).toEqual({ kind: 'typed', typed: '' });
+  it('take back a key on Backspace and all of them on Escape, else leave both keys to the page', () => {
+    const labels = ['01', '02'];
+    expect(hintStep(labels, '0', 'Escape')).toEqual({ kind: 'typed', typed: '' });
+    expect(hintStep(labels, '0', 'Backspace')).toEqual({ kind: 'typed', typed: '' });
     expect(hintStep(labels, '', 'Escape')).toEqual({ kind: 'pass' });
     expect(hintStep(labels, '', 'Backspace')).toEqual({ kind: 'pass' });
   });

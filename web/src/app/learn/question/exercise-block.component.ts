@@ -47,7 +47,7 @@ type SelfGrade = 'got_it' | 'partly' | 'not_yet';
           @switch (input.kind) {
             @case ('number') {
               <p class="answer-line" [class.correct]="corrected && verdictIs('correct')" [class.wrong]="corrected && !verdictIs('correct')">
-                <input type="text" inputmode="decimal" [attr.aria-label]="'question.answer' | transloco" [ngModel]="typed()"
+                <input type="text" data-key="part" inputmode="decimal" [attr.aria-label]="'question.answer' | transloco" [ngModel]="typed()"
                        (ngModelChange)="type($event)" (keydown.enter)="check()" [disabled]="locked" autocomplete="off" />
                 @if (input.unit) {
                   <app-rich-text class="unit" [text]="input.unit" />
@@ -56,7 +56,7 @@ type SelfGrade = 'got_it' | 'partly' | 'not_yet';
             }
             @case ('text') {
               <p class="answer-line" [class.correct]="corrected && verdictIs('correct')" [class.wrong]="corrected && !verdictIs('correct')">
-                <input type="text" [attr.aria-label]="'question.answer' | transloco" [ngModel]="typed()"
+                <input type="text" data-key="part" [attr.aria-label]="'question.answer' | transloco" [ngModel]="typed()"
                        (ngModelChange)="type($event)" (keydown.enter)="check()" [disabled]="locked" autocomplete="off" spellcheck="false" />
               </p>
             }
@@ -100,7 +100,7 @@ type SelfGrade = 'got_it' | 'partly' | 'not_yet';
               @if (input.kind === 'free' && input.paper) {
                 <p class="paper-note"><app-icon name="timer" /> {{ 'free.paper' | transloco }}</p>
               } @else {
-                <textarea class="draft" rows="5" [placeholder]="'free.write' | transloco" [ngModel]="typed()" (ngModelChange)="type($event)"></textarea>
+                <textarea class="draft" data-key="part" rows="5" [placeholder]="'free.write' | transloco" [ngModel]="typed()" (ngModelChange)="type($event)"></textarea>
               }
             }
             @case ('unreadable') {
@@ -117,20 +117,20 @@ type SelfGrade = 'got_it' | 'partly' | 'not_yet';
                 @for (criterion of solved.criteria; track $index) {
                   @let words = weight(criterion.weight);
                   <label class="rubric-criterion" [class.met]="met().has($index)">
-                    <input type="checkbox" [checked]="met().has($index)" (change)="tick($index)" />
+                    <input type="checkbox" data-key="part" [checked]="met().has($index)" (change)="tick($index)" />
                     <app-rich-text class="rubric-text" [text]="criterion.text" />
                     <span class="rubric-weight">{{ (words.plural ? 'free.points' : 'free.point') | transloco: { weight: words.weight } }}</span>
                   </label>
                 }
                 @if (!locked) {
-                  <button type="button" class="primary" (click)="sendRubric()">{{ 'free.rubricDone' | transloco }}</button>
+                  <button type="button" class="primary" data-key="check" (click)="sendRubric()">{{ 'free.rubricDone' | transloco }}</button>
                 }
               </fieldset>
             } @else {
             <div class="self-grade">
               <span>{{ 'free.grade' | transloco }}</span>
               @for (grade of grades; track grade) {
-                <button type="button" [class.primary]="graded() === grade" [disabled]="state().busy() || locked" (click)="selfGrade(grade)">
+                <button type="button" data-key="part" [class.primary]="graded() === grade" [disabled]="state().busy() || locked" (click)="selfGrade(grade)">
                   {{ 'free.' + grade | transloco }}
                 </button>
               }

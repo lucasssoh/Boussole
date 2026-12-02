@@ -12,8 +12,8 @@ package "core" {
   class boussoleHeaderInterceptor <<interceptor>>
   class LanguageService <<service>>
   class ThemeService <<service>>
-  class KeyHintsService <<service: letters on buttons, shown or hidden>>
-  class SettingsDrawerComponent <<gear: a panel pulled down, theme, language, letters on buttons>>
+  class KeyHintsService <<service: keys on buttons, shown or hidden>>
+  class SettingsDrawerComponent <<gear: a panel pulled down, theme, language, keys on buttons>>
   class StatsService <<service>> {
     stats : Signal
   }
@@ -135,8 +135,8 @@ package "shared" {
   class "drawMermaidDiagrams()" as Mermaid
   class SelectionPillsDirective <<the text selected in a lesson or a document, drawn as yellow pills>>
   class "selection-pills.ts" as SelectionPills <<the lines of a selection, cut to what is shown, as pills>>
-  class KeyHintsComponent <<a letter on every button, link, choice and field; none while typing>>
-  class "key-hints.ts" as KeyHints <<labels, matching, placing, pressing>>
+  class KeyHintsComponent <<the key of each control of the step (main.session only); none while typing>>
+  class "key-hints.ts" as KeyHints <<a key per role (data-key): n p c h b a d l r; parts 1 2 3…; other letters>>
   class IconComponent <<SVG icons, no emoji>> {
     +iconSvg(name) : string
   }

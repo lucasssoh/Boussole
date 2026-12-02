@@ -17,6 +17,7 @@ let nextId = 0;
     <button
       type="button"
       class="choice-trigger"
+      data-key="part"
       role="combobox"
       aria-haspopup="listbox"
       [attr.aria-label]="label()"

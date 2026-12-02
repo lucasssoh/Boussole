@@ -67,7 +67,7 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
 
       <main class="session" [attr.lang]="learn.course()?.lang" [appScreenPan]="index()">
         <div class="screen-bar">
-          <button type="button" class="quiet outline-toggle" [attr.aria-expanded]="outlineOpen()" (click)="showTrail()"><app-icon name="menu" /> {{ 'session.plan' | transloco }}</button>
+          <button type="button" class="quiet outline-toggle" data-key="none" [attr.aria-expanded]="outlineOpen()" (click)="showTrail()"><app-icon name="menu" /> {{ 'session.plan' | transloco }}</button>
           <span class="screen-where"><app-rich-text [text]="where()" /></span>
           @if (run.replay()) {
             <span class="replay-tag" [title]="'replay.note' | transloco"><app-icon name="replay" /> {{ 'replay.tag' | transloco }}</span>
@@ -79,13 +79,13 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
             <app-track-languages [languages]="current.languages" [current]="current.lang" [compact]="true" (choose)="switchLanguage($event)" />
           }
           @if (landmarkCount() > 0) {
-            <button type="button" class="documents-toggle" [class.active]="learn.panel()?.kind === 'landmarks'"
+            <button type="button" class="documents-toggle" data-key="landmarks" [class.active]="learn.panel()?.kind === 'landmarks'"
                     [attr.aria-pressed]="learn.panel()?.kind === 'landmarks'" (click)="toggleLandmarks()">
               <app-icon name="pin" /> {{ 'landmarks.button' | transloco: { count: landmarkCount() } }}
             </button>
           }
           @if (documents().length > 0) {
-            <button type="button" class="documents-toggle" [class.active]="learn.panel()?.kind === 'documents'"
+            <button type="button" class="documents-toggle" data-key="documents" [class.active]="learn.panel()?.kind === 'documents'"
                     [attr.aria-pressed]="learn.panel()?.kind === 'documents'" (click)="toggleDocuments()">
               <app-icon name="document" /> {{ 'documents.button' | transloco: { count: documents().length } }}
             </button>
@@ -137,7 +137,7 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
                 <p class="frame replay-note"><app-icon name="replay" /> {{ 'replay.note' | transloco }}</p>
               } @else if (finishedBefore()) {
                 <div class="replay-offer">
-                  <button type="button" (click)="replay()"><app-icon name="replay" /> {{ 'replay.start' | transloco }}</button>
+                  <button type="button" data-key="replay" (click)="replay()"><app-icon name="replay" /> {{ 'replay.start' | transloco }}</button>
                   <span>{{ 'replay.offer' | transloco }}</span>
                 </div>
               }
@@ -216,14 +216,14 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
               }
               @if (run.replay() || finishedIn() !== null || (finishedBefore() && current.kind !== 'exam')) {
                 <div class="replay-offer">
-                  <button type="button" (click)="replay()"><app-icon name="replay" /> {{ (run.replay() ? 'replay.again' : 'replay.start') | transloco }}</button>
+                  <button type="button" data-key="replay" (click)="replay()"><app-icon name="replay" /> {{ (run.replay() ? 'replay.again' : 'replay.start') | transloco }}</button>
                   <span>{{ 'replay.offer' | transloco }}</span>
                 </div>
               }
               <nav class="session-nav">
                 <a [routerLink]="['/subjects', current.subject]" [queryParams]="{ chapter: current.chapterId }"><app-icon name="arrow-left" /> {{ learn.course()?.name }}</a>
                 @if (current.next) {
-                  <a class="next" [routerLink]="['/subjects', current.subject, 'sessions', current.next]">{{ 'session.next' | transloco }} <app-icon name="arrow-right" /></a>
+                  <a class="next" data-key="next" [routerLink]="['/subjects', current.subject, 'sessions', current.next]">{{ 'session.next' | transloco }} <app-icon name="arrow-right" /></a>
                 }
               </nav>
             }
@@ -240,15 +240,15 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
 
         <nav class="screen-nav">
           @if (index() > 0) {
-            <button type="button" (click)="goTo(index() - 1)"><app-icon name="arrow-left" /> {{ 'session.previousScreen' | transloco }}</button>
+            <button type="button" data-key="previous" (click)="goTo(index() - 1)"><app-icon name="arrow-left" /> {{ 'session.previousScreen' | transloco }}</button>
           }
           @if (screen().kind === 'start' && timed() && !run.started()) {
-            <button type="button" class="primary" [disabled]="locked()" (click)="run.start(); goTo(1)">{{ 'timed.start' | transloco }} <app-icon name="arrow-right" /></button>
+            <button type="button" class="primary" data-key="next" [disabled]="locked()" (click)="run.start(); goTo(1)">{{ 'timed.start' | transloco }} <app-icon name="arrow-right" /></button>
           } @else if (index() < plan().screens.length - 1) {
             @if (index() >= gate()) {
               <span class="gate-note">{{ (locked() ? 'session.prerequisitesFirst' : 'session.answerFirst') | transloco }}</span>
             }
-            <button type="button" class="primary" [disabled]="index() >= gate()" (click)="goTo(index() + 1)">
+            <button type="button" class="primary" data-key="next" [disabled]="index() >= gate()" (click)="goTo(index() + 1)">
               {{ (screen().kind === 'start' ? 'session.begin' : 'session.nextScreen') | transloco }} <app-icon name="arrow-right" />
             </button>
           }

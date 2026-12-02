@@ -87,6 +87,8 @@ export class FillGaps {
     }
     const field = document.createElement('input');
     field.type = 'text';
+    // A part of the answer, for the keys of KeyHintsComponent.
+    field.dataset['key'] = 'part';
     field.value = value;
     field.ariaLabel = label;
     field.autocomplete = 'off';

@@ -1,20 +1,23 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, signal } from '@angular/core';
 import { KeyHintsService } from '../core/key-hints.service';
 import { typingIn } from '../learn/arrow-keys';
-import { SHOW_KEY, activate, hintLabels, hintStep, labelPlace, visibleTargets } from './key-hints';
+import { SHOW_KEY, activate, assignKeys, hintStep, labelPlace, visibleTargets } from './key-hints';
 
 interface Hint {
   element: HTMLElement;
   label: string;
+  /** Waiting (Next before the answer): its key shows, dimmed, and does nothing yet. */
+  off: boolean;
   left: number;
   top: number;
 }
 
 /**
- * A letter on every button, link, choice and field in sight: typing it presses the button, opens
- * the list or puts the cursor in the field, so that a whole session can be gone through from the
- * keyboard. Never while the learner types in a field: the letters go to the answer, and Escape
- * leaves the field. Hidden in the settings, `f` shows them once.
+ * A key on every button, link, choice and field of the step in sight: typing it presses the
+ * button, opens the list or puts the cursor in the field, so that a whole session can be gone
+ * through from the keyboard. The keys are those of the role of each control (key-hints.ts), the
+ * same on every step. Never while the learner types in a field: the letters go to the answer, and
+ * Escape leaves the field. Hidden in the settings, `f` shows them once.
  */
 @Component({
   selector: 'app-key-hints',
@@ -23,7 +26,7 @@ interface Hint {
   template: `
     @for (hint of hints(); track hint.element) {
       @if (hint.label.startsWith(typed())) {
-        <span class="key-hint" [style.left.px]="hint.left" [style.top.px]="hint.top"
+        <span class="key-hint" [class.key-hint-off]="hint.off" [style.left.px]="hint.left" [style.top.px]="hint.top"
           ><span class="key-hint-typed">{{ typed() }}</span>{{ hint.label.slice(typed().length) }}</span
         >
       }
@@ -99,18 +102,22 @@ export class KeyHintsComponent {
       this.typed.set('');
       return;
     }
-    const targets = visibleTargets();
-    const labels = hintLabels(targets.length);
+    // Only the step itself: neither the header nor the Trail nor the side panel.
+    const step = document.querySelector('main.session');
+    const targets = step ? visibleTargets(step) : [];
+    const labels = assignKeys(targets.map((target) => target.kind));
+    const hints = targets.flatMap((target, index) => labels[index] === '' ? [] : [{
+      element: target.element,
+      label: labels[index],
+      off: target.off,
+      ...labelPlace(target.x, target.y, labels[index].length),
+    }]);
     const before = this.hints();
-    const same = before.length === targets.length && before.every((hint, index) => hint.element === targets[index].element);
+    const same = before.length === hints.length && before.every((hint, index) => hint.element === hints[index].element && hint.label === hints[index].label);
     if (!same) {
       this.typed.set('');
     }
-    this.hints.set(targets.map((target, index) => ({
-      element: target.element,
-      label: labels[index],
-      ...labelPlace(target.x, target.y, labels[index].length),
-    })));
+    this.hints.set(hints);
   }
 
   private onKey(event: KeyboardEvent): void {
@@ -149,8 +156,11 @@ export class KeyHintsComponent {
       this.typed.set(step.typed);
       return;
     }
-    const element = hints[step.index].element;
+    const { element, off } = hints[step.index];
     this.typed.set('');
+    if (off) {
+      return;
+    }
     this.once.set(false);
     activate(element);
     this.later();
