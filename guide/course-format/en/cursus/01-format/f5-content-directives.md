@@ -419,7 +419,8 @@ To show what changes, colour it with `:mark`, most often in a cell of a table:
 ~~~
 
 One `:::stage` per move, never two moves at once, and the whole state each time: the full table,
-not only the cells that change. Here is what the learner sees:
+not only the cells that change. A graph of the stage is always shown first, above its sentences,
+wherever it is written. Here is what the learner sees:
 
 ::::walkthrough[Recording a change with git]
 :::stage[The file is changed]

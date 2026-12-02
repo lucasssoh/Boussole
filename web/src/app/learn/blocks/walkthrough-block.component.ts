@@ -9,7 +9,9 @@ import { RichTextComponent } from '../../shared/rich-text.component';
  * An explanation shown one stage at a time: Before and After above, the current stage below with
  * its title, and a rail of points beside it, one per stage. Every stage stays one click away, so
  * the learner can go back to the state before a move and compare. The blocks of a stage are drawn by the template
- * the block list hands over, which keeps this component out of an import cycle with it.
+ * the block list hands over, which keeps this component out of an import cycle with it. A stage
+ * shows its figures first, above the sentences that explain them: the learner looks at the state,
+ * then reads the move.
  */
 @Component({
   selector: 'app-walkthrough-block',
@@ -41,7 +43,7 @@ import { RichTextComponent } from '../../shared/rich-text.component';
         @if (stage(); as shown) {
           <div class="walkthrough-stage" aria-live="polite">
             <h5 class="walkthrough-title"><span class="walkthrough-number">{{ current() + 1 }}</span> <app-rich-text [text]="shown.title" /></h5>
-            <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: shown.blocks }" />
+            <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: figuresFirst(shown.blocks) }" />
           </div>
         }
       </div>
@@ -55,7 +57,17 @@ export class WalkthroughBlockComponent {
   protected readonly current = signal(0);
   protected readonly stage = computed(() => this.walkthrough().stages[Math.min(this.current(), this.walkthrough().stages.length - 1)]);
 
+  protected figuresFirst(blocks: BlockView[]): BlockView[] {
+    return figuresFirst(blocks);
+  }
+
   protected move(by: number): void {
     this.current.update((index) => Math.max(0, Math.min(this.walkthrough().stages.length - 1, index + by)));
   }
+}
+
+/** The figures of a stage, in their order, then its other blocks, in theirs. */
+export function figuresFirst(blocks: BlockView[]): BlockView[] {
+  const figure = (block: BlockView) => block.type === 'graph';
+  return [...blocks.filter(figure), ...blocks.filter((block) => !figure(block))];
 }

@@ -16,6 +16,7 @@ minor release may break things and says so.
 - **Closing the Trail never leaves the session:** the button that folds the Trail is now alone at the top right of it, and the link back to the track sits lower, under the title of the session.
 - **The head of the Trail, a block of its own:** the title of the session, its time and the way back to the track now sit above the Trail, behind a line; the Trail scrolls under that line and never slides beneath them, a long title takes three lines at most, and on a phone the Trail scrolls inside its drawer.
 - **Step by step, lighter:** *Before* and *After* are now at the top of the frame, and the list of moves is gone: a column of points beside the stage shows where you are, and a click on a point goes straight to that stage. The title of the stage says which move it shows.
+- **Step by step, the figure first:** in each stage, the drawing now comes above the sentences that explain it: you look at the state, then read the move.
 
 ## 0.8.1 (November 29 2026)
 
