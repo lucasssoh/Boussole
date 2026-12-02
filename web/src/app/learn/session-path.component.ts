@@ -101,7 +101,7 @@ const FIRST_NODE = 52;
       <!-- Below the title, away from the fold button: leaving the session is never pressed for closing the Trail. -->
       <a class="path-back" [routerLink]="['/subjects', current.subject]" [queryParams]="{ chapter: current.chapterId }"><app-icon name="arrow-left" /> {{ learn.course()?.name }}</a>
     </div>
-    <div class="path-viewport" #viewport [class.moved]="scrolled()" (scroll)="onScroll()">
+    <div class="path-viewport" #viewport>
     <div class="path-track" [style.height.px]="layout().height">
       <svg class="path-map" [attr.width]="width" [attr.height]="layout().height" aria-hidden="true">
         @for (zone of layout().zones; track $index) {
@@ -263,9 +263,6 @@ export class SessionPathComponent {
   private readonly viewport = viewChild.required<ElementRef<HTMLElement>>('viewport');
   private readonly viewportHeight = signal(0);
 
-  /** Whether the path is scrolled down: the top then fades. */
-  protected readonly scrolled = signal(false);
-
   /**
    * Where the path scrolls to keep the current node in the middle of the column. The learner may
    * scroll it by hand; on the next change of screen it comes back to the current node.
@@ -296,10 +293,6 @@ export class SessionPathComponent {
       const top = this.target();
       untracked(() => this.viewport().nativeElement.scrollTo({ top, behavior: 'smooth' }));
     });
-  }
-
-  protected onScroll(): void {
-    this.scrolled.set(this.viewport().nativeElement.scrollTop > 0);
   }
 
   private state(screen: SessionScreen, index: number): NodeState {

@@ -1668,7 +1668,11 @@ a.session-card:active {
   background: var(--bg);
 }
 
-/* The path scrolls by hand too, its scroll bar on the left (direction: rtl), the track inside left to right. */
+/*
+ * The path scrolls by hand too, its scroll bar on the left (direction: rtl), the track inside left to
+ * right. It scrolls in its own area under the head and stops at its edge: nothing slides under the
+ * head or shows through it. Only the bottom fades, where the path goes on.
+ */
 .path-viewport {
   position: relative;
   flex: 1;
@@ -1681,16 +1685,15 @@ a.session-card:active {
   mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent);
 }
 
-/* The top fades only once the path has moved up, so the first node is never under the fade. */
-.path-viewport.moved {
-  mask-image: linear-gradient(transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
-}
-
+/* The head of the column, a block of its own above the path: the session, its time, the way back. */
 .path-head {
+  flex: none;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 0.6rem 1.1rem 0;
+  padding: 0.6rem 1.1rem 0.5rem;
+  border-bottom: 2px solid var(--line);
+  background: var(--bg);
 }
 
 /*
@@ -1710,7 +1713,7 @@ a.session-card:active {
 
 .path-head .path-back {
   display: inline-block;
-  margin: 0.6rem 0 0.4rem;
+  margin-top: 0.6rem;
 }
 
 .path-back {
@@ -1721,6 +1724,15 @@ a.session-card:active {
 .path-title {
   margin: 0.1rem 0 0.2rem;
   font-size: 1.1rem;
+}
+
+/* A long title wraps on three lines at most: the path keeps its room below. */
+.path-head .path-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
 }
 
 .path-time {
@@ -2940,6 +2952,8 @@ a.session-card:active {
     z-index: 35;
     width: min(18rem, 85vw);
     height: auto;
+    /* Between the bar and the bottom of the window, not as tall as the path: the path scrolls inside. */
+    align-self: stretch;
     box-shadow: 8px 0 24px rgb(0 0 0 / 0.2);
   }
 
