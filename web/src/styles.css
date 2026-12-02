@@ -1687,15 +1687,19 @@ a.session-card:active {
 }
 
 .path-head {
-  position: relative;
-  padding: 1rem 1.1rem 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0.6rem 1.1rem 0;
 }
 
-/* Folds the Trail away on a wide screen, closes the drawer on a narrow one. */
+/*
+ * Folds the Trail away on a wide screen, closes the drawer on a narrow one. Alone on its row, at the
+ * top right as a panel's close is; the link that leaves the session sits lower, under the title.
+ */
 .path-fold {
-  position: absolute;
-  top: 0.6rem;
-  right: 0.6rem;
+  align-self: flex-end;
+  margin-right: -0.5rem;
   padding: 0.3rem;
   color: var(--muted);
 }
@@ -1706,7 +1710,7 @@ a.session-card:active {
 
 .path-head .path-back {
   display: inline-block;
-  margin-right: 2rem;
+  margin: 0.6rem 0 0.4rem;
 }
 
 .path-back {
@@ -1715,7 +1719,7 @@ a.session-card:active {
 }
 
 .path-title {
-  margin: 0.6rem 0 0.2rem;
+  margin: 0.1rem 0 0.2rem;
   font-size: 1.1rem;
 }
 

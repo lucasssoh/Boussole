@@ -13,6 +13,7 @@ minor release may break things and says so.
 ### Changed
 - **Wider steps, whole tables:** on a computer, a step now takes more of the room beside the Trail, and a table in a frame, a correction or a document shows every column at once, its text wrapped, instead of scrolling sideways. On a phone, a table too wide still scrolls.
 - **Move the whole step, as in a drawing program:** when something is still wider than the window, hold the middle button of the mouse and drag to move the step in any direction, or swipe sideways with two fingers on a trackpad, from anywhere on the page. The wheel still scrolls up and down.
+- **Closing the Trail never leaves the session:** the button that folds the Trail is now alone at the top right of it, and the link back to the track sits lower, under the title of the session.
 - **Step by step, lighter:** *Before* and *After* are now at the top of the frame, and the list of moves is gone: a column of points beside the stage shows where you are, and a click on a point goes straight to that stage. The title of the stage says which move it shows.
 
 ## 0.8.1 (November 29 2026)

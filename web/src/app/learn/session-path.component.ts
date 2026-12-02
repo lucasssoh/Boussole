@@ -93,12 +93,13 @@ const FIRST_NODE = 52;
       <button type="button" class="quiet path-fold" [attr.aria-label]="'session.foldTrail' | transloco" [title]="'session.foldTrail' | transloco" (click)="fold.emit()">
         <app-icon name="sidebar" />
       </button>
-      <a class="path-back" [routerLink]="['/subjects', current.subject]" [queryParams]="{ chapter: current.chapterId }"><app-icon name="arrow-left" /> {{ learn.course()?.name }}</a>
       <h2 class="path-title"><app-rich-text [text]="current.title" /></h2>
       <p class="path-time">
         {{ (current.kind === 'lesson' ? 'course.estimate' : 'course.timed') | transloco: { minutes: current.duration } }}
         · {{ 'session.spent' | transloco: { minutes: spentMinutes() } }}
       </p>
+      <!-- Below the title, away from the fold button: leaving the session is never pressed for closing the Trail. -->
+      <a class="path-back" [routerLink]="['/subjects', current.subject]" [queryParams]="{ chapter: current.chapterId }"><app-icon name="arrow-left" /> {{ learn.course()?.name }}</a>
     </div>
     <div class="path-viewport" #viewport [class.moved]="scrolled()" (scroll)="onScroll()">
     <div class="path-track" [style.height.px]="layout().height">
