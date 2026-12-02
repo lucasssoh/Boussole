@@ -37,6 +37,7 @@ appuyer dessus. Les touches restent les mêmes d'une étape à l'autre :
 | **W** | un autre pas à pas, quand une étape en a plusieurs : encadré, il prend **B**, **A** et ses propres touches |
 | **D** / **M** | les documents / les repères |
 | **R** | Partie + |
+| **T** | retour au parcours, en haut à gauche de l'étape |
 | autres lettres | les liens de la leçon, dans l'ordre |
 | **J** / **K** | défiler vers le bas / le haut, le panneau de côté s'il est ouvert |
 | **H** / **L** | se déplacer à gauche / à droite |

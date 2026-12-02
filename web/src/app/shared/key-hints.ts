@@ -9,7 +9,7 @@ export const RESERVED_KEYS = SHOW_KEY + Object.keys(SCROLL_KEYS).join('');
 /**
  * The keys of the controls every step has, always the same, so that they are learnt like the
  * face of the button: `n`ext, `p`revious, `c`heck, `u` for a nudge, `b`efore and `a`fter in a
- * step by step, `d`ocuments, `m` for the landmarks, `r`eplay. Set on a control by `data-key="<role>"`.
+ * step by step, `d`ocuments, `m` for the landmarks, `r`eplay, `t` back to the track. Set on a control by `data-key="<role>"`.
  */
 export const ROLE_KEYS = {
   next: 'n',
@@ -21,6 +21,7 @@ export const ROLE_KEYS = {
   documents: 'd',
   landmarks: 'm',
   replay: 'r',
+  track: 't',
 } as const;
 export type KeyRole = keyof typeof ROLE_KEYS;
 
@@ -31,7 +32,7 @@ export type KeyRole = keyof typeof ROLE_KEYS;
 export const PART_KEYS = '1234567890';
 
 /** Everything else in the step (links of the lesson, a pin, a copy button): these letters, in order. */
-export const OTHER_KEYS = 'geiotys';
+export const OTHER_KEYS = 'geioys';
 
 /**
  * A step by step is reached in two keys when the step has several: `w` on the title of each one not

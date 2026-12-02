@@ -25,6 +25,12 @@ describe('key hints', () => {
     expect(ROLE_KEYS.landmarks).toBe('m');
   });
 
+  it('give the way back to the track T, a key no series uses', () => {
+    expect(ROLE_KEYS.track).toBe('t');
+    expect(assignKeys([role('track'), other, role('next')])).toEqual(['t', 'g', 'n']);
+    expect(OTHER_KEYS + INNER_KEYS + FOCUS_KEY + PART_KEYS + RESERVED_KEYS).not.toContain('t');
+  });
+
   it('never use F or the scroll keys h j k l in a label, even past the overflow', () => {
     expect(RESERVED_KEYS).toBe('f' + Object.keys(SCROLL_KEYS).join(''));
     const kinds: TargetKind[] = [

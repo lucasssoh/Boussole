@@ -14,7 +14,6 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { IconComponent } from '../shared/icon.component';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BlockView, Session, Verdict } from '../core/api';
@@ -84,7 +83,7 @@ const FIRST_NODE = 52;
  */
 @Component({
   selector: 'app-session-path',
-  imports: [IconComponent, RouterLink, TranslocoPipe, RichTextComponent, StarsComponent],
+  imports: [IconComponent, TranslocoPipe, RichTextComponent, StarsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'session-path' },
   template: `
@@ -98,8 +97,6 @@ const FIRST_NODE = 52;
         {{ (current.kind === 'lesson' ? 'course.estimate' : 'course.timed') | transloco: { minutes: current.duration } }}
         · {{ 'session.spent' | transloco: { minutes: spentMinutes() } }}
       </p>
-      <!-- Below the title, away from the fold button: leaving the session is never pressed for closing the Trail. -->
-      <a class="path-back" [routerLink]="['/subjects', current.subject]" [queryParams]="{ chapter: current.chapterId }"><app-icon name="arrow-left" /> {{ learn.course()?.name }}</a>
     </div>
     <div class="path-viewport" #viewport>
     <div class="path-track" [style.height.px]="layout().height">

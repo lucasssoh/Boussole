@@ -76,6 +76,7 @@ export const EN = {
     prerequisitesFirst: 'Finish the sessions above first',
     answerFirst: 'Answer to go on',
     previousScreen: 'Previous',
+    backToTrack: 'Back to {{name}}',
     endTitle: 'Session done!',
     pointsEarned: 'points earned',
     flawless: 'flawless',

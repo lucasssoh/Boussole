@@ -37,6 +37,7 @@ The keys stay the same from one step to the next:
 | **W** | another step by step, when a step has several: framed, it takes **B**, **A** and its own keys |
 | **D** / **M** | the documents / the landmarks |
 | **R** | Replay |
+| **T** | back to the track, at the top left of the step |
 | other letters | the links of the lesson, in order |
 | **J** / **K** | scroll down / up, the side panel when it is open |
 | **H** / **L** | move left / right |

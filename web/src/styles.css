@@ -1711,16 +1711,6 @@ a.session-card:active {
   color: var(--subject-ink);
 }
 
-.path-head .path-back {
-  display: inline-block;
-  margin-top: 0.6rem;
-}
-
-.path-back {
-  text-decoration: none;
-  font-size: 0.9rem;
-}
-
 .path-title {
   margin: 0.1rem 0 0.2rem;
   font-size: 1.1rem;
@@ -1993,6 +1983,42 @@ a.session-card:active {
   background: var(--bg);
   font-size: 0.9rem;
   font-weight: 800;
+}
+
+/*
+ * The way back to the track, first in the bar: the course's name, cut short when it is long, quieter
+ * than the title of the step and set apart from it by a line.
+ */
+.screen-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: 14rem;
+  min-width: 0;
+  padding-right: 0.75rem;
+  border-right: 2px solid var(--line);
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.screen-back:hover {
+  color: var(--subject-ink);
+}
+
+@media (max-width: 640px) {
+  .screen-back {
+    max-width: 9rem;
+  }
+}
+
+.screen-back span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.screen-back:hover span {
+  text-decoration: underline;
 }
 
 .screen-where {

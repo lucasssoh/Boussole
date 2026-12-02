@@ -78,6 +78,7 @@ export const FR: Translations = {
     prerequisitesFirst: 'Termine d’abord les séances ci-dessus',
     answerFirst: 'Réponds pour continuer',
     previousScreen: 'Précédent',
+    backToTrack: 'Retour à {{name}}',
     endTitle: 'Séance terminée !',
     pointsEarned: 'points gagnés',
     flawless: 'sans faute',

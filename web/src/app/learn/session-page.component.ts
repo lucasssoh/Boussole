@@ -67,6 +67,11 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
 
       <main class="session" [attr.lang]="learn.course()?.lang" [appScreenPan]="index()">
         <div class="screen-bar">
+          <!-- The way back is the whole session's, not the Trail's: here it stays when the Trail is folded or a drawer. -->
+          @if (opened(); as current) {
+            <a class="screen-back" data-key="track" [routerLink]="['/subjects', current.subject]" [queryParams]="{ chapter: current.chapterId }"
+               [title]="'session.backToTrack' | transloco: { name: learn.course()?.name }"><app-icon name="arrow-left" /> <span>{{ learn.course()?.name }}</span></a>
+          }
           <button type="button" class="quiet outline-toggle" data-key="none" [attr.aria-expanded]="outlineOpen()" (click)="showTrail()"><app-icon name="menu" /> {{ 'session.plan' | transloco }}</button>
           <span class="screen-where"><app-rich-text [text]="where()" /></span>
           @if (run.replay()) {
