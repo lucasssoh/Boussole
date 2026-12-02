@@ -24,6 +24,13 @@ written_by:
 
 **Suivant** et **Précédent**, ou les flèches du clavier, passent d'une étape à l'autre.
 
+Pas besoin de souris : une petite lettre est posée sur chaque bouton, lien et choix. Tape-la pour
+appuyer dessus. Dans un champ de réponse, les lettres vont dans ta réponse ; **Échap** sort du champ.
+Les réglages, sous la roue dentée, masquent les lettres : **F** les affiche alors une fois.
+
+Quelque chose dépasse de la fenêtre ? Garde le bouton du milieu de la souris enfoncé et déplace-la,
+ou glisse deux doigts sur le pavé tactile, de côté : toute l'étape se déplace.
+
 **« Où j'en suis, et combien il en reste ? »** C'est le rôle du :term[Tracé]{id=trace}, à gauche : une zone
 par partie (échauffement, notions, point de contrôle, entraînement) et un rond par étape.
 

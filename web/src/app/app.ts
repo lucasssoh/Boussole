@@ -10,10 +10,11 @@ import { formatPoints, roman } from './shared/ranks';
 import { ServerSettingsService } from './core/server-settings.service';
 import { StatsService } from './core/stats.service';
 import { SettingsDrawerComponent } from './core/settings-drawer.component';
+import { KeyHintsComponent } from './shared/key-hints.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoPipe, SettingsDrawerComponent, RankPillComponent, PromotionComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoPipe, SettingsDrawerComponent, RankPillComponent, PromotionComponent, KeyHintsComponent],
   template: `
     <header class="top-bar">
       <a class="brand" routerLink="/">
@@ -42,6 +43,7 @@ import { SettingsDrawerComponent } from './core/settings-drawer.component';
     @if (stats.shownPromotion(); as promotion) {
       <app-promotion [from]="promotion.from" [to]="promotion.to" [next]="nextStep()" [rank]="stats.stats()?.culture ?? null" [points]="stats.stats()?.points ?? 0" (closed)="stats.closePromotion()" />
     }
+    <app-key-hints />
   `,
 })
 export class App {

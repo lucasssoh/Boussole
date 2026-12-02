@@ -1,0 +1,164 @@
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, signal } from '@angular/core';
+import { KeyHintsService } from '../core/key-hints.service';
+import { typingIn } from '../learn/arrow-keys';
+import { SHOW_KEY, activate, hintLabels, hintStep, labelPlace, visibleTargets } from './key-hints';
+
+interface Hint {
+  element: HTMLElement;
+  label: string;
+  left: number;
+  top: number;
+}
+
+/**
+ * A letter on every button, link, choice and field in sight: typing it presses the button, opens
+ * the list or puts the cursor in the field, so that a whole session can be gone through from the
+ * keyboard. Never while the learner types in a field: the letters go to the answer, and Escape
+ * leaves the field. Hidden in the settings, `f` shows them once.
+ */
+@Component({
+  selector: 'app-key-hints',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'key-hints', 'aria-hidden': 'true' },
+  template: `
+    @for (hint of hints(); track hint.element) {
+      @if (hint.label.startsWith(typed())) {
+        <span class="key-hint" [style.left.px]="hint.left" [style.top.px]="hint.top"
+          ><span class="key-hint-typed">{{ typed() }}</span>{{ hint.label.slice(typed().length) }}</span
+        >
+      }
+    }
+  `,
+})
+export class KeyHintsComponent {
+  private readonly setting = inject(KeyHintsService);
+  protected readonly hints = signal<Hint[]>([]);
+  protected readonly typed = signal('');
+  /** Shown by `f` while the learner has hidden the letters, until a pick or Escape. */
+  private readonly once = signal(false);
+  private readonly typing = signal(typingIn(document.activeElement));
+  private readonly wanted = computed(() => (this.setting.choice() === 'shown' && !this.typing()) || this.once());
+  private frame = 0;
+
+  constructor() {
+    const host: HTMLElement = inject(ElementRef).nativeElement;
+    const onKey = (event: KeyboardEvent) => this.onKey(event);
+    const later = () => this.later();
+    const onFocus = () => {
+      this.typing.set(typingIn(document.activeElement));
+      if (this.typing()) {
+        this.once.set(false);
+      }
+      this.later();
+    };
+    // Changes of the page move the targets; those of the labels themselves do not count.
+    const watcher = new MutationObserver((records) => {
+      if (records.some((record) => !host.contains(record.target))) {
+        this.later();
+      }
+    });
+    watcher.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true });
+    addEventListener('keydown', onKey, true);
+    addEventListener('scroll', later, { capture: true, passive: true });
+    addEventListener('resize', later);
+    document.addEventListener('focusin', onFocus);
+    document.addEventListener('focusout', onFocus);
+    document.addEventListener('transitionend', later, true);
+    document.addEventListener('animationend', later, true);
+    // Shown or hidden from the settings, a field entered or left: placed again.
+    effect(() => {
+      this.wanted();
+      this.later();
+    });
+    inject(DestroyRef).onDestroy(() => {
+      watcher.disconnect();
+      cancelAnimationFrame(this.frame);
+      removeEventListener('keydown', onKey, true);
+      removeEventListener('scroll', later, { capture: true });
+      removeEventListener('resize', later);
+      document.removeEventListener('focusin', onFocus);
+      document.removeEventListener('focusout', onFocus);
+      document.removeEventListener('transitionend', later, true);
+      document.removeEventListener('animationend', later, true);
+    });
+  }
+
+  /** Places the labels again at the next frame, once for many changes. */
+  private later(): void {
+    if (this.frame === 0) {
+      this.frame = requestAnimationFrame(() => {
+        this.frame = 0;
+        this.place();
+      });
+    }
+  }
+
+  private place(): void {
+    if (!this.wanted()) {
+      this.hints.set([]);
+      this.typed.set('');
+      return;
+    }
+    const targets = visibleTargets();
+    const labels = hintLabels(targets.length);
+    const before = this.hints();
+    const same = before.length === targets.length && before.every((hint, index) => hint.element === targets[index].element);
+    if (!same) {
+      this.typed.set('');
+    }
+    this.hints.set(targets.map((target, index) => ({
+      element: target.element,
+      label: labels[index],
+      ...labelPlace(target.x, target.y, labels[index].length),
+    })));
+  }
+
+  private onKey(event: KeyboardEvent): void {
+    if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing) {
+      return;
+    }
+    if (typingIn(event.target)) {
+      // Escape leaves the field, so that the letters come back.
+      if (event.key === 'Escape' && event.target instanceof HTMLElement && event.target === document.activeElement) {
+        event.target.blur();
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+      return;
+    }
+    const hints = this.hints();
+    if (hints.length === 0 || !this.wanted()) {
+      if (event.key.toLowerCase() === SHOW_KEY && !event.repeat && this.setting.choice() === 'hidden') {
+        this.once.set(true);
+        this.place();
+        this.swallow(event);
+      }
+      return;
+    }
+    const step = hintStep(hints.map((hint) => hint.label), this.typed(), event.key);
+    if (step.kind === 'pass') {
+      if (event.key === 'Escape' && this.once()) {
+        this.once.set(false);
+        this.place();
+        this.swallow(event);
+      }
+      return;
+    }
+    this.swallow(event);
+    if (step.kind === 'typed') {
+      this.typed.set(step.typed);
+      return;
+    }
+    const element = hints[step.index].element;
+    this.typed.set('');
+    this.once.set(false);
+    activate(element);
+    this.later();
+  }
+
+  /** The key is the labels': the arrow keys of the steps and the handlers of the page do not see it. */
+  private swallow(event: KeyboardEvent): void {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+}

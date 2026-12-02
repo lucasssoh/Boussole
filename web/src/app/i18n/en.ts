@@ -163,6 +163,11 @@ export const EN = {
     themes: { auto: 'System', light: 'Day', dark: 'Night' },
     language: 'Language',
     languages: { en: 'English', fr: 'Français' },
+    keyHints: 'Letters on buttons',
+    keyHintChoices: { shown: 'Shown', hidden: 'Hidden' },
+    keyHintsShown: 'Type a letter to press its button.',
+    keyHintsHidden: 'Press F to show them once.',
+    keyHintsLeave: 'Esc leaves a field.',
   },
   achievement: {
     'compass-in-hand': { name: 'Compass in hand', description: 'Finish the guide “Getting started”' },

@@ -165,6 +165,11 @@ export const FR: Translations = {
     themes: { auto: 'Système', light: 'Jour', dark: 'Nuit' },
     language: 'Langue',
     languages: { en: 'English', fr: 'Français' },
+    keyHints: 'Lettres sur les boutons',
+    keyHintChoices: { shown: 'Affichées', hidden: 'Masquées' },
+    keyHintsShown: 'Tape une lettre pour appuyer sur son bouton.',
+    keyHintsHidden: 'F les affiche une fois.',
+    keyHintsLeave: 'Échap sort d’un champ.',
   },
   achievement: {
     'compass-in-hand': { name: 'Boussole en main', description: 'Finir le guide « Bien démarrer »' },

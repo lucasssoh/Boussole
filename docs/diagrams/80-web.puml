@@ -12,7 +12,8 @@ package "core" {
   class boussoleHeaderInterceptor <<interceptor>>
   class LanguageService <<service>>
   class ThemeService <<service>>
-  class SettingsDrawerComponent <<gear: a panel pulled down, theme and language>>
+  class KeyHintsService <<service: letters on buttons, shown or hidden>>
+  class SettingsDrawerComponent <<gear: a panel pulled down, theme, language, letters on buttons>>
   class StatsService <<service>> {
     stats : Signal
   }
@@ -71,6 +72,8 @@ package "learn" {
   class "pinnablePieces()" as PinnablePieces <<the formulas set apart and the tables of a text>>
   class MarkdownDocumentComponent <<a cited Markdown document, rendered beside the lesson>>
   class "sessionDocuments()" as SessionDocuments <<what the session cites, by document and page>>
+  class ScreenPanDirective <<the screen moved sideways as a whole: middle button, two fingers>>
+  class "screen-pan.ts" as ScreenPan <<panRange(), clampPan(), sideways()>>
 }
 
 package "learn.blocks" {
@@ -132,6 +135,8 @@ package "shared" {
   class "drawMermaidDiagrams()" as Mermaid
   class SelectionPillsDirective <<the text selected in a lesson or a document, drawn as yellow pills>>
   class "selection-pills.ts" as SelectionPills <<the lines of a selection, cut to what is shown, as pills>>
+  class KeyHintsComponent <<a letter on every button, link, choice and field; none while typing>>
+  class "key-hints.ts" as KeyHints <<labels, matching, placing, pressing>>
   class IconComponent <<SVG icons, no emoji>> {
     +iconSvg(name) : string
   }
@@ -189,6 +194,8 @@ SessionPageComponent --> BlockListComponent : the screen shown
 SessionRun o-- QuestionState : kept for the sitting
 SessionPageComponent --> SidePanelComponent : documents, screen
 SessionPageComponent ..> SessionDocuments
+SessionPageComponent ..> ScreenPanDirective : the session area
+ScreenPanDirective ..> ScreenPan
 SessionDocuments ..> SessionPlan
 LearnFacade --> BoussoleApi
 BlockListComponent --> ProseBlockComponent
@@ -234,5 +241,9 @@ ProseBlockComponent ..> CodeFence : copies the code
 ProseBlockComponent ..> FillGaps : mounts fields
 ProseBlockComponent ..> Mermaid
 VideoBlockComponent ..> LearnFacade : opens panel
+KeyHintsComponent ..> KeyHints
+KeyHintsComponent ..> KeyHintsService : shown?
+SettingsDrawerComponent ..> KeyHintsService : show, hide
+KeyHintsComponent ..> SessionPageComponent : keys taken before the arrow keys
 PdfBlockComponent ..> LearnFacade : opens panel
 @enduml

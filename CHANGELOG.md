@@ -8,8 +8,11 @@ minor release may break things and says so.
 
 ### Added
 - **Files for your editor:** when an exercise starts from files, such as a model to complete or a program to fix, its step now shows a *Files for your editor* frame with a command to copy, `boussole project <track> <project>`. Typed in a terminal, it copies the files into a folder of yours and says where it is; open them in your own editor. Your copy is never replaced: run the command again to find it. Boussole opens nothing for you. Agents give the files with a new block, `::project[…]{folder=…}`, and keep them in `cursus/projects/`; the validator checks the folder is there (`F052`).
+- **The whole interface from the keyboard:** a small letter now sits on every button, link, choice and answer field in sight; type it to press the button, open the list or write in the field, and go through a session, step after step, without the mouse. While you type an answer, the letters go to your answer; **Esc** leaves the field. *Letters on buttons*, in the settings, hides them; **F** then shows them once.
 
 ### Changed
+- **Wider steps, whole tables:** on a computer, a step now takes more of the room beside the Trail, and a table in a frame, a correction or a document shows every column at once, its text wrapped, instead of scrolling sideways. On a phone, a table too wide still scrolls.
+- **Move the whole step, as in a drawing program:** when something is still wider than the window, hold the middle button of the mouse and drag to move the step in any direction, or swipe sideways with two fingers on a trackpad, from anywhere on the page. The wheel still scrolls up and down.
 - **Step by step, lighter:** *Before* and *After* are now at the top of the frame, and the list of moves is gone: a column of points beside the stage shows where you are, and a click on a point goes straight to that stage. The title of the stage says which move it shows.
 
 ## 0.8.1 (November 29 2026)

@@ -24,6 +24,13 @@ written_by:
 
 **Next** and **Previous**, or the arrow keys, move from one step to the other.
 
+No mouse needed: a small letter sits on every button, link and choice. Type it to press it. In an
+answer field, the letters go to your answer; **Esc** leaves the field. The settings, under the gear,
+hide the letters: **F** then shows them once.
+
+Something wider than the window? Hold the middle button of the mouse and drag, or swipe sideways
+with two fingers on a trackpad: the whole step moves.
+
 **"Where am I, and how much is left?"** That is what the :term[Trail]{id=trail} is for, on the left: a zone
 per part (warm-up, notions, checkpoint, practice) and a dot per step.
 

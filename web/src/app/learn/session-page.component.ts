@@ -27,6 +27,7 @@ import { PinnedLandmarks } from './landmarks';
 import { MarkdownRenderer } from '../shared/markdown-renderer';
 import { sessionDocuments } from './session-documents';
 import { typingIn } from './arrow-keys';
+import { ScreenPanDirective } from './screen-pan.directive';
 import { SelectionPillsDirective } from '../shared/selection-pills.directive';
 
 /**
@@ -37,7 +38,7 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
  */
 @Component({
   selector: 'app-session-page',
-  imports: [LoadingComponent, IconComponent, RichTextComponent, RouterLink, TranslocoPipe, BlockListComponent, SessionPathComponent, SidePanelComponent, StarsComponent, TrackLanguagesComponent, SelectionPillsDirective],
+  imports: [LoadingComponent, IconComponent, RichTextComponent, RouterLink, TranslocoPipe, BlockListComponent, SessionPathComponent, SidePanelComponent, StarsComponent, TrackLanguagesComponent, SelectionPillsDirective, ScreenPanDirective],
   providers: [SessionRun],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -64,7 +65,7 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
         <button type="button" class="outline-backdrop" [attr.aria-label]="'panel.close' | transloco" (click)="outlineOpen.set(false)"></button>
       }
 
-      <main class="session" [attr.lang]="learn.course()?.lang">
+      <main class="session" [attr.lang]="learn.course()?.lang" [appScreenPan]="index()">
         <div class="screen-bar">
           <button type="button" class="quiet outline-toggle" [attr.aria-expanded]="outlineOpen()" (click)="showTrail()"><app-icon name="menu" /> {{ 'session.plan' | transloco }}</button>
           <span class="screen-where"><app-rich-text [text]="where()" /></span>
