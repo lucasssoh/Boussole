@@ -391,6 +391,10 @@ shows only the first and the last state, the learner has to guess what happened 
 leads to it. The learner sees the list of the moves, goes forward with *After* and back with
 *Before* to compare.
 
+A step by step also fits in the `:::solution` of an exercise: the correction unrolls the
+resolution move by move (an algorithm run to its end, a proof line by line), and the learner
+stops at the move they missed.
+
 To show what changes, colour it with `:mark`, most often in a cell of a table:
 
 | Mark | For | Colour |

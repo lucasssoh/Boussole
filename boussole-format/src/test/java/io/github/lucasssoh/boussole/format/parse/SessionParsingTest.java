@@ -395,6 +395,34 @@ class SessionParsingTest {
         }
 
         @Test
+        void aSolutionMayUnrollTheResolutionStepByStep() {
+            parse("""
+                    ::::::exercise{#s1-a1 type=numeric}
+                    Que vaut $2 \\cdot 3 + 1$ ?
+
+                    :::answer
+                    7
+                    :::
+
+                    :::::solution
+                    ::::walkthrough[Calculer dans l'ordre]
+                    :::stage[On multiplie]
+                    $2 \\cdot 3 = 6$
+                    :::
+
+                    :::stage[On ajoute]
+                    $6 + 1 = 7$
+                    :::
+                    ::::
+                    :::::
+                    ::::::
+                    """);
+
+            assertThat(messages(DiagnosticCode.F051)).isEmpty();
+            assertThat(messages(DiagnosticCode.F020)).isEmpty();
+        }
+
+        @Test
         void eachMistakeSaysWhatToWrite() {
             parse("""
                     ::::walkthrough

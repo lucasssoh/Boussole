@@ -169,7 +169,8 @@ session should be split, and propose how.
   show (« on obtient le tableau suivant »). Whenever the explanation or the example takes a
   table, a system, a figure or a configuration from one state to another (a pivot, a phase that
   ends and the next that starts, a row or a column removed, a rewriting, a proof in steps, a
-  packet through the layers), write it as a `::::walkthrough` with one `:::stage` **per move**:
+  packet through the layers), write it as a `::::walkthrough` with one `:::stage` **per move**
+  (in an example, and in the `:::solution` of an exercise whose resolution takes several moves):
   the state before, then each move on its own stage, its title naming it (« On divise la ligne du
   pivot par le pivot », « On barre la colonne de $y$ »), down to the state after. Inside a stage:
   - the state it leads to, whole (the full table, not only the cells that changed); a `graph`

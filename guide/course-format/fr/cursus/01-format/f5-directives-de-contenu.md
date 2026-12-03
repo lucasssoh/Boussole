@@ -393,6 +393,10 @@ premier et le dernier état, l'apprenant doit deviner ce qui s'est passé entre 
 y mène. L'apprenant voit la liste des gestes, avance avec *Après* et revient avec *Avant* pour
 comparer.
 
+Un pas à pas se met aussi dans la `:::solution` d'un exercice : la correction déroule la
+résolution geste par geste (un algorithme jusqu'au bout, une preuve ligne par ligne), et
+l'apprenant s'arrête au geste qu'il a manqué.
+
 Pour montrer ce qui change, colore-le avec `:mark`, le plus souvent dans une case de tableau :
 
 | Marque | Pour | Couleur |

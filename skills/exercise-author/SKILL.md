@@ -203,6 +203,10 @@ of the documents (or the web source) that gives the method, `:pdf[…]{src=… p
 learner can check it there.
 
 A learner who got a calculation wrong reads its solution to find **where** they went wrong.
+When the resolution goes through several states (an algorithm run to its end, a table filled,
+a proof written line by line, a reduction built then checked), write the solution as a
+`::::walkthrough`, one `:::stage` per move, as `seance-write` says: the learner replays the
+resolution and stops at the move they missed.
 They can only do that if they can redo it line by line:
 
 - **The formula first**, in its general form and in the notation of the course, in a sentence

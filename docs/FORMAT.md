@@ -383,7 +383,9 @@ phase 1.
 ```
 
 One stage per state, its title naming the move (« On divise la ligne du pivot », « On barre la
-colonne de $y$ »), never a jump of two moves at once. A walkthrough may sit in an `example`.
+colonne de $y$ »), never a jump of two moves at once. A walkthrough may sit in an `example`, and in
+the `solution` of an exercise or an MCQ: the correction then unrolls the resolution one move at a
+time (a proof line by line, an algorithm run to its end).
 
 #### The `project` directive
 
@@ -477,7 +479,7 @@ Where each directive may appear:
 | `warmup`, `checkpoint`, `practice` | the top level of a session only |
 | `exercise`, `mcq` | a notion, an introduction, a section |
 | `example`, `landmark` | a notion, an introduction, a section |
-| `walkthrough` | a notion, an introduction, a section, an `example` |
+| `walkthrough` | a notion, an introduction, a section, an `example`, a `solution` |
 | `stage` | `walkthrough` |
 | `recall` | the same, and `stage`, `hint`, `solution` |
 | `note`, `tip`, `warning`, `beyond` | the same as `recall`, and `example`, `recall` |
