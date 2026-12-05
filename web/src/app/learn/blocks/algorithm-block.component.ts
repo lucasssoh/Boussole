@@ -17,7 +17,7 @@ import { KEYWORD_CLOSE, KEYWORD_OPEN, markKeywords, splitComment } from './algor
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <figure class="frame algorithm">
-      <figcaption class="frame-title">{{ 'block.algorithm' | transloco }}@if (algorithm().label) { — <app-rich-text [text]="algorithm().label" />}</figcaption>
+      <figcaption class="frame-title named"><span class="frame-kind">{{ 'block.algorithm' | transloco }}</span>@if (algorithm().label) { <app-rich-text class="frame-label" [text]="algorithm().label" />}</figcaption>
       <ol class="algorithm-lines">
         @for (line of lines(); track $index) {
           <li [style.--depth]="line.depth">

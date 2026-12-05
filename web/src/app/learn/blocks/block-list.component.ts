@@ -36,7 +36,7 @@ import { WalkthroughBlockComponent } from './walkthrough-block.component';
         @case ('example') {
           <section class="frame example pinnable">
             <app-pin-button [title]="block.label || ('block.example' | transloco)" [blocks]="block.blocks" />
-            <h4 class="frame-title">{{ 'block.example' | transloco }}@if (block.label) { — <app-rich-text [text]="block.label" />}</h4>
+            <h4 class="frame-title named"><span class="frame-kind">{{ 'block.example' | transloco }}</span>@if (block.label) { <app-rich-text class="frame-label" [text]="block.label" />}</h4>
             <app-block-list [blocks]="block.blocks" />
           </section>
         }

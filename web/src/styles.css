@@ -3483,7 +3483,7 @@ a.session-card:active {
   background: var(--surface);
 }
 
-.frame.algorithm .frame-title {
+.frame.algorithm .frame-title .frame-kind {
   color: var(--code-keyword);
 }
 
@@ -3530,6 +3530,29 @@ a.session-card:active {
   margin-left: auto;
   color: var(--muted);
   font-style: italic;
+}
+
+/*
+ * With room, the comments make a column just after the code, rather than against the right edge:
+ * the eye does not cross the width to tie a ▷ to its line. A long step still wraps in its column.
+ */
+@media (min-width: 641px) {
+  .algorithm-lines {
+    display: grid;
+    grid-template-columns: fit-content(70%) minmax(0, 1fr);
+    column-gap: 1.75rem;
+  }
+
+  .algorithm-lines li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  .algorithm-comment {
+    grid-column: 2;
+    margin-left: 0;
+  }
 }
 
 .algorithm-comment::before {
@@ -3643,12 +3666,34 @@ a.session-card:active {
   white-space: normal;
 }
 
+/* A document cited in a sentence: a link of the text's size, its icon small, no pill to lift the line. */
 .pdf-link {
   min-height: 0;
-  padding: 0 0.45rem;
-  border-radius: 10px;
-  box-shadow: 0 2px 0 var(--line);
-  font-size: 0.9em;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--subject-ink);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  gap: 0.2rem;
+}
+
+.pdf-link .icon {
+  margin-right: 0;
+}
+
+.pdf-link:hover {
+  background: none;
+  text-decoration-style: solid;
+}
+
+.pdf-link:active:not(:disabled) {
+  transform: none;
+  box-shadow: none;
 }
 
 /* Frames: example, reminder, callouts, hints */
@@ -3691,13 +3736,45 @@ a.session-card:active {
   width: auto;
 }
 
+/* An example sits on a ground of its colour, barely tinted, without a line around it: it stands out like a page laid down. */
 .frame.example {
-  border-color: var(--example-line);
-  background: var(--example-bg);
+  border-color: transparent;
+  background: color-mix(in srgb, var(--example-ink) 6%, transparent);
 }
 
-.frame.example .frame-title {
+/*
+ * The title of an example or an algorithm reads as a sentence: the kind small, in its colour, then
+ * the title in bold, in its own case. No capitals shouting across the width.
+ */
+.frame-title.named {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.6rem;
+  font-size: 1.05rem;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--text);
+}
+
+.frame-kind {
+  font-size: 0.8rem;
+  font-weight: 900;
+}
+
+.frame.example > .frame-title .frame-kind {
   color: var(--example-ink);
+}
+
+/* In an example, an algorithm is laid on a light ground of its own colour: no frame inside the frame. */
+.frame.example .frame.algorithm {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--code-keyword) 7%, transparent);
+}
+
+/* A table in an example stands in its middle: no void beside it. */
+.frame.example .table-frame {
+  justify-content: center;
 }
 
 .frame.recall {
