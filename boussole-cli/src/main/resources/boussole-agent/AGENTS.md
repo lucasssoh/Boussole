@@ -51,6 +51,13 @@ Writing or revising many sessions (a whole track, several chapters):
   the agent that coordinates makes it, one at a time.
 - Each agent checks with `boussole validate .` and fixes what concerns its chapter; the
   coordinator runs it on the whole track at the end.
+- **Work so that a usage limit costs nothing.** Finish one session at a time: write it whole,
+  run `boussole validate .`, fix it, and only then open the next. A limit that cuts you off
+  then leaves at most one session half-done, and the next run starts from the validator and
+  the list of files already changed, not from a re-reading of the chapter. When you are told
+  the limit is close (Claude Code says so), start nothing new: finish the session in hand so
+  that it validates, and stop with a report of what is done, what is left, and where to
+  resume. The coordinator does the same: no new agent once the limit is close.
 - `boussole index .` lists every question of the track: an agent picks its warmup and review
   questions there rather than opening every session.
 - `boussole brief .` says where the track stands in a few lines: documents to take in, chapters,
