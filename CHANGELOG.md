@@ -13,6 +13,8 @@ minor release may break things and says so.
 
 ### Changed
 - **Your rank, level and division apart:** in the header, a ring around the emblem of your tier fills with each level, and the gauge beside it now leads to the next division, a notch per level, with the points left before it (*209 to II*).
+- **The Trail folds by its edge:** a grip on the edge of the Trail folds it away and opens it again; the bar with the way back to the track, the documents and the progress now runs above both the Trail and the step.
+- **No more minutes counted:** the head of the Trail keeps the estimated time of the session and no longer counts the minutes spent.
 - **Agents stop cleanly at a usage limit:** the instructions `boussole init` gives agents now say to finish one session at a time, checked by the validator before the next, and, when the limit is close, to finish the session in hand and report where to resume, so that a limit never leaves a track half-written or costs a re-reading.
 - **Step by step in a correction:** the correction of an exercise can now unroll its resolution in a *Step by step* frame, one move per stage: an algorithm run to its end, a proof written line by line. Replay it and stop at the move you missed. Agents put the `::::walkthrough` in the `:::solution`.
 - **Wider steps, whole tables:** on a computer, a step now takes more of the room beside the Trail, and a table in a frame, a correction or a document shows every column at once, its text wrapped, instead of scrolling sideways. On a phone, a table too wide still scrolls.

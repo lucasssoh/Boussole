@@ -70,7 +70,7 @@ export const FR: Translations = {
     course: 'Parcours',
     plan: 'Tracé',
     foldTrail: 'Replier le Tracé',
-    spent: '{{minutes}} min passées',
+    unfoldTrail: 'Déplier le Tracé',
     begin: 'Commencer',
     nextScreen: 'Suivant',
     waitingTitle: 'Termine d’abord ces séances',

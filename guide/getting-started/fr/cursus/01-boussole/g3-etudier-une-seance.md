@@ -49,7 +49,8 @@ Quelque chose dépasse de la fenêtre ? Garde le bouton du milieu de la souris e
 ou glisse deux doigts sur le pavé tactile, de côté : toute l'étape se déplace.
 
 **« Où j'en suis, et combien il en reste ? »** C'est le rôle du :term[Tracé]{id=trace}, à gauche : une zone
-par partie (échauffement, notions, point de contrôle, entraînement) et un rond par étape.
+par partie (échauffement, notions, point de contrôle, entraînement) et un rond par étape. La poignée sur
+son bord le replie quand tu veux toute la place, et le rouvre.
 
 | Rond | Sens |
 |---|---|

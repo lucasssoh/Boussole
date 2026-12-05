@@ -65,39 +65,46 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
         <button type="button" class="outline-backdrop" [attr.aria-label]="'panel.close' | transloco" (click)="outlineOpen.set(false)"></button>
       }
 
+      <div class="screen-bar">
+        <!-- Above the Trail and the step: the way back stays when the Trail is folded or a drawer. -->
+        @if (opened(); as current) {
+          <a class="screen-back" data-key="track" [routerLink]="['/subjects', current.subject]" [queryParams]="{ chapter: current.chapterId }"
+             [title]="'session.backToTrack' | transloco: { name: learn.course()?.name }"><app-icon name="arrow-left" /> <span>{{ learn.course()?.name }}</span></a>
+        }
+        <button type="button" class="quiet outline-toggle" data-key="none" [attr.aria-expanded]="outlineOpen()" (click)="showTrail()"><app-icon name="menu" /> {{ 'session.plan' | transloco }}</button>
+        <span class="screen-where"><app-rich-text [text]="where()" /></span>
+        @if (run.replay()) {
+          <span class="replay-tag" [title]="'replay.note' | transloco"><app-icon name="replay" /> {{ 'replay.tag' | transloco }}</span>
+        }
+        @if (timed() && run.started()) {
+          <span class="timer" [class.over]="run.timeIsUp()" role="timer"><app-icon name="timer" /> {{ remaining() }}</span>
+        }
+        @if (opened(); as current) {
+          <app-track-languages [languages]="current.languages" [current]="current.lang" [compact]="true" (choose)="switchLanguage($event)" />
+        }
+        @if (landmarkCount() > 0) {
+          <button type="button" class="documents-toggle" data-key="landmarks" [class.active]="learn.panel()?.kind === 'landmarks'"
+                  [attr.aria-pressed]="learn.panel()?.kind === 'landmarks'" (click)="toggleLandmarks()">
+            <app-icon name="pin" /> {{ 'landmarks.button' | transloco: { count: landmarkCount() } }}
+          </button>
+        }
+        @if (documents().length > 0) {
+          <button type="button" class="documents-toggle" data-key="documents" [class.active]="learn.panel()?.kind === 'documents'"
+                  [attr.aria-pressed]="learn.panel()?.kind === 'documents'" (click)="toggleDocuments()">
+            <app-icon name="document" /> {{ 'documents.button' | transloco: { count: documents().length } }}
+          </button>
+        }
+        <span class="screen-count">{{ index() + 1 }} / {{ plan().screens.length }}</span>
+        <progress [max]="plan().screens.length - 1" [value]="index()"></progress>
+      </div>
+
+      <!-- On a wide screen, a grip on the Trail's edge folds it away; folded, it waits at the left edge. -->
+      <button type="button" class="trail-grip" [attr.aria-expanded]="!trailFolded()"
+              [attr.aria-label]="(trailFolded() ? 'session.unfoldTrail' : 'session.foldTrail') | transloco"
+              [title]="(trailFolded() ? 'session.unfoldTrail' : 'session.foldTrail') | transloco"
+              (click)="trailFolded() ? showTrail() : foldTrail()"></button>
+
       <main class="session" [attr.lang]="learn.course()?.lang" [appScreenPan]="index()">
-        <div class="screen-bar">
-          <!-- The way back is the whole session's, not the Trail's: here it stays when the Trail is folded or a drawer. -->
-          @if (opened(); as current) {
-            <a class="screen-back" data-key="track" [routerLink]="['/subjects', current.subject]" [queryParams]="{ chapter: current.chapterId }"
-               [title]="'session.backToTrack' | transloco: { name: learn.course()?.name }"><app-icon name="arrow-left" /> <span>{{ learn.course()?.name }}</span></a>
-          }
-          <button type="button" class="quiet outline-toggle" data-key="none" [attr.aria-expanded]="outlineOpen()" (click)="showTrail()"><app-icon name="menu" /> {{ 'session.plan' | transloco }}</button>
-          <span class="screen-where"><app-rich-text [text]="where()" /></span>
-          @if (run.replay()) {
-            <span class="replay-tag" [title]="'replay.note' | transloco"><app-icon name="replay" /> {{ 'replay.tag' | transloco }}</span>
-          }
-          @if (timed() && run.started()) {
-            <span class="timer" [class.over]="run.timeIsUp()" role="timer"><app-icon name="timer" /> {{ remaining() }}</span>
-          }
-          @if (opened(); as current) {
-            <app-track-languages [languages]="current.languages" [current]="current.lang" [compact]="true" (choose)="switchLanguage($event)" />
-          }
-          @if (landmarkCount() > 0) {
-            <button type="button" class="documents-toggle" data-key="landmarks" [class.active]="learn.panel()?.kind === 'landmarks'"
-                    [attr.aria-pressed]="learn.panel()?.kind === 'landmarks'" (click)="toggleLandmarks()">
-              <app-icon name="pin" /> {{ 'landmarks.button' | transloco: { count: landmarkCount() } }}
-            </button>
-          }
-          @if (documents().length > 0) {
-            <button type="button" class="documents-toggle" data-key="documents" [class.active]="learn.panel()?.kind === 'documents'"
-                    [attr.aria-pressed]="learn.panel()?.kind === 'documents'" (click)="toggleDocuments()">
-              <app-icon name="document" /> {{ 'documents.button' | transloco: { count: documents().length } }}
-            </button>
-          }
-          <span class="screen-count">{{ index() + 1 }} / {{ plan().screens.length }}</span>
-          <progress [max]="plan().screens.length - 1" [value]="index()"></progress>
-        </div>
 
         @for (shown of [screen()]; track index()) {
         <article appSelectionPills [class]="'screen screen-' + shown.kind">

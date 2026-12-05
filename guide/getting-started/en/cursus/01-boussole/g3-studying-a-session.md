@@ -49,7 +49,8 @@ Something wider than the window? Hold the middle button of the mouse and drag, o
 with two fingers on a trackpad: the whole step moves.
 
 **"Where am I, and how much is left?"** That is what the :term[Trail]{id=trail} is for, on the left: a zone
-per part (warm-up, notions, checkpoint, practice) and a dot per step.
+per part (warm-up, notions, checkpoint, practice) and a dot per step. The grip on
+its edge folds it away when you want all the room, and opens it again.
 
 | Dot | Meaning |
 |---|---|

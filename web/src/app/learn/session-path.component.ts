@@ -95,7 +95,6 @@ const FIRST_NODE = 52;
       <h2 class="path-title"><app-rich-text [text]="current.title" /></h2>
       <p class="path-time">
         {{ (current.kind === 'lesson' ? 'course.estimate' : 'course.timed') | transloco: { minutes: current.duration } }}
-        · {{ 'session.spent' | transloco: { minutes: spentMinutes() } }}
       </p>
     </div>
     <div class="path-viewport" #viewport>
@@ -200,7 +199,6 @@ export class SessionPathComponent {
   private readonly transloco = inject(TranslocoService);
   private readonly injector = inject(Injector);
 
-  protected readonly spentMinutes = computed(() => Math.floor(this.run.spentSeconds() / 60));
 
   protected readonly inset = ZONE_INSET;
 

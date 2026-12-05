@@ -530,14 +530,11 @@ a:focus-visible {
 /* The time of day, a small digital clock: the browser's own leaves with its bars in full screen, this one stays. */
 .top-clock {
   display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.35rem 0.6rem;
-  border-radius: 999px;
+  align-items: stretch;
+  gap: 0.55rem;
+  padding: 0.2rem 0.65rem 0.2rem 0.2rem;
+  border-radius: 12px;
   background: var(--surface-2);
-  color: var(--muted);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
@@ -1690,7 +1687,11 @@ a.session-card:active {
   color: var(--muted);
 }
 
-/* Player: path | screen | side panel */
+/* Player: the bar of the step above, then path | screen | side panel */
+
+.trail-grip {
+  display: none;
+}
 
 /*
  * The panel is a drawer: its column grows from nothing while the text narrows, and the panel,
@@ -1698,8 +1699,12 @@ a.session-card:active {
  */
 .player {
   --panel-width: max(22rem, 38vw);
+  /* The bar of the step, above the Trail, the step and the panel: what stays in view starts under it. */
+  --screen-bar: 3.4rem;
+  --below-bars: calc(var(--top-bar) + var(--screen-bar));
   display: grid;
   grid-template-columns: 19rem minmax(0, 1fr) 0px;
+  grid-template-rows: auto 1fr;
   min-height: calc(100vh - var(--top-bar));
   overflow-x: clip;
   transition: grid-template-columns 0.28s cubic-bezier(0.2, 0.8, 0.3, 1);
@@ -1716,10 +1721,75 @@ a.session-card:active {
 }
 
 /*
- * Folded by the learner, the Trail's column closes like the panel's, and the Trail button of the
- * bar brings it back. Hidden once closed, it is visible at once when it opens again.
+ * Folded by the learner, the Trail's column closes like the panel's, and the grip on its edge,
+ * left at the edge of the window, brings it back. Hidden once closed, it is visible at once when it
+ * opens again.
  */
 @media (min-width: 1101px) {
+  .player > .screen-bar {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .player > .session-path {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .player > .session {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .player > app-side-panel {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  /* The fold of the Trail is its grip here; the cross of its head closes it as a drawer only. */
+  .path-fold {
+    display: none;
+  }
+
+  .trail-grip {
+    position: fixed;
+    z-index: 12;
+    top: calc(var(--below-bars) + (100vh - var(--below-bars)) / 2);
+    left: calc(19rem - 11px);
+    translate: 0 -50%;
+    width: 22px;
+    height: 64px;
+    min-height: 0;
+    padding: 0;
+    border: 2px solid var(--line);
+    border-radius: 999px;
+    display: block;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 2px 5px, currentColor 1.5px, transparent 2px),
+      radial-gradient(circle at 6px 5px, currentColor 1.5px, transparent 2px),
+      radial-gradient(circle at 2px 13px, currentColor 1.5px, transparent 2px),
+      radial-gradient(circle at 6px 13px, currentColor 1.5px, transparent 2px),
+      radial-gradient(circle at 2px 21px, currentColor 1.5px, transparent 2px),
+      radial-gradient(circle at 6px 21px, currentColor 1.5px, transparent 2px);
+    background-size: 8px 26px;
+    background-position: center;
+    background-repeat: no-repeat;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+    color: var(--muted);
+    transition: left 0.28s cubic-bezier(0.2, 0.8, 0.3, 1), color 0.15s, border-color 0.15s;
+  }
+
+  .trail-grip:hover,
+  .trail-grip:focus-visible {
+    border-color: var(--subject-ink);
+    color: var(--subject-ink);
+  }
+
+  .player.trail-folded .trail-grip {
+    left: 0.4rem;
+  }
+
   .player.trail-folded {
     grid-template-columns: 0px minmax(0, 1fr) 0px;
   }
@@ -1735,10 +1805,6 @@ a.session-card:active {
   .player.trail-folded .session-path {
     visibility: hidden;
     transition: visibility 0s linear 0.28s;
-  }
-
-  .player.trail-folded .outline-toggle {
-    display: inline-flex;
   }
 
   /* On a wide screen, a step takes more of the room beside the Trail: its tables show whole. */
@@ -1757,18 +1823,18 @@ a.session-card:active {
   overflow-x: clip;
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - var(--top-bar));
+  min-height: calc(100vh - var(--below-bars));
   padding: 1.5rem 1.5rem 0;
 }
 
 /* The path follows the current screen, and the learner may scroll it too. */
 .session-path {
   position: sticky;
-  top: var(--top-bar);
+  top: var(--below-bars);
   align-self: start;
   display: flex;
   flex-direction: column;
-  height: calc(100vh - var(--top-bar));
+  height: calc(100vh - var(--below-bars));
   overflow: hidden;
   background: var(--bg);
 }
@@ -1790,7 +1856,7 @@ a.session-card:active {
   mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent);
 }
 
-/* The head of the column, a block of its own above the path: the session, its time, the way back. */
+/* The head of the column, a block of its own above the path: the session and its estimated time. */
 .path-head {
   flex: none;
   display: flex;
@@ -1801,10 +1867,7 @@ a.session-card:active {
   background: var(--bg);
 }
 
-/*
- * Folds the Trail away on a wide screen, closes the drawer on a narrow one. Alone on its row, at the
- * top right as a panel's close is; the link that leaves the session sits lower, under the title.
- */
+/* Closes the drawer of the Trail on a narrow screen, at the top right as a panel's close is. */
 .path-fold {
   align-self: flex-end;
   margin-right: -0.5rem;
@@ -2081,10 +2144,10 @@ a.session-card:active {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem 0.75rem;
-  width: 100%;
-  max-width: var(--content-width);
-  margin: -1.5rem auto 1.25rem;
-  padding: 0.75rem 0 0.5rem;
+  box-sizing: border-box;
+  min-height: var(--screen-bar);
+  padding: 0.5rem 1.5rem;
+  border-bottom: 2px solid var(--line);
   background: var(--bg);
   font-size: 0.9rem;
   font-weight: 800;
@@ -2154,8 +2217,8 @@ a.session-card:active {
 }
 
 .screen-bar progress {
-  flex-basis: 100%;
-  height: 14px;
+  flex: 0 1 10rem;
+  height: 10px;
   border: 0;
   border-radius: 999px;
   overflow: hidden;
@@ -2724,9 +2787,9 @@ a.session-card:active {
 
 .side-panel {
   position: sticky;
-  top: var(--top-bar);
+  top: var(--below-bars);
   width: var(--panel-width);
-  height: calc(100vh - var(--top-bar));
+  height: calc(100vh - var(--below-bars));
   display: flex;
   flex-direction: column;
   border-left: 2px solid var(--line);
@@ -6314,7 +6377,7 @@ span.map-node.unwritten {
   }
 
   .screen-bar {
-    margin-top: -1rem;
+    padding-inline: 1rem;
   }
 
   .screen-where {
@@ -6323,6 +6386,10 @@ span.map-node.unwritten {
 
   .screen-bar .screen-count {
     margin-left: auto;
+  }
+
+  .screen-bar progress {
+    flex-basis: 100%;
   }
 
   /* The buttons below are a bar of their own, over the text, clear of the phone's edge. */

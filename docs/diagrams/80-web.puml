@@ -45,7 +45,7 @@ package "learn" {
   }
   class SubjectListComponent <<page />>
   class CoursePageComponent <<page subjects/:subject>>
-  class SessionPageComponent <<page …/sessions/:session?screen=N&replay=1>> {
+  class SessionPageComponent <<page …/sessions/:session?screen=N&replay=1; the bar of the step above the Trail, a grip folds the Trail>> {
     index, screen : Signal
     +goTo(index)
     +replay()
