@@ -330,6 +330,7 @@ export const EN = {
     fieldLevel: '{{field}} · level {{level}}',
     left: '{{points}} points to go',
     leftOne: '{{points}} point to go',
+    toDivision: '{{points}} to {{next}}',
     held: 'raise your fields',
     gained: '{{points}} points earned',
     streak: 'days in a row',

@@ -332,6 +332,7 @@ export const FR: Translations = {
     fieldLevel: '{{field}} · niveau {{level}}',
     left: 'encore {{points}} points',
     leftOne: 'encore {{points}} point',
+    toDivision: 'encore {{points}} vers {{next}}',
     held: 'monte tes domaines',
     gained: '{{points}} points gagnés',
     streak: "jours d'affilée",

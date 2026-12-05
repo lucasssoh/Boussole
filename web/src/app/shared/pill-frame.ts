@@ -71,6 +71,7 @@ export function pillFrame(ladder: 'culture' | 'specialty', tier: string): PillFr
       '--frame': frame,
       '--frame-width': `${s.width}px`,
       '--rest': s.dark ? blend(deep, '#000000', 0.35) : 'var(--surface)',
+      '--level-fill': s.gold ? '#f2c94c' : s.dark ? light : color,
       '--bar': s.gold ? '#f2c94c' : s.dark ? light : 'var(--brand)',
       '--track': s.dark ? 'rgb(255 255 255 / 0.18)' : 'var(--surface-2)',
       '--stars': s.stars ? stars(s.gold ? '#fff3c4' : light) : 'none',

@@ -132,8 +132,9 @@ même si tu reviens sur la séance un autre jour. Pour t'aider à bien répondre
   À la fin de la séance, le bilan additionne les étoiles de chaque partie.
 
 **« Je ne vois pas mes progrès. »** Chaque bonne réponse rapporte des **points**, davantage dans un
-parcours exigeant : ils s'envolent à côté de ton palier, en haut à droite, qui montre tes points et
-le prochain cap (`180 / 240`). Une première réponse manquée le reste : pas de retour en arrière. Pour
+parcours exigeant : ils s'envolent à côté de ton palier, en haut à droite. L'anneau autour de son
+emblème se remplit à chaque niveau ; la jauge avance d'un cran par niveau jusqu'à la division suivante
+(`encore 209 vers II`). Une première réponse manquée le reste : pas de retour en arrière. Pour
 t'entraîner encore, rejoue une séance terminée en :term[Partie +]{id=partie-plus} : chaque question
 repart de zéro, sans points, et les étoiles gagnées en plus de la première fois sont en pointillé. Avec les
 points, tu gravis les :term[paliers]{id=palier}, de Curieux à Grand Sage, et tu gagnes des succès, sur ton profil. Ta :term[série]{id=serie}

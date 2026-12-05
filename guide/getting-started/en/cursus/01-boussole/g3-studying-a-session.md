@@ -127,7 +127,8 @@ even if you come back to the session another day. To help you answer well:
   the wrap-up adds up the stars of each part.
 
 **"I can't see my progress."** Every right answer earns **points**, more in a demanding track:
-they rise beside your tier, top right, which shows your points and the next mark (`180 / 240`). A
+they rise beside your tier, top right. The ring around its emblem fills with each level; the gauge
+moves on a notch per level up to the next division (`209 to II`). A
 first answer missed stays missed: no going back. To practise again, play a finished session as a
 :term[Replay]{id=replay}: every question starts fresh, for no points, and stars earned above those of the first time are dotted. With points you climb the
 :term[tiers]{id=tier}, from Curious to Grand Sage, and you collect achievements on your profile. Your :term[streak]{id=streak} grows each day

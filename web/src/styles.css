@@ -654,11 +654,17 @@ a:focus-visible {
   initial-value: 0;
 }
 
+@property --level {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
 .rank-pill {
   position: relative;
   display: inline-flex;
   border-radius: 999px;
-  transition: --share 0.6s ease-out;
+  transition: --share 0.6s ease-out, --level 0.6s ease-out;
 }
 
 .rank-pill.instant {
@@ -709,6 +715,24 @@ a:focus-visible {
 
 .rank-pill-body > * {
   position: relative;
+}
+
+/* The emblem in a ring that fills with the level; the gauge beside fills with the division. */
+.rank-pill-emblem {
+  display: inline-flex;
+  flex: none;
+  padding: 3px;
+  border-radius: 50%;
+}
+
+.rank-pill-emblem::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--level-fill) calc(var(--level) * 1turn), var(--track) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
 }
 
 .rank-pill-text {

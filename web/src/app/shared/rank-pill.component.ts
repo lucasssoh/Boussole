@@ -3,7 +3,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { Rank } from '../core/api';
 import { LanguageService } from '../core/language.service';
 import { pillFrame } from './pill-frame';
-import { CULTURE_TIERS, SPECIALTY_TIERS, formatPoints, isHeld, ladderOrder, levelGauge } from './ranks';
+import { CULTURE_TIERS, SPECIALTY_TIERS, divisionProgress, formatPoints, isHeld, ladderOrder, levelGauge, roman } from './ranks';
 import { RankEmblemComponent } from './rank-emblem.component';
 import { SpecialtyEmblemComponent } from './specialty-emblem.component';
 
@@ -13,8 +13,9 @@ const TURNED = 1300;
 const NEXT_LEVEL = 800;
 
 /**
- * A rank as a pill: its emblem, its level with a gauge beneath, and the points left before the
- * next, in a frame of its tier. When the points rise, it moves on its own: the gauge glides; a new
+ * A rank as a pill, in a frame of its tier: its emblem in a ring that fills with the level, the
+ * level named beside it, and a gauge that fills with the division, with the points left before
+ * the next division (on the culture, which one). When the points rise, it moves on its own: the gauge glides; a new
  * level fills it, then it starts again and the level bounces; a new division also sends a light
  * across the frame, with the new numeral, or a new emblem put together piece by piece. Nothing
  * else on the screen moves, but for the points just earned, which rise from beside the pill and
@@ -47,11 +48,13 @@ const NEXT_LEVEL = 800;
     <span class="rank-pill-body">
       @if (rank) {
         @for (turn of [turns()]; track turn) {
-          @if (ladder() === 'culture') {
-            <app-rank-emblem [tier]="rank.tier" [division]="rank.division" [size]="emblemSize()" [formerDivision]="former()" [motion]="assembling() ? 'assemble' : 'still'" />
-          } @else {
-            <app-specialty-emblem [tier]="rank.tier" [size]="emblemSize() * 1.3" [class.arriving]="turn > 0" />
-          }
+          <span class="rank-pill-emblem">
+            @if (ladder() === 'culture') {
+              <app-rank-emblem [tier]="rank.tier" [division]="rank.division" [size]="emblemSize()" [formerDivision]="former()" [motion]="assembling() ? 'assemble' : 'still'" />
+            } @else {
+              <app-specialty-emblem [tier]="rank.tier" [size]="emblemSize() * 1.3" [class.arriving]="turn > 0" />
+            }
+          </span>
         }
         <span class="rank-pill-text">
           <span class="rank-pill-head">
@@ -64,10 +67,13 @@ const NEXT_LEVEL = 800;
             </span>
             <span class="rank-pill-number" [class.bumped]="bumped()" aria-hidden="true">{{ rank.level }}</span>
             <span class="rank-pill-left">
+              @let left = divisionLeft();
               @if (held()) {
                 {{ 'stats.held' | transloco }}
+              } @else if (nextDivision(); as next) {
+                {{ 'stats.toDivision' | transloco: { points: amount(left), next: next.numeral || (('rank.' + next.tier) | transloco) } }}
               } @else {
-                {{ (gauge().left === 1 ? 'stats.leftOne' : 'stats.left') | transloco: { points: amount(gauge().left) } }}
+                {{ (left === 1 ? 'stats.leftOne' : 'stats.left') | transloco: { points: amount(left) } }}
               }
             </span>
           </span>
@@ -112,7 +118,34 @@ export class RankPillComponent {
     const rank = this.shown();
     return rank ? levelGauge(this.levelStart(), rank.levelSize, this.shownPoints()) : { share: 0, left: 0 };
   });
-  protected readonly style = computed(() => ({ ...this.frame().vars, '--share': String(this.held() ? 1 : this.gauge().share) }));
+  /** The points left before the next division, whole. */
+  protected readonly divisionLeft = computed(() => {
+    const rank = this.shown();
+    return rank ? Math.max(0, Math.ceil(rank.nextAt - this.shownPoints())) : 0;
+  });
+  /**
+   * The division the gauge leads to, on the culture: the numeral above in the same tier, or the
+   * next tier from division I. None on a specialty, whose divisions are not shown, nor in the top
+   * tier, which has none.
+   */
+  protected readonly nextDivision = computed(() => {
+    const rank = this.shown();
+    if (!rank || this.ladder() !== 'culture' || rank.division === 0) {
+      return null;
+    }
+    return rank.division > 1
+      ? { numeral: roman(rank.division - 1), tier: rank.tier }
+      : { numeral: '', tier: CULTURE_TIERS[CULTURE_TIERS.indexOf(rank.tier) + 1] };
+  });
+  protected readonly style = computed(() => {
+    const rank = this.shown();
+    const held = this.held();
+    return {
+      ...this.frame().vars,
+      '--share': String(held ? 1 : rank ? divisionProgress(rank, this.shownPoints()) : 0),
+      '--level': String(held ? 1 : this.gauge().share),
+    };
+  });
 
   constructor() {
     effect(() => {
