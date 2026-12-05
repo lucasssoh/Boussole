@@ -8,7 +8,8 @@
   color-scheme: light;
   --bg: #fbfcfd;
   --surface: #fbfcfd;
-  --stage-light: #ffffff;
+  /* By day the ground is already white: the edges of the step darken a little instead, and the middle stands out. */
+  --stage: radial-gradient(ellipse 75% 65% at 50% 35%, transparent 45%, rgb(30 43 58 / 0.045));
   --surface-2: #e6edf2;
   --text: #1e2b3a;
   --muted: #5d6e7e;
@@ -122,7 +123,8 @@
   color-scheme: dark;
   --bg: #0b0d10;
   --surface: #111418;
-  --stage-light: #13171c;
+  /* By night a soft light in the middle of the step, the edges darker. */
+  --stage: radial-gradient(ellipse 70% 60% at 50% 35%, #13171c, transparent 75%);
   --surface-2: #1a1e23;
   --text: #c9d0d7;
   --muted: #7f8995;
@@ -627,6 +629,17 @@ body:has(.player) .player-stats .rank-pill-gauge {
 
 body:has(.player) .player-stats .streak {
   background: none;
+}
+
+/* By day, half lit, the dark face of the clock turned a dirty grey: in a session it is light, like the bar. */
+:root:not([data-theme='dark']) body:has(.player) .top-clock-face {
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: none;
+}
+
+:root:not([data-theme='dark']) body:has(.player) .top-clock-colon {
+  color: var(--brand);
 }
 
 /* The places of Boussole, beside its name. */
@@ -1865,8 +1878,9 @@ a.session-card:active {
  */
 .session {
   container-type: inline-size;
-  /* A soft light in the middle of the step, the edges darker: the eye goes to the centre. */
-  background: radial-gradient(ellipse 70% 60% at 50% 35%, var(--stage-light), transparent 75%);
+  /* The middle of the step lit, the edges darker: the eye goes to the centre. Held to the window, so
+     that the buttons below, which carry the same light, never show a band of another shade. */
+  background: var(--stage) fixed;
   /* A screen moved sideways never covers the Trail or the panel. */
   overflow-x: clip;
   display: flex;
@@ -2373,7 +2387,19 @@ a.session-card:active {
   max-width: var(--content-width);
   margin: 1.5rem auto 0;
   padding: 1rem 0 1.25rem;
-  background: linear-gradient(transparent, var(--bg) 30%);
+  isolation: isolate;
+}
+
+/* Under the buttons, the ground of the step and its light, faded in from the top: no band, no double shade. */
+.screen-nav::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--stage) fixed, var(--bg);
+  -webkit-mask-image: linear-gradient(transparent, #000 30%);
+  mask-image: linear-gradient(transparent, #000 30%);
+  pointer-events: none;
 }
 
 .screen-nav .primary {
@@ -6495,6 +6521,10 @@ span.map-node.unwritten {
     padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
     background: var(--surface);
     border-top: 2px solid var(--line);
+  }
+
+  .screen-nav::before {
+    display: none;
   }
 
   .screen-nav .primary {
