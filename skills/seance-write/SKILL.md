@@ -172,7 +172,8 @@ session should be split, and propose how.
   packet through the layers), write it as a `::::walkthrough` with one `:::stage` **per move**
   (in an example, and in the `:::solution` of an exercise whose resolution takes several moves):
   the state before, then each move on its own stage, its title naming it (« On divise la ligne du
-  pivot par le pivot », « On barre la colonne de $y$ »), down to the state after. Inside a stage:
+  pivot par le pivot », « On barre la colonne de $y$ »), never numbering it (Boussole numbers the
+  stages: no « ② », « 2. » or « Pas 2 : »), down to the state after. Inside a stage:
   - the state it leads to, whole (the full table, not only the cells that changed); a `graph`
     is shown first in the stage, above the sentences, wherever you write it, and keeps the
     places of the first graph of the walkthrough: put every node in that first graph;

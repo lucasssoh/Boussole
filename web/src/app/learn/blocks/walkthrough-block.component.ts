@@ -42,7 +42,7 @@ import { RichTextComponent } from '../../shared/rich-text.component';
         </ol>
         @if (stage(); as shown) {
           <div class="walkthrough-stage" aria-live="polite">
-            <h5 class="walkthrough-title"><span class="walkthrough-number">{{ current() + 1 }}</span> <app-rich-text [text]="shown.title" /></h5>
+            <h5 class="walkthrough-title"><span class="walkthrough-number">{{ current() + 1 }}</span> <app-rich-text [text]="stageTitle(shown.title, current() + 1)" /></h5>
             <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: figuresFirst(shown.blocks) }" />
           </div>
         }
@@ -61,9 +61,39 @@ export class WalkthroughBlockComponent {
     return figuresFirst(blocks);
   }
 
+  protected stageTitle(title: string, number: number): string {
+    return stageTitle(title, number);
+  }
+
   protected move(by: number): void {
     this.current.update((index) => Math.max(0, Math.min(this.walkthrough().stages.length - 1, index + by)));
   }
+}
+
+const CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
+
+/**
+ * The title of a stage without the number its author put first (« ② », « 2. », « Pas 2 : »,
+ * « Step 2 — »): Boussole shows the number beside it already. Only the stage's own number goes, so
+ * a title that starts with another figure (« 3 sommets », « Ligne 1 ») stays whole.
+ */
+export function stageTitle(title: string, number: number): string {
+  const circled = CIRCLED[number - 1];
+  let rest: string | null = null;
+  if (circled && title.startsWith(circled)) {
+    rest = title.slice(circled.length);
+  } else {
+    const match = new RegExp(`^(?:(?:pas|étape|etape|step|stage)\\s+)?${number}(?:[.)](?=\\s)|\\s*[:;—–-])`, 'iu').exec(title);
+    const named = /^(?:pas|étape|etape|step|stage)\s/iu.test(title);
+    if (match && (named || /[.)]/u.test(match[0]))) {
+      rest = title.slice(match[0].length);
+    }
+  }
+  if (rest === null) {
+    return title;
+  }
+  const trimmed = rest.replace(/^[\s:—–-]+/u, '');
+  return trimmed === '' ? title : trimmed.charAt(0).toLocaleUpperCase() + trimmed.slice(1);
 }
 
 /** The figures of a stage, in their order, then its other blocks, in theirs. */

@@ -391,6 +391,8 @@ shows only the first and the last state, the learner has to guess what happened 
 leads to it. The learner sees the list of the moves, goes forward with *After* and back with
 *Before* to compare.
 
+The title of a stage names the move, with no number: Boussole numbers the stages itself.
+
 A step by step also fits in the `:::solution` of an exercise: the correction unrolls the
 resolution move by move (an algorithm run to its end, a proof line by line), and the learner
 stops at the move they missed.

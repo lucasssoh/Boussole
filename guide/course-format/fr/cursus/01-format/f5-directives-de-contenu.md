@@ -393,6 +393,8 @@ premier et le dernier état, l'apprenant doit deviner ce qui s'est passé entre 
 y mène. L'apprenant voit la liste des gestes, avance avec *Après* et revient avec *Avant* pour
 comparer.
 
+Le titre d'une étape nomme le geste, sans numéro : Boussole numérote les étapes lui-même.
+
 Un pas à pas se met aussi dans la `:::solution` d'un exercice : la correction déroule la
 résolution geste par geste (un algorithme jusqu'au bout, une preuve ligne par ligne), et
 l'apprenant s'arrête au geste qu'il a manqué.
