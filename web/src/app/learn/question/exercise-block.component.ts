@@ -5,7 +5,7 @@ import { IconComponent } from '../../shared/icon.component';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ChoiceMenuComponent } from '../../shared/choice-menu.component';
 import { RichTextComponent } from '../../shared/rich-text.component';
-import { AttemptRequest, ExerciseBlockView } from '../../core/api';
+import { AttemptRequest, ExerciseBlockView, RubricCriterion } from '../../core/api';
 import { BoussoleApi } from '../../core/boussole-api';
 import { StatsService } from '../../core/stats.service';
 import { BlockListComponent } from '../blocks/block-list.component';
@@ -16,7 +16,7 @@ import { QuestionCorrectionComponent } from './question-correction.component';
 import { QuestionFooterComponent } from './question-footer.component';
 import { QuestionHeaderComponent } from './question-header.component';
 import { QuestionState } from './question-state';
-import { toggled, weightWords } from './rubric';
+import { rubricTotals, toggled, weightWords } from './rubric';
 
 /** The colours of the lines to put in order: told apart by hue, each one readable on its tint. */
 const ORDER_TONES = ['#1c7ed6', '#e8590c', '#2b8a3e', '#ae3ec9', '#f08c00', '#0c8599', '#e03131', '#5f3dc4'];
@@ -112,8 +112,12 @@ type SelfGrade = 'got_it' | 'partly' | 'not_yet';
 
           @if (input.kind === 'free' && state().solution()?.expected; as solved) {
             @if (solved.kind === 'rubric') {
-              <fieldset class="rubric" [disabled]="state().busy() || locked">
-                <legend>{{ 'free.rubric' | transloco }}</legend>
+              @let totals = totalsOf(solved.criteria);
+              <fieldset class="rubric" [class.done]="locked" [disabled]="state().busy() || locked">
+                <legend>
+                  <span>{{ 'free.rubric' | transloco }}</span>
+                  <span class="rubric-total">{{ 'free.rubricTotal' | transloco: { ticked: weight(totals.ticked).weight, total: weight(totals.total).weight } }}</span>
+                </legend>
                 @for (criterion of solved.criteria; track $index) {
                   @let words = weight(criterion.weight);
                   <label class="rubric-criterion" [class.met]="met().has($index)">
@@ -288,6 +292,10 @@ export class ExerciseBlockComponent {
 
   protected sendRubric(): void {
     void this.state().attempt({ kind: 'rubric', met: [...this.met()].sort((a, b) => a - b) });
+  }
+
+  protected totalsOf(criteria: readonly RubricCriterion[]): { ticked: number; total: number } {
+    return rubricTotals(criteria, this.met());
   }
 
   protected weight(weight: number): { weight: string; plural: boolean } {

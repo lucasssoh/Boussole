@@ -84,14 +84,16 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
         }
         @if (landmarkCount() > 0) {
           <button type="button" class="documents-toggle" data-key="landmarks" [class.active]="learn.panel()?.kind === 'landmarks'"
-                  [attr.aria-pressed]="learn.panel()?.kind === 'landmarks'" (click)="toggleLandmarks()">
-            <app-icon name="pin" /> {{ 'landmarks.button' | transloco: { count: landmarkCount() } }}
+                  [attr.aria-pressed]="learn.panel()?.kind === 'landmarks'" (click)="toggleLandmarks()"
+                [attr.aria-label]="'landmarks.button' | transloco: { count: landmarkCount() }" [title]="'landmarks.button' | transloco: { count: landmarkCount() }">
+            <app-icon name="pin" /> {{ landmarkCount() }}
           </button>
         }
         @if (documents().length > 0) {
           <button type="button" class="documents-toggle" data-key="documents" [class.active]="learn.panel()?.kind === 'documents'"
-                  [attr.aria-pressed]="learn.panel()?.kind === 'documents'" (click)="toggleDocuments()">
-            <app-icon name="document" /> {{ 'documents.button' | transloco: { count: documents().length } }}
+                  [attr.aria-pressed]="learn.panel()?.kind === 'documents'" (click)="toggleDocuments()"
+                [attr.aria-label]="'documents.button' | transloco: { count: documents().length }" [title]="'documents.button' | transloco: { count: documents().length }">
+            <app-icon name="document" /> {{ documents().length }}
           </button>
         }
         <span class="screen-count">{{ index() + 1 }} / {{ plan().screens.length }}</span>

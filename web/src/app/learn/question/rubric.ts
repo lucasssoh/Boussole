@@ -7,6 +7,14 @@ export function rubricShare(criteria: readonly RubricCriterion[], met: ReadonlyS
   return total > 0 ? ticked / total : 0;
 }
 
+/** The weight of the criteria ticked and of all of them: what the rubric adds up to so far. */
+export function rubricTotals(criteria: readonly RubricCriterion[], met: ReadonlySet<number>): { ticked: number; total: number } {
+  return {
+    ticked: criteria.reduce((sum, criterion, index) => sum + (met.has(index) ? criterion.weight : 0), 0),
+    total: criteria.reduce((sum, criterion) => sum + criterion.weight, 0),
+  };
+}
+
 /** A weight as the language writes it, and whether it takes the plural: 1 point, 1,5 point, 2 points; 1 point, 1.5 points. */
 export function weightWords(weight: number, lang: string): { weight: string; plural: boolean } {
   const french = lang.startsWith('fr');

@@ -1,4 +1,4 @@
-import { rubricShare, toggled, weightWords } from './rubric';
+import { rubricShare, rubricTotals, toggled, weightWords } from './rubric';
 
 describe('rubric', () => {
   const criteria = [
@@ -6,6 +6,11 @@ describe('rubric', () => {
     { text: 'Cadre ne nomme aucune classe concrète.', weight: 1 },
     { text: 'Le main choisit la fabrique.', weight: 1 },
   ];
+
+  it('gives the weight ticked and the whole weight, for the total above the criteria', () => {
+    expect(rubricTotals(criteria, new Set())).toEqual({ ticked: 0, total: 4 });
+    expect(rubricTotals(criteria, new Set([0, 2]))).toEqual({ ticked: 3, total: 4 });
+  });
 
   it('adds up the weight of the criteria ticked', () => {
     expect(rubricShare(criteria, new Set())).toBe(0);

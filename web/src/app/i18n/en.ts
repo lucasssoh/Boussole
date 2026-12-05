@@ -378,6 +378,7 @@ export const EN = {
     point: '{{weight}} point',
     points: '{{weight}} points',
     rubricDone: 'Confirm',
+    rubricTotal: '{{ticked}} of {{total}} points',
   },
   documents: {
     button: 'Documents · {{count}}',

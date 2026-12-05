@@ -380,6 +380,7 @@ export const FR: Translations = {
     point: '{{weight}} point',
     points: '{{weight}} points',
     rubricDone: 'Valider',
+    rubricTotal: '{{ticked}} sur {{total}} points',
   },
   documents: {
     button: 'Documents · {{count}}',
