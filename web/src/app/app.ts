@@ -26,6 +26,7 @@ import { ClockComponent } from './shared/clock.component';
         <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ 'app.home' | transloco }}</a>
         <a routerLink="/ranks" routerLinkActive="active">{{ 'profile.ranks' | transloco }}</a>
       </nav>
+      <app-clock />
       @if (stats.stats(); as current) {
         @let rank = current.culture;
         <a class="player-stats" routerLink="/profile" [attr.aria-label]="'stats.label' | transloco: { rank: rankName(rank.tier, rank.division), level: rank.level, points: points(current.points), streakDays: current.streakDays }">
@@ -37,7 +38,6 @@ import { ClockComponent } from './shared/clock.component';
         </a>
       }
       <div class="top-actions">
-        <app-clock />
         <app-settings-drawer />
       </div>
     </header>

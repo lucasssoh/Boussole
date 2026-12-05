@@ -522,7 +522,6 @@ a:focus-visible {
 }
 
 .top-actions {
-  margin-left: auto;
   display: flex;
   gap: 0.25rem;
   font-size: 0.9rem;
@@ -621,6 +620,7 @@ a:focus-visible {
 
 /* The learner on the right: their rank as a pill, and the streak beside it. */
 .player-stats {
+  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -812,13 +812,6 @@ a:focus-visible {
   white-space: nowrap;
   pointer-events: none;
   animation: pill-gain 1.6s ease-out forwards;
-}
-
-/* In the header, the links sit on the pill's left: the points rise from under it. */
-.player-stats .rank-pill-gain {
-  top: 100%;
-  right: 50%;
-  translate: 50% 0.4rem;
 }
 
 @keyframes pill-gain {
@@ -1225,6 +1218,13 @@ a:focus-visible {
   .player-stats .streak {
     padding: 0;
     background: none;
+  }
+
+  /* No room on its left: the points rise from under the pill. */
+  .player-stats .rank-pill-gain {
+    top: 100%;
+    right: 50%;
+    translate: 50% 0.4rem;
   }
 
   .top-bar {
