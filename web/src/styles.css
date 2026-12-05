@@ -597,16 +597,17 @@ a:focus-visible {
 }
 
 /*
- * In a session, the header steps back: the links and the name leave, the rank shows its number
- * alone, and the whole bar is half lit until the pointer or the keyboard goes to it.
+ * In a session, the header always steps back: the links and the name leave, the rank shows its
+ * number alone, and the bar stays half lit, the pointer over it or not. Only what the keyboard
+ * reaches lights up, so that the learner sees where they are.
  */
 body:has(.player) .top-bar > * {
   opacity: 0.55;
   transition: opacity 0.25s;
 }
 
-body:has(.player) .top-bar:hover > *,
-body:has(.player) .top-bar:focus-within > * {
+body:has(.player) .top-bar > :has(:focus-visible),
+body:has(.player) .top-bar > :focus-visible {
   opacity: 1;
 }
 
