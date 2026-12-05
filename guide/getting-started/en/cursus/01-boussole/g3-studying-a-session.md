@@ -29,12 +29,12 @@ The keys stay the same from one step to the next:
 
 | Key | Does |
 |---|---|
-| **N** / **P** | Next / Previous |
+| **N** / **Shift + N** | Next / Previous |
 | **1**, **2**, **3**… | the choices of a question, or its gaps and lists, in order; the options of an open list |
 | **C** | Check |
 | **U** | a nudge |
-| **B** / **A** | Before / After, in a step by step |
-| **W** | another step by step, when a step has several: framed, it takes **B**, **A** and its own keys |
+| **A** / **Shift + A** | After / Before, in a step by step |
+| **W** | another step by step, when a step has several: framed, it takes **A**, **Shift + A** and its own keys |
 | **D** / **M** | the documents / the landmarks |
 | **R** | Replay |
 | **T** | back to the track, at the top left of the step |

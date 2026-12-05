@@ -1,5 +1,5 @@
 import { SCROLL_KEYS } from '../learn/scroll-keys';
-import { FOCUS_KEY, INNER_KEYS, OTHER_KEYS, PART_KEYS, RESERVED_KEYS, ROLE_KEYS, SHOW_KEY, focusLabels, keepFocus, TargetKind, activate, assignKeys, hintStep, kindOf, labelPlace, labelWidth, matching, seriesLabels } from './key-hints';
+import { FOCUS_KEY, INNER_KEYS, OTHER_KEYS, PART_KEYS, RESERVED_KEYS, ROLE_KEYS, SHOW_KEY, focusLabels, keepFocus, TargetKind, activate, assignKeys, hintStep, kindOf, labelPlace, labelWidth, matching, seriesLabels, shownLabel } from './key-hints';
 
 const role = (name: keyof typeof ROLE_KEYS): TargetKind => ({ kind: 'role', role: name });
 const part: TargetKind = { kind: 'part' };
@@ -54,8 +54,8 @@ describe('key hints', () => {
   it('keep the key of a role whatever else is on the step', () => {
     const alone = assignKeys([role('previous'), role('next')]);
     const crowded = assignKeys([other, other, part, part, part, role('check'), role('nudge'), other, role('previous'), role('next')]);
-    expect(alone).toEqual(['p', 'n']);
-    expect(crowded.slice(-2)).toEqual(['p', 'n']);
+    expect(alone).toEqual(['N', 'n']);
+    expect(crowded.slice(-2)).toEqual(['N', 'n']);
     expect(crowded[5]).toBe('c');
     expect(crowded[6]).toBe('u');
   });
@@ -84,10 +84,10 @@ describe('key hints', () => {
     expect(focusLabels(1)).toEqual([FOCUS_KEY]);
     expect(focusLabels(2)).toEqual(['w1', 'w2']);
     const first = assignKeys([role('before'), role('after'), inner, inner, focus, role('next')]);
-    expect(first).toEqual(['b', 'a', INNER_KEYS[0], INNER_KEYS[1], 'w', 'n']);
+    expect(first).toEqual(['A', 'a', INNER_KEYS[0], INNER_KEYS[1], 'w', 'n']);
     // The same step by step with more around it: its keys do not move.
     const crowded = assignKeys([other, other, part, focus, role('before'), role('after'), inner, inner, focus, other, role('next')]);
-    expect([crowded[4], crowded[5], crowded[6], crowded[7]]).toEqual(['b', 'a', INNER_KEYS[0], INNER_KEYS[1]]);
+    expect([crowded[4], crowded[5], crowded[6], crowded[7]]).toEqual(['A', 'a', INNER_KEYS[0], INNER_KEYS[1]]);
     expect([crowded[3], crowded[8]]).toEqual(['w1', 'w2']);
   });
 
@@ -138,15 +138,22 @@ describe('key hints', () => {
   });
 
   it('pick on the last key, narrow before, leave to the page a key that fits nothing', () => {
-    const labels = ['n', 'p', '1', '01', '02'];
+    const labels = ['n', 'N', '1', '01', '02'];
     expect(hintStep(labels, '', 'n')).toEqual({ kind: 'pick', index: 0 });
-    expect(hintStep(labels, '', 'N')).toEqual({ kind: 'pick', index: 0 });
+    expect(hintStep(labels, '', 'N')).toEqual({ kind: 'pick', index: 1 });
     expect(hintStep(labels, '', '1')).toEqual({ kind: 'pick', index: 2 });
     expect(hintStep(labels, '', '0')).toEqual({ kind: 'typed', typed: '0' });
     expect(hintStep(labels, '0', '2')).toEqual({ kind: 'pick', index: 4 });
     expect(hintStep(labels, '', 'c')).toEqual({ kind: 'pass' });
     expect(hintStep(labels, '', SHOW_KEY)).toEqual({ kind: 'pass' });
     expect(hintStep(labels, '', 'ArrowRight')).toEqual({ kind: 'pass' });
+  });
+
+  it('take Shift as a key of its own: Shift+N goes back, and never forward when there is no way back', () => {
+    expect(hintStep(['n'], '', 'N')).toEqual({ kind: 'pass' });
+    expect(hintStep(['a', 'A'], '', 'A')).toEqual({ kind: 'pick', index: 1 });
+    expect(shownLabel('N')).toBe('⇧N');
+    expect(shownLabel('w1')).toBe('w1');
   });
 
   it('start again after a slip', () => {

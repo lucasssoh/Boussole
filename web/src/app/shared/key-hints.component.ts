@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, signal } from '@angular/core';
 import { KeyHintsService } from '../core/key-hints.service';
 import { typingIn } from '../learn/arrow-keys';
-import { SHOW_KEY, activate, assignKeys, hintStep, inView, keepFocus, labelPlace, visibleTargets } from './key-hints';
+import { SHOW_KEY, activate, assignKeys, hintStep, inView, keepFocus, labelPlace, shownLabel, visibleTargets } from './key-hints';
 
 interface Hint {
   element: HTMLElement;
@@ -29,7 +29,7 @@ interface Hint {
     @for (hint of hints(); track hint.element) {
       @if (hint.label.startsWith(typed())) {
         <span class="key-hint" [class.key-hint-off]="hint.off" [style.left.px]="hint.left" [style.top.px]="hint.top"
-          ><span class="key-hint-typed">{{ typed() }}</span>{{ hint.label.slice(typed().length) }}</span
+          ><span class="key-hint-typed">{{ shown(typed()) }}</span>{{ shown(hint.label.slice(typed().length)) }}</span
         >
       }
     }
@@ -121,7 +121,7 @@ export class KeyHintsComponent {
       off: target.off,
       focus: target.kind.kind === 'focus',
       // The key of a step by step sits just left of its title, not on its first letter.
-      ...labelPlace(target.kind.kind === 'focus' ? target.x - 18 : target.x, target.y, labels[index].length),
+      ...labelPlace(target.kind.kind === 'focus' ? target.x - 18 : target.x, target.y, shownLabel(labels[index]).length),
     }]);
     const before = this.hints();
     const same = before.length === hints.length && before.every((hint, index) => hint.element === hints[index].element && hint.label === hints[index].label);
@@ -129,6 +129,10 @@ export class KeyHintsComponent {
       this.typed.set('');
     }
     this.hints.set(hints);
+  }
+
+  protected shown(label: string): string {
+    return shownLabel(label);
   }
 
   private onKey(event: KeyboardEvent): void {

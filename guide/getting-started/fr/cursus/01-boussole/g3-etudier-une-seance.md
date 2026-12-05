@@ -29,12 +29,12 @@ appuyer dessus. Les touches restent les mêmes d'une étape à l'autre :
 
 | Touche | Fait |
 |---|---|
-| **N** / **P** | Suivant / Précédent |
+| **N** / **Maj + N** | Suivant / Précédent |
 | **1**, **2**, **3**… | les choix d'une question, ou ses trous et ses listes, dans l'ordre ; les options d'une liste ouverte |
 | **C** | Vérifier |
 | **U** | un coup de pouce |
-| **B** / **A** | Avant / Après, dans un pas à pas |
-| **W** | un autre pas à pas, quand une étape en a plusieurs : encadré, il prend **B**, **A** et ses propres touches |
+| **A** / **Maj + A** | Après / Avant, dans un pas à pas |
+| **W** | un autre pas à pas, quand une étape en a plusieurs : encadré, il prend **A**, **Maj + A** et ses propres touches |
 | **D** / **M** | les documents / les repères |
 | **R** | Partie + |
 | **T** | retour au parcours, en haut à gauche de l'étape |

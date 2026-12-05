@@ -8,15 +8,16 @@ export const RESERVED_KEYS = SHOW_KEY + Object.keys(SCROLL_KEYS).join('');
 
 /**
  * The keys of the controls every step has, always the same, so that they are learnt like the
- * face of the button: `n`ext, `p`revious, `c`heck, `u` for a nudge, `b`efore and `a`fter in a
- * step by step, `d`ocuments, `m` for the landmarks, `r`eplay, `t` back to the track. Set on a control by `data-key="<role>"`.
+ * face of the button: `n`ext, `c`heck, `u` for a nudge, `a`fter in a step by step, `d`ocuments,
+ * `m` for the landmarks, `r`eplay, `t` back to the track. Going back is the same key with Shift,
+ * written in capitals: `N` Previous, `A` Before. Set on a control by `data-key="<role>"`.
  */
 export const ROLE_KEYS = {
   next: 'n',
-  previous: 'p',
+  previous: 'N',
   check: 'c',
   nudge: 'u',
-  before: 'b',
+  before: 'A',
   after: 'a',
   documents: 'd',
   landmarks: 'm',
@@ -142,10 +143,14 @@ export function assignKeys(kinds: readonly TargetKind[]): string[] {
   return labels;
 }
 
-/** The labels that still fit what has been typed. */
+/** The labels that still fit what has been typed; a capital is the key with Shift, never the same as the letter. */
 export function matching(labels: readonly string[], typed: string): number[] {
-  const wanted = typed.toLowerCase();
-  return labels.flatMap((label, index) => (label !== '' && label.startsWith(wanted) ? [index] : []));
+  return labels.flatMap((label, index) => (label !== '' && label.startsWith(typed) ? [index] : []));
+}
+
+/** A label as it is shown: a capital, the key with Shift, as ⇧ and the letter. */
+export function shownLabel(label: string): string {
+  return label.replace(/[A-Z]/g, (letter) => '⇧' + letter);
 }
 
 /**
@@ -169,7 +174,8 @@ export function hintStep(labels: readonly string[], typed: string, key: string):
     // A scroll key keeps scrolling, even halfway through a two-key label.
     return { kind: 'pass' };
   }
-  const next = typed + key.toLowerCase();
+  // With Shift, the key comes as a capital: it is its own key, so Shift+N never goes forward.
+  const next = typed + (/^[A-Z]$/.test(key) ? key : key.toLowerCase());
   const fits = matching(labels, next);
   if (fits.length === 0) {
     // A slip after a first key starts again; a key no label starts with is not ours.
