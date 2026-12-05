@@ -527,7 +527,7 @@ a:focus-visible {
   font-size: 0.9rem;
 }
 
-/* The time of day: the browser's own clock leaves with its bars in full screen, this one stays. */
+/* The time of day, a small digital clock: the browser's own leaves with its bars in full screen, this one stays. */
 .top-clock {
   display: inline-flex;
   align-items: center;
@@ -539,6 +539,62 @@ a:focus-visible {
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+}
+
+.top-clock-face {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.5rem;
+  border-radius: 9px;
+  background: #13222f;
+  color: #e9fff6;
+  font-size: 1.05rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), inset 0 -2px 0 rgb(0 0 0 / 0.25);
+}
+
+.top-clock-colon {
+  padding: 0 0.08em 0.1em;
+  color: #40d6a2;
+  animation: clock-beat 2s steps(1) infinite;
+}
+
+@keyframes clock-beat {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.top-clock-date {
+  display: grid;
+  align-content: center;
+  gap: 0.15rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.top-clock-day {
+  font-weight: 900;
+  color: var(--text);
+}
+
+:root[data-theme='dark'] .top-clock-face {
+  background: #03070a;
+  color: #7ff0c8;
+}
+
+:root[data-theme='dark'] .top-clock-colon {
+  color: #3fbf98;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top-clock-colon {
+    animation: none;
+  }
 }
 
 /* The places of Boussole, beside its name. */
@@ -1153,8 +1209,11 @@ a:focus-visible {
   }
 
   .top-clock {
-    gap: 0.25rem;
-    padding: 0.3rem 0.45rem;
+    padding-right: 0.2rem;
+  }
+
+  .top-clock-date {
+    display: none;
   }
 }
 
