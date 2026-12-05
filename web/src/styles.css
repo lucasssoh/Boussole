@@ -522,6 +522,7 @@ a:focus-visible {
 }
 
 .top-actions {
+  margin-left: auto;
   display: flex;
   gap: 0.25rem;
   font-size: 0.9rem;
@@ -620,7 +621,6 @@ a:focus-visible {
 
 /* The learner on the right: their rank as a pill, and the streak beside it. */
 .player-stats {
-  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -692,7 +692,7 @@ a:focus-visible {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.3rem 1rem 0.3rem 0.3rem;
+  padding: 0.15rem 1rem 0.15rem 0.15rem;
   border-radius: 999px;
   border: var(--frame-width) solid transparent;
   background:
@@ -716,20 +716,31 @@ a:focus-visible {
 
 /* The emblem in a ring that fills with the level; the gauge beside fills with the division. */
 .rank-pill-emblem {
-  display: inline-flex;
+  display: grid;
   flex: none;
-  padding: 3px;
-  border-radius: 50%;
+  place-items: center;
 }
 
-.rank-pill-emblem::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(var(--level-fill) calc(var(--level) * 1turn), var(--track) 0);
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+.rank-pill-emblem > * {
+  grid-area: 1 / 1;
+}
+
+.rank-pill-ring {
+  width: 100%;
+  height: 100%;
+  rotate: -90deg;
+  overflow: visible;
+}
+
+.rank-pill-ring circle {
+  fill: none;
+  stroke: var(--track);
+  stroke-width: 2.5;
+}
+
+.rank-pill-ring .rank-pill-ring-fill {
+  stroke: var(--level-fill);
+  stroke-dasharray: calc(var(--level) * 100) 100;
 }
 
 .rank-pill-text {
@@ -789,7 +800,7 @@ a:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
-/* The points just earned: a "+N" that rises from beside the pill and fades, like a puff. */
+/* The points just earned: a "+N" that rises beside the pill and fades, like a puff. */
 .rank-pill-gain {
   position: absolute;
   z-index: 2;
@@ -801,6 +812,13 @@ a:focus-visible {
   white-space: nowrap;
   pointer-events: none;
   animation: pill-gain 1.6s ease-out forwards;
+}
+
+/* In the header, the links sit on the pill's left: the points rise from under it. */
+.player-stats .rank-pill-gain {
+  top: 100%;
+  right: 50%;
+  translate: 50% 0.4rem;
 }
 
 @keyframes pill-gain {
@@ -1207,13 +1225,6 @@ a:focus-visible {
   .player-stats .streak {
     padding: 0;
     background: none;
-  }
-
-  /* No room on its left: the points rise from under the pill. */
-  .player-stats .rank-pill-gain {
-    top: 100%;
-    right: 50%;
-    translate: 50% 0.4rem;
   }
 
   .top-bar {

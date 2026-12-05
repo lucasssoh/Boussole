@@ -48,7 +48,11 @@ const NEXT_LEVEL = 800;
     <span class="rank-pill-body">
       @if (rank) {
         @for (turn of [turns()]; track turn) {
-          <span class="rank-pill-emblem">
+          <span class="rank-pill-emblem" [style.width.px]="ringSize()" [style.height.px]="ringSize()">
+            <svg class="rank-pill-ring" viewBox="0 0 44 44" aria-hidden="true">
+              <circle cx="22" cy="22" r="20.5" pathLength="100"></circle>
+              <circle class="rank-pill-ring-fill" cx="22" cy="22" r="20.5" pathLength="100"></circle>
+            </svg>
             @if (ladder() === 'culture') {
               <app-rank-emblem [tier]="rank.tier" [division]="rank.division" [size]="emblemSize()" [formerDivision]="former()" [motion]="assembling() ? 'assemble' : 'still'" />
             } @else {
@@ -118,6 +122,8 @@ export class RankPillComponent {
     const rank = this.shown();
     return rank ? levelGauge(this.levelStart(), rank.levelSize, this.shownPoints()) : { share: 0, left: 0 };
   });
+  /** The ring around the emblem, round: as wide as the emblem is tall, and a little room. */
+  protected readonly ringSize = computed(() => Math.round(this.emblemSize() * (this.ladder() === 'culture' ? 1.25 : 1.3)) + 8);
   /** The points left before the next division, whole. */
   protected readonly divisionLeft = computed(() => {
     const rank = this.shown();
