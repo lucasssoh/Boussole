@@ -42,7 +42,7 @@ import { WalkthroughBlockComponent } from './walkthrough-block.component';
         }
         @case ('landmark') {
           <section class="frame landmark">
-            <h4 class="frame-title"><app-icon name="pin" [size]="16" /> {{ 'block.landmark' | transloco }} — <app-rich-text [text]="block.title" /></h4>
+            <h4 class="frame-title named"><span class="frame-kind"><app-icon name="pin" [size]="14" /> {{ 'block.landmark' | transloco }}</span> <app-rich-text class="frame-label" [text]="block.title" /></h4>
             <app-block-list [blocks]="block.blocks" />
             <p class="landmark-note">{{ 'landmarks.inView' | transloco }}</p>
           </section>

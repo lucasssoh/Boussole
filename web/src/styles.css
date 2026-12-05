@@ -2838,8 +2838,7 @@ a.session-card:active {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  border-color: var(--recall-line);
-  background: var(--recall-bg);
+  background: color-mix(in srgb, var(--recall-ink) 8%, transparent);
   font-weight: 700;
 }
 
@@ -3479,8 +3478,8 @@ a.session-card:active {
 /* Algorithms: numbered lines, a guide per level, keywords in bold and in colour, comments apart. */
 
 .frame.algorithm {
-  border-color: var(--code-algorithm-line);
-  background: var(--surface);
+  border-color: transparent;
+  background: color-mix(in srgb, var(--code-keyword) 7%, transparent);
 }
 
 .frame.algorithm .frame-title .frame-kind {
@@ -3715,6 +3714,23 @@ a.session-card:active {
   color: var(--muted);
 }
 
+/*
+ * In a session, frames sit on a ground of their colour, barely tinted, without a line around them,
+ * and their kind is a small word in its colour, not capitals across the width. The step by step
+ * keeps its own frame: its colours show what changes. Kept as weak as .frame, so each kind below
+ * gives its own ground.
+ */
+:where(.player) .frame {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+
+:where(.player) .frame:not(:where(.walkthrough)) > .frame-title {
+  font-size: 0.85rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
 /* A formula in a title keeps its case and spacing: x_i must not become X_I. */
 .frame-title .katex {
   text-transform: none;
@@ -3766,20 +3782,13 @@ a.session-card:active {
   color: var(--example-ink);
 }
 
-/* In an example, an algorithm is laid on a light ground of its own colour: no frame inside the frame. */
-.frame.example .frame.algorithm {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--code-keyword) 7%, transparent);
-}
-
 /* A table in an example stands in its middle: no void beside it. */
 .frame.example .table-frame {
   justify-content: center;
 }
 
 .frame.recall {
-  border-color: var(--recall-line);
-  background: var(--recall-bg);
+  background: color-mix(in srgb, var(--recall-ink) 8%, transparent);
 }
 
 .frame.recall .frame-title {
@@ -4021,17 +4030,15 @@ mark.mark-focus {
 }
 
 .frame.warning {
-  border-color: var(--partly-strong);
-  background: var(--partly-bg);
+  background: color-mix(in srgb, var(--partly-strong) 10%, transparent);
 }
 
 .frame.tip {
-  border-color: var(--correct-strong);
+  background: color-mix(in srgb, var(--correct-strong) 8%, transparent);
 }
 
 .frame.hint {
-  border-color: var(--hint-line);
-  background: var(--hint-bg);
+  background: color-mix(in srgb, var(--hint-ink) 9%, transparent);
 }
 
 .frame.hint .frame-title {
@@ -6558,10 +6565,10 @@ span.map-node.unwritten {
 }
 
 /* What does not come from the documents of the track: set apart, so it is never taken for them. */
+/* Beyond the course keeps a fine dashed edge: it says the frame leaves the course. */
 .frame.beyond {
-  border-style: dashed;
-  border-color: var(--beyond-line);
-  background: var(--beyond-bg);
+  border: 1.5px dashed var(--beyond-line);
+  background: color-mix(in srgb, var(--beyond-ink) 6%, transparent);
 }
 
 .frame.beyond .frame-title {
@@ -6612,14 +6619,13 @@ span.map-node.unwritten {
 /* Landmarks: what the track keeps coming back to, kept in view beside the steps */
 
 .frame.landmark {
-  border-color: var(--how-to-line);
-  background: var(--how-to-bg);
+  background: color-mix(in srgb, var(--how-to-strong) 8%, transparent);
 }
 
-.frame.landmark .frame-title {
-  display: flex;
+.frame.landmark > .frame-title .frame-kind {
+  display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.25rem;
   color: var(--how-to-ink);
 }
 
