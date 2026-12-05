@@ -3,6 +3,7 @@ export const EN = {
   app: {
     loading: 'Loading',
     home: 'Tracks',
+    clock: 'Time: {{time}}',
     unreachable: 'Boussole cannot reach its server. Run boussole open to start it.',
   },
   home: {

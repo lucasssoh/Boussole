@@ -11,10 +11,11 @@ import { ServerSettingsService } from './core/server-settings.service';
 import { StatsService } from './core/stats.service';
 import { SettingsDrawerComponent } from './core/settings-drawer.component';
 import { KeyHintsComponent } from './shared/key-hints.component';
+import { ClockComponent } from './shared/clock.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoPipe, SettingsDrawerComponent, RankPillComponent, PromotionComponent, KeyHintsComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoPipe, SettingsDrawerComponent, ClockComponent, RankPillComponent, PromotionComponent, KeyHintsComponent],
   template: `
     <header class="top-bar">
       <a class="brand" routerLink="/">
@@ -36,6 +37,7 @@ import { KeyHintsComponent } from './shared/key-hints.component';
         </a>
       }
       <div class="top-actions">
+        <app-clock />
         <app-settings-drawer />
       </div>
     </header>

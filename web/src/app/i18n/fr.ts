@@ -5,6 +5,7 @@ export const FR: Translations = {
   app: {
     loading: 'Chargement',
     home: 'Parcours',
+    clock: 'Heure : {{time}}',
     unreachable: 'Boussole ne joint pas son serveur. Lance boussole open pour le démarrer.',
   },
   home: {

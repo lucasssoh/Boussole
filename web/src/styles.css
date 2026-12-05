@@ -527,6 +527,20 @@ a:focus-visible {
   font-size: 0.9rem;
 }
 
+/* The time of day: the browser's own clock leaves with its bars in full screen, this one stays. */
+.top-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
 /* The places of Boussole, beside its name. */
 .top-links {
   display: flex;
@@ -1137,10 +1151,18 @@ a:focus-visible {
   .top-links a {
     padding: 0.35rem 0.5rem;
   }
+
+  .top-clock {
+    gap: 0.25rem;
+    padding: 0.3rem 0.45rem;
+  }
 }
 
-/* A narrow phone: the emblem alone, its gauge beneath. */
+/* A narrow phone: the emblem alone, its gauge beneath. The header has no room for the clock. */
 @media (max-width: 480px) {
+  .top-clock {
+    display: none;
+  }
   .player-stats .rank-pill-body {
     flex-direction: column;
     gap: 0.2rem;

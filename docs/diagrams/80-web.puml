@@ -137,6 +137,7 @@ package "shared" {
   class SelectionPillsDirective <<the text selected in a lesson or a document, drawn as yellow pills>>
   class "selection-pills.ts" as SelectionPills <<the lines of a selection, cut to what is shown, as pills>>
   class KeyHintsComponent <<the key of each control of the step (main.session only); none while typing>>
+  class ClockComponent <<the time of day in the header, kept in full screen>>
   class "key-hints.ts" as KeyHints <<a key per role (data-key): n p c u b a d m r t; parts 1 2 3…; w frames a step by step, its own keys inside; other letters; never f h j k l>>
   class IconComponent <<SVG icons, no emoji>> {
     +iconSvg(name) : string
