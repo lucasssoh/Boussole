@@ -3,13 +3,13 @@
 # Boussole
 
 Turn your own course documents into a real course — lessons, quizzes, exercises checked as you
-go, hints in tiers, videos and PDFs beside the text — and plan when to study it. Everything runs
-on your machine.
+go, nudges one at a time, explanations that unroll move by move, videos and PDFs beside the
+text — and plan when to study it. Everything runs on your machine.
 
 > Status: the course format, the agent skills and the session player work. Planning and
 > reminders come next. See the [roadmap](ARCHITECTURE.md#11-roadmap).
 
-![A lesson in Boussole, on a laptop and a phone](docs/screenshots/hero.png)
+![A step by step explanation in Boussole on a laptop by day, and a question answered on a phone at night](docs/screenshots/hero.png)
 
 ## The spirit of Boussole
 
@@ -110,7 +110,7 @@ Boussole is still being built. You can simply use it, follow how it evolves, or 
 when you have something to bring. The methods, the technical choices and the courses are not set
 in stone: they are there to be used, discussed and, when needed, questioned.
 
-![The map of a track, on a laptop and a phone](docs/screenshots/map.png)
+![The map of a track, on a laptop by day and on a phone at night](docs/screenshots/map.png)
 
 ## How it works
 
@@ -120,8 +120,9 @@ in stone: they are there to be used, discussed and, when needed, questioned.
 3. Ask your agent (Claude Code, Codex, Gemini CLI…) to build the course. It proposes a syllabus,
    you approve it, it writes the sessions in the [Boussole format](docs/FORMAT.md) and checks
    them with `boussole validate`.
-4. `boussole open <folder>` and study in your browser: quizzes and exercises are checked as you
-   answer, hints come one at a time, videos and your PDFs open beside the text.
+4. `boussole open <folder>` and study in your browser, by day or at night, with the mouse or
+   from the keyboard: quizzes and exercises are checked as you answer, nudges come one at a
+   time, explanations unroll one move at a time, and videos and your PDFs open beside the text.
 
 No documents? `boussole new "Python" --goal "automate my work"` creates an empty track; your
 agent asks what you want to learn, finds open sources, cites each one, and proposes a plan.
