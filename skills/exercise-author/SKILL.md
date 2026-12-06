@@ -46,6 +46,12 @@ by itself.
 - **Set the context first**: one sentence on the situation and what is being looked for
   (« On cherche une liste de tâches où LS fait aussi mal que possible »), before any value. The
   learner should know what kind of problem this is before reading its numbers.
+- **Never point outside the exercise**: no « l'exemple », « ce schéma », « la même machine »,
+  « la table ci-dessus », « l'exercice précédent ». In a quick review there is nothing above.
+  Copy into the statement what the question needs: the table, the definition (`PAIR = …`), the
+  roles of the tapes, in a sentence or two when the details do not matter, whole when the
+  learner has to run it. A question asked about a machine of the course names it and describes
+  it.
 - **Give the whole setup**: every value, in the units of the course, and every rule the answer
   depends on (the order of a list, how ties are broken, where to start, what is given and what
   is to be found). When the answer follows from a construction of the course, the statement

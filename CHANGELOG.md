@@ -9,6 +9,9 @@ minor release may break things and says so.
 ### Fixed
 - **Maths in every title:** the caption of a graph, a video, a document, a web page or a project, and the title of the side panel, now show their maths like the titles of examples and algorithms already did; a `]` inside the maths of a title (`$[0, 1]$`) no longer cuts it short. Agents are now told to write maths in a title between dollars, never `a^n` left bare.
 
+### Changed
+- **Questions that stand alone:** agents are now told never to send you back to « the example », « this diagram » or « the table above » in a question: a question comes back alone in a quick review, so it carries the table, the definition or the description it needs.
+
 ## 0.9.0 (December 6 2026)
 
 ### Added
