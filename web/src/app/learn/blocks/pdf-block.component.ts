@@ -2,13 +2,14 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { IconComponent } from '../../shared/icon.component';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { PdfBlockView } from '../../core/api';
+import { RichTextComponent } from '../../shared/rich-text.component';
 import { LearnFacade } from '../learn.facade';
 import { panelKey, sourcePanel } from '../session-documents';
 
 /** A page of the learner's documents, opened beside the text. */
 @Component({
   selector: 'app-pdf-block',
-  imports: [IconComponent, TranslocoPipe],
+  imports: [RichTextComponent, IconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button type="button" class="media-card pdf" [class.active]="active()" (click)="open()">
@@ -20,7 +21,7 @@ import { panelKey, sourcePanel } from '../session-documents';
             · {{ 'block.page' | transloco: { page: pdf().page } }}
           }
         </span>
-        <span>{{ pdf().label || pdf().path }}</span>
+        <app-rich-text [text]="pdf().label || pdf().path" />
       </span>
     </button>
   `,

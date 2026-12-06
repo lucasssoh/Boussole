@@ -27,6 +27,8 @@ written_by:
 
 - A block and a line start **at the first column**.
 - The label `[…]` and the attributes `{…}` are optional, depending on the directive.
+- A label is written like a title: maths `$…$`, **bold** and `code` show in every directive,
+  even with brackets inside the maths: `:::example[On $[0, 1]$]`.
 - Names are lowercase English words, whatever the language of the track: `:::example`.
 - In a code block, nothing is a directive: that is how this track shows them to you.
 
@@ -96,6 +98,24 @@ Check the name, then each attribute: written once, with no spaces around `=`.
 :::solution
 **`::::exercise{#s1-a2 type=text}`**: the English name, the identifier as the short `#`, then
 `type=text`.
+:::
+::::
+
+::::mcq{#f4-a4}
+An algorithm accepts the words $a^nb^nc^n$. Which title shows the exponents as maths?
+
+- [x] `:::algorithm[Accept $a^nb^nc^n$]`
+- [ ] `:::algorithm[Accept a^n b^n c^n]`
+  > Without dollars, the label stays text: the learner reads `a^n`.
+- [ ] `:::algorithm[Accept]` then `$a^nb^nc^n$` on the first line
+  > The first line is a step of the algorithm, not its title.
+
+:::hint
+A label is written like the title of a section.
+:::
+
+:::solution
+**`:::algorithm[Accept $a^nb^nc^n$]`**: maths between dollars, as anywhere in the text.
 :::
 ::::
 

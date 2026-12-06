@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
  */
 final class InlineDirectiveScanner {
 
-    private static final Pattern INLINE = Pattern.compile("(?<![\\w:]):(term|pdf|link|mark)\\[([^\\]]*)](?:\\{([^}]*)})?");
+    private static final Pattern INLINE = Pattern.compile("(?<![\\w:]):(term|pdf|link|mark)\\[((?:\\$[^$]*\\$|[^\\]$]|\\$(?![^$]*\\$))*)](?:\\{([^}]*)})?");
     private static final Pattern CODE_SPAN = Pattern.compile("(`+)[^`]*?\\1");
 
     private final ParseContext context;

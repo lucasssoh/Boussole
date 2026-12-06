@@ -51,11 +51,11 @@ import { LandmarksPanelComponent } from './landmarks-panel.component';
                     (click)="learn.panel.set({ kind: 'documents' })"><app-icon name="arrow-left" /></button>
             <button type="button" class="quiet panel-switch" [attr.aria-expanded]="listOpen()" [title]="'documents.switch' | transloco"
                     (click)="listOpen.set(!listOpen())">
-              <span class="panel-title">{{ panel.label }}</span>
+              <app-rich-text class="panel-title" [text]="panel.label" />
               <app-icon [name]="listOpen() ? 'chevron-up' : 'chevron-down'" />
             </button>
           } @else {
-            <span class="panel-title">{{ panel.label }}</span>
+            <app-rich-text class="panel-title" [text]="panel.label" />
           }
           @if (newTabUrl(); as url) {
             <a [href]="url" target="_blank" rel="noopener">{{ 'panel.newTab' | transloco }}</a>
@@ -76,7 +76,7 @@ import { LandmarksPanelComponent } from './landmarks-panel.component';
               } @else {
                 <div class="panel-card">
                   <app-icon name="globe" [size]="40" />
-                  <strong>{{ preview.title ?? panel.label }}</strong>
+                  <strong>@if (preview.title) { {{ preview.title }} } @else { <app-rich-text [text]="panel.label" /> }</strong>
                   <span class="panel-host">{{ host(panel.url) }}</span>
                   @if (references.openedApart() === panel.url) {
                     <p>{{ 'panel.webApart' | transloco }}</p>
@@ -100,7 +100,7 @@ import { LandmarksPanelComponent } from './landmarks-panel.component';
           } @else if (panel.kind === 'pdf' && noPdf() === panel.path) {
             <div class="panel-card">
               <app-icon name="document" [size]="40" />
-              <strong>{{ panel.label }}</strong>
+              <strong><app-rich-text [text]="panel.label" /></strong>
               <p>{{ 'panel.officeMissing' | transloco }}</p>
               <a class="button primary" [href]="learn.fileUrl(panel.path) + '?original'" download>
                 {{ 'panel.download' | transloco }} <app-icon name="arrow-right" />

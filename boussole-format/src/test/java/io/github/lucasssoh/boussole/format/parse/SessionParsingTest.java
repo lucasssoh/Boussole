@@ -486,6 +486,14 @@ class SessionParsingTest {
         }
 
         @Test
+        void itsTitleMayHoldMathsWithBrackets() {
+            SessionContent session = parse(":::algorithm[Accepter $a^n b^n$ sur $[0, n]$]\nrefuser\n:::\n");
+
+            assertThat(diagnostics.list()).isEmpty();
+            assertThat(((AlgorithmBlock) session.blocks().findFirst().orElseThrow()).label()).isEqualTo("Accepter $a^n b^n$ sur $[0, n]$");
+        }
+
+        @Test
         void aTabIsOneLevelLikeFourSpaces() {
             SessionContent session = parse(":::algorithm\ntant que $x > 0$ faire\n\t$x \\gets x - 1$\n:::\n");
 

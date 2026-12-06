@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { IconComponent } from '../../shared/icon.component';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { VideoBlockView } from '../../core/api';
+import { RichTextComponent } from '../../shared/rich-text.component';
 import { LearnFacade } from '../learn.facade';
 
 /**
@@ -10,7 +11,7 @@ import { LearnFacade } from '../learn.facade';
  */
 @Component({
   selector: 'app-video-block',
-  imports: [IconComponent, TranslocoPipe],
+  imports: [RichTextComponent, IconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button type="button" class="media-card" [class.active]="active()" (click)="open()">
@@ -21,7 +22,7 @@ import { LearnFacade } from '../learn.facade';
       }
       <span class="media-text">
         <span class="media-action"><app-icon name="play" /> {{ 'block.watch' | transloco }}{{ segment() }}</span>
-        <span>{{ video().label }}</span>
+        <app-rich-text [text]="video().label" />
       </span>
     </button>
   `,

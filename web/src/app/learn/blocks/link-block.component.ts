@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LinkBlockView } from '../../core/api';
+import { RichTextComponent } from '../../shared/rich-text.component';
 import { IconComponent } from '../../shared/icon.component';
 import { LearnFacade } from '../learn.facade';
 import { WebReferences } from '../web-references';
@@ -8,14 +9,14 @@ import { WebReferences } from '../web-references';
 /** A web page cited by the course: documentation, an article, a reference, opened beside the text. */
 @Component({
   selector: 'app-link-block',
-  imports: [IconComponent, TranslocoPipe],
+  imports: [RichTextComponent, IconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button type="button" class="media-card" [class.active]="active()" (click)="open()">
       <span class="media-picture web-picture"><app-icon name="globe" [size]="32" /></span>
       <span class="media-text">
         <span class="media-action"><app-icon name="globe" /> {{ 'block.visit' | transloco }} · {{ host() }}</span>
-        <span>{{ link().label }}</span>
+        <app-rich-text [text]="link().label" />
       </span>
     </button>
   `,

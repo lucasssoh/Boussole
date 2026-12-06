@@ -29,6 +29,12 @@ describe('MarkdownRenderer', () => {
     expect(html).toContain('<mark class="mark mark-out">');
   });
 
+  it('keeps a ] inside the maths of a label', () => {
+    const html = renderer.render('Voir :pdf[le cas $[0, 1]$]{src=oc08.pdf page=4}.', context);
+    expect(html).toContain('data-pdf-src="oc08.pdf"');
+    expect(html).toMatch(/<span class="pdf-label">le cas <span class="katex">/);
+  });
+
   it('marks the gaps of a fill exercise', () => {
     expect(renderer.render('La contrainte [[1]] est lâche.', { ...context, gaps: true })).toContain('<span class="gap" data-gap="1"></span>');
   });

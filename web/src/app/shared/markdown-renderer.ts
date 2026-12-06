@@ -12,7 +12,8 @@ export interface MarkdownContext {
   gaps?: boolean;
 }
 
-const DIRECTIVE = /^:(term|pdf|link|mark)\[([^\]\n]*)\](?:\{([^}\n]*)\})?/;
+/** A label may hold maths: a ] inside $…$ does not end it. */
+const DIRECTIVE = /^:(term|pdf|link|mark)\[((?:\$[^$\n]*\$|[^\]$\n]|\$(?![^$\n]*\$))*)\](?:\{([^}\n]*)\})?/;
 /** What a :mark says about its text: the pivot, what leaves or is struck out, what enters or is new, where to look. */
 const MARKS = ['pivot', 'out', 'in', 'focus'];
 const GAP = /^\[\[(\d+)\]\]/;

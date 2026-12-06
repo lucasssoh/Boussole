@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { GraphBlockView } from '../../core/api';
+import { RichTextComponent } from '../../shared/rich-text.component';
 import { drawGraph } from './graph-drawing';
 
 let drawn = 0;
@@ -10,6 +11,7 @@ let drawn = 0;
  */
 @Component({
   selector: 'app-graph-block',
+  imports: [RichTextComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let drawing = picture();
@@ -43,7 +45,7 @@ let drawn = 0;
         }
       </svg>
       @if (graph().label) {
-        <figcaption>{{ graph().label }}</figcaption>
+        <figcaption><app-rich-text [text]="graph().label" /></figcaption>
       }
     </figure>
   `,

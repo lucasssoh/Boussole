@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ProjectBlockView } from '../../core/api';
+import { RichTextComponent } from '../../shared/rich-text.component';
 import { IconComponent } from '../../shared/icon.component';
 import { LearnFacade } from '../learn.facade';
 import { projectCommand } from './project-command';
@@ -11,14 +12,14 @@ import { projectCommand } from './project-command';
  */
 @Component({
   selector: 'app-project-block',
-  imports: [IconComponent, TranslocoPipe],
+  imports: [RichTextComponent, IconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="project-card">
       <span class="project-picture"><app-icon name="folder" [size]="28" /></span>
       <div class="project-text">
         <span class="media-action">{{ 'block.project' | transloco }}</span>
-        <span class="project-label">{{ project().label }}</span>
+        <app-rich-text class="project-label" [text]="project().label" />
         <div class="project-command">
           <code>{{ command() }}</code>
           <button type="button" class="quiet" [class.copied]="copied()" (click)="copy()">

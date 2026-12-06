@@ -27,6 +27,8 @@ written_by:
 
 - Un bloc et une ligne commencent **à la première colonne**.
 - L'étiquette `[…]` et les attributs `{…}` sont facultatifs, selon la directive.
+- Une étiquette s'écrit comme un titre : maths `$…$`, **gras** et `code` s'affichent dans toutes les
+  directives, même avec des crochets dans les maths : `:::example[Sur $[0, 1]$]`.
 - Les noms sont des mots anglais en minuscules, quelle que soit la langue du parcours :
   `:::example`, jamais `:::exemple`.
 - Dans un bloc de code, rien n'est une directive : c'est ainsi que ce parcours te les montre.
@@ -97,6 +99,24 @@ Vérifie le nom, puis chaque attribut : écrit une seule fois, sans espace autou
 :::solution
 **`::::exercise{#s1-a2 type=text}`** : le nom anglais, l'identifiant en raccourci `#`, puis
 `type=text`.
+:::
+::::
+
+::::mcq{#f4-a4}
+Un algorithme accepte les mots $a^nb^nc^n$. Quel titre affiche les exposants en maths ?
+
+- [x] `:::algorithm[Accepter $a^nb^nc^n$]`
+- [ ] `:::algorithm[Accepter a^n b^n c^n]`
+  > Sans dollars, l'étiquette reste du texte : l'apprenant lit `a^n`.
+- [ ] `:::algorithm[Accepter]` puis `$a^nb^nc^n$` en première ligne
+  > La première ligne est un pas de l'algorithme, pas son titre.
+
+:::hint
+Une étiquette s'écrit comme le titre d'une section.
+:::
+
+:::solution
+**`:::algorithm[Accepter $a^nb^nc^n$]`** : les maths entre dollars, comme partout dans le texte.
 :::
 ::::
 

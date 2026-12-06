@@ -295,6 +295,9 @@ each answer and the correction right after it.
 
 - Container and leaf directives sit on their own line, starting at its first column. Inside
   fenced code, nothing is a directive.
+- A label is a line of text like a title: it may hold `$…$` maths, emphasis and `code`, in every
+  directive (`:::algorithm[Accepter $a^nb^nc^n$ avec deux bandes]`). A `]` inside the maths does
+  not end it: `:::example[Sur $[0, 1]$]`. Only the nodes and edges of a `graph` stay plain text.
 - Attributes: `{key=value key2="value with spaces" #id}`; `#x` is short for `id=x`; a bare
   `key` means `key=true`. Each attribute is given once.
 - A container inside another one uses **more colons on the outside**, one more per level, and
@@ -447,7 +450,8 @@ One line per node or edge, blank lines ignored:
   (a node linked to all the others, in a graph of four nodes or more, goes in the middle of them);
   `row` from left to right; `layers` in columns by distance from the first node, following the
   arrows. With `@`, every node gives its place, and no two share one.
-- Labels are plain text: no `$…$`; write `x₁`, `≤`, `∞` with Unicode.
+- Node and edge labels are plain text: no `$…$`; write `x₁`, `≤`, `∞` with Unicode. The caption
+  of the graph may hold maths, like any label.
 - No edge from a node to itself (a loop is not drawn). Above 12 nodes a graph no longer reads at
   a glance (`P011`): split it, or use an image.
 

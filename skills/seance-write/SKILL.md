@@ -118,6 +118,9 @@ session should be split, and propose how.
     it comes from: « de culture générale », or its `:link`. Never mix it into the text drawn from
     the documents: the learner must always know what the teacher said and what was added;
   - the `:::solution` of an exercise points to the page that gives its method.
+- **Maths in a title is maths**: the label of any directive takes `$…$` like the text
+  (`:::algorithm[Accepter $a^nb^nc^n$ avec deux bandes]`, `:::example[Sur $[0, 1]$]`); never
+  `a^n` left bare, which the learner reads as written. Only graph nodes and edges stay Unicode.
 - **Draw when a picture helps**: a network, a path, a flow, a tree or a state machine is a
   `:::graph` (`docs/FORMAT.md` §5.5): nodes and edges as lines of text, `!` on what matters,
   checked by `boussole validate`. A flowchart or a sequence is a `mermaid` block. Keep each to a

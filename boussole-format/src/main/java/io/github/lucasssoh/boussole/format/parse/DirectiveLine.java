@@ -6,11 +6,12 @@ import java.util.regex.Pattern;
 
 /**
  * The opening line of a directive, {@code :::name[label]{attributes}} or
- * {@code ::name[label]{attributes}}, with its attributes still unread.
+ * {@code ::name[label]{attributes}}, with its attributes still unread. A label may hold maths,
+ * and a {@code ]} inside {@code $…$} does not end it ({@code [Sur $[0, 1]$]}).
  */
 public record DirectiveLine(String name, String label, String attributes, int colons) {
 
-    private static final String BODY = "([a-z][a-z-]*)(?:\\[([^\\]]*)\\])?(?:\\{([^}]*)\\})?\\s*";
+    private static final String BODY = "([a-z][a-z-]*)(?:\\[((?:\\$[^$]*\\$|[^\\]$]|\\$(?![^$]*\\$))*)\\])?(?:\\{([^}]*)\\})?\\s*";
     private static final Pattern CONTAINER = Pattern.compile("(:{3,})" + BODY);
     private static final Pattern LEAF = Pattern.compile("(::)" + BODY);
     private static final Pattern CLOSING = Pattern.compile("(:{3,})\\s*");
