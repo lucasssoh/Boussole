@@ -4,7 +4,7 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 also get a code name, minor ones their date; patch releases have neither. Until `1.0.0`, a
 minor release may break things and says so.
 
-## Unreleased
+## 0.9.0 (December 6 2026)
 
 ### Added
 - **The time in full screen:** the header now shows the time of day, as a small digital clock with the day and the date, on the left beside the links, so that you can keep an eye on it without leaving full screen.
