@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { MarkdownRenderer, literalStars } from './markdown-renderer';
+import { displayMathsOnItsLine, MarkdownRenderer, literalStars } from './markdown-renderer';
 
 describe('MarkdownRenderer', () => {
   const context = { base: '/api/subjects/oc/files/cursus/03-dualite/' };
@@ -80,5 +80,15 @@ describe('literalStars', () => {
 
   it('leaves maths and code as they are', () => {
     expect(literalStars('$a^*b$ or `p*q` or a*')).toBe('$a^*b$ or `p*q` or a\\*');
+  });
+
+  it('renders a display formula followed by text on the same line, and the text after it', () => {
+    const html = new MarkdownRenderer().render('Du coup :\n\n$$C \\le \\frac{L}{m}$$ et comme $p \\le 1$, fin.', {} as never);
+    expect(html).not.toContain('katex-error');
+    expect(html).toContain('et comme');
+  });
+
+  it('leaves a code fence as written', () => {
+    expect(displayMathsOnItsLine('```\n$$a$$ b\n```')).toBe('```\n$$a$$ b\n```');
   });
 });

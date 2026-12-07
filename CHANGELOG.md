@@ -10,6 +10,7 @@ minor release may break things and says so.
 - **Asking the Aside:** you write in one box, with *Step by step* and the send button on one line beneath your text. When you send a question, it rises to the top of the conversation and the answer starts just below it, its first lines in view however long it gets.
 
 ### Fixed
+- **Formulas followed by text:** a formula on its own display line followed by text on the same line (`$$…$$ et comme…`) no longer turns the rest of the paragraph into red code: the text goes on below the formula. This was most visible in the answers of the Aside.
 - **Blanks named as you see them:** the Aside now speaks of « blank 4 » (« le trou 4 »), never of `[[4]]`, the mark the course file uses for a blank; and it never gives the value of a blank you have not filled yet, even one it works out itself.
 
 ## 1.0.0 « Aparté »

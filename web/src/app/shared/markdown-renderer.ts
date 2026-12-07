@@ -30,7 +30,7 @@ export class MarkdownRenderer {
   private readonly markdown = createMarkdown();
 
   render(source: string, context: MarkdownContext): string {
-    return this.markdown.render(source, { ...context });
+    return this.markdown.render(displayMathsOnItsLine(source), { ...context });
   }
 
   /** One line of Markdown, without a paragraph around it: a title, a goal, a choice of an MCQ. */
@@ -193,4 +193,21 @@ function renderFences(markdown: MarkdownIt): void {
 export function literalStars(source: string): string {
   return source.replace(/(\$\$[^$]*\$\$|\$[^$]*\$|`[^`]*`)|([*_])/g, (whole, kept: string | undefined, star: string | undefined) =>
     kept !== undefined ? kept : `\\${star}`);
+}
+
+/**
+ * A line that starts with a display formula and goes on with text (`$$x$$ et comme…`): KaTeX
+ * would read everything to the end of the text as the formula and show it in red. The text
+ * after the formula moves to the next line, where it reads as it was meant.
+ */
+export function displayMathsOnItsLine(source: string): string {
+  let fenced = false;
+  return source.split('\n').map((line) => {
+    if (/^\s*(```|~~~)/.test(line)) {
+      fenced = !fenced;
+      return line;
+    }
+    const found = fenced ? null : /^(\s*)(\$\$[^$]+\$\$)[ \t]*(\S.*)$/.exec(line);
+    return found ? `${found[1]}${found[2]}\n${found[1]}${found[3]}` : line;
+  }).join('\n');
 }

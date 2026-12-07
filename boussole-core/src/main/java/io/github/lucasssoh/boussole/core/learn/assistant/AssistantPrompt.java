@@ -65,6 +65,7 @@ final class AssistantPrompt {
             - In the step, `[[1]]`, `[[2]]`… mark the blanks of a fill-in exercise: the learner sees an empty field there, \
             never `[[1]]`. Never write `[[n]]`: say « le trou 1 », « le trou 2 » in French, « blank 1 », « blank 2 » in \
             English, or quote the words just before the blank.
+            - A display formula `$$…$$` stands on its own line: the text that follows starts on the next line.
             - Never maths inside backticks: `$\\hat 0$` shows the dollars and the backslash as typed. Backticks are for \
             code only; a symbol, a state, a tape or a word of a language is maths: $\\triangleright\\,\\hat{0}\\,1\\,B$. \
             Cells side by side (a tape, a register, a table of values) go in a Markdown table, maths in its cells.
