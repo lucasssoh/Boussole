@@ -9,6 +9,7 @@ title web/ — the Angular interface
 
 package "core" {
   class BoussoleApi <<service>>
+  class ServerEventReader <<server-sent events, read from pieces of a stream>>
   class boussoleHeaderInterceptor <<interceptor>>
   class LanguageService <<service>>
   class ThemeService <<service>>
@@ -225,7 +226,8 @@ AssistantPanelComponent --> BlockListComponent : answers
 AssistantPanelComponent --> AssistantPracticeComponent
 AssistantPanelComponent ..> AssistantService
 AssistantPanelComponent --> AssistantSettingsComponent : its settings, in place of the conversation
-AssistantService ..> BoussoleApi : ask, settings
+AssistantService ..> BoussoleApi : ask (streamed, aborted when the conversation goes), settings
+BoussoleApi ..> ServerEventReader : the phases, the tokens, the answer
 AssistantSettingsComponent ..> AssistantService
 LandmarksPanelComponent --> BlockListComponent
 LandmarksPanelComponent ..> PinnedLandmarks

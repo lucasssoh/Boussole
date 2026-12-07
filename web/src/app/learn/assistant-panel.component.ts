@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AssistantService } from '../core/assistant.service';
 import { formatTokens, usageShare } from '../core/assistant';
+import { waitCounts } from '../core/assistant-stream';
 import { LanguageService } from '../core/language.service';
 import { AssistantSettingsComponent } from '../core/assistant-settings.component';
 import { IconComponent } from '../shared/icon.component';
@@ -35,16 +36,21 @@ import { LearnFacade } from './learn.facade';
           } @else if (turn.role === 'learner') {
             <p class="aside-ask">{{ turn.text }}</p>
           } @else {
-            <div class="aside-answer">
+            <div class="aside-answer" [class.fresh]="$last">
               <app-block-list [blocks]="turn.blocks" />
               @if (turn.practice; as practice) {
-                <app-assistant-practice [practice]="practice" (picked)="aside.pick($index, $event)" (checked)="check($index)" [keepAtIt]="aside.keepAtIt()" (explain)="explain($index)" (verify)="verify($index)" (moveOn)="moveOn($index)" />
+                <app-assistant-practice [style.--i]="turn.blocks.length" [practice]="practice" (picked)="aside.pick($index, $event)" (checked)="check($index)" [keepAtIt]="aside.keepAtIt()" (explain)="explain($index)" (verify)="verify($index)" (moveOn)="moveOn($index)" />
               }
             </div>
           }
         }
         @if (aside.busy()) {
-          <p class="aside-wait" role="status"><span class="aside-dots" aria-hidden="true"></span> {{ (waitingSteps() ? 'assistant.writingSteps' : 'assistant.writing') | transloco }}</p>
+          <!-- Only the verb is a live region: a phase is told, not every second. -->
+          <p class="aside-wait">
+            <span class="aside-spinner" aria-hidden="true"></span>
+            <span class="aside-verb" role="status">{{ phaseKey() | transloco }}</span>
+            <span class="aside-wait-counts">{{ countsText() }}</span>
+          </p>
         }
         @if (aside.problem(); as problem) {
           <div class="aside-problem" role="alert">
@@ -127,11 +133,45 @@ export class AssistantPanelComponent {
   });
   protected readonly share = computed(() => usageShare(this.aside.usedToday(), this.aside.dailyLimit()));
 
+  /** The clock of the waiting line, ticking each second while a question is with the model. */
+  private readonly now = signal(Date.now());
+  protected readonly phaseKey = computed(() => {
+    switch (this.aside.wait()?.phase ?? 'reading') {
+      case 'reading':
+        return 'assistant.reading';
+      case 'writing':
+        return this.waitingSteps() ? 'assistant.writingSteps' : 'assistant.writing';
+      case 'checking':
+        return 'assistant.checking';
+      case 'fixing':
+        return 'assistant.fixing';
+    }
+  });
+  protected readonly countsText = computed(() => {
+    const wait = this.aside.wait();
+    if (!wait) {
+      return '';
+    }
+    const counts = waitCounts(this.now() - wait.since, wait.tokens, this.language.current());
+    return counts.tokens === null
+      ? this.transloco.translate('assistant.waitSeconds', { seconds: counts.seconds })
+      : this.transloco.translate('assistant.waitTokens', { seconds: counts.seconds, tokens: counts.tokens });
+  });
+
   constructor() {
     if (this.aside.settings() === null) {
       void this.aside.load();
     }
     afterNextRender(() => this.field()?.nativeElement.focus());
+    let ticking: ReturnType<typeof setInterval> | undefined;
+    effect(() => {
+      clearInterval(ticking);
+      if (this.aside.busy()) {
+        this.now.set(Date.now());
+        ticking = setInterval(() => this.now.set(Date.now()), 1000);
+      }
+    });
+    inject(DestroyRef).onDestroy(() => clearInterval(ticking));
     effect(() => {
       // The newest answer shows from its first line; a question or the wait, at the bottom.
       const turns = this.aside.turns();

@@ -6,6 +6,14 @@ import { PracticeAttempt } from './api';
 import { storedText, storedValue, storeValue } from './local-preferences';
 import { LanguageService } from './language.service';
 import { Practice, Turn, attemptOf, recentHistory, stepAfterCheck } from './assistant';
+import { AssistantPhase } from './assistant-stream';
+
+/** Where the question with the model is: since when it was sent, the phase the server said, the tokens written so far. */
+export interface AssistantWait {
+  since: number;
+  phase: AssistantPhase | null;
+  tokens: number | null;
+}
 
 /** Why the last question got no answer. */
 export type AssistantProblem = { kind: 'not-configured' } | { kind: 'provider'; message: string } | { kind: 'unreachable' };
@@ -24,6 +32,8 @@ export class AssistantService {
   readonly turns = signal<Turn[]>([]);
   /** A question is with the model. */
   readonly busy = signal(false);
+  /** While busy: what the server says it is doing. */
+  readonly wait = signal<AssistantWait | null>(null);
   /** The settings of the Aside are shown in its panel, in place of the conversation. */
   readonly settingsShown = signal(false);
   readonly problem = signal<AssistantProblem | null>(null);
@@ -45,6 +55,8 @@ export class AssistantService {
 
   private conversation = '';
   private lastAsk: { question: string; steps: boolean; attempt: PracticeAttempt | null } | null = null;
+  /** Stops the answer on its way when the conversation goes. */
+  private stream: AbortController | null = null;
 
   constructor() {
     effect(() => storeValue('asideKeepAtIt', this.keepAtIt() ? 'on' : 'off'));
@@ -167,17 +179,24 @@ export class AssistantService {
     const { question, steps: stepByStep, attempt } = this.lastAsk!;
     const key = this.conversation;
     const turns = this.turns();
+    const stream = new AbortController();
+    this.stream = stream;
     this.busy.set(true);
+    this.wait.set({ since: Date.now(), phase: null, tokens: null });
     this.problem.set(null);
     try {
-      const answer = await this.api.askAssistant(subject, session, {
+      const answer = await this.api.askAssistantStreamed(subject, session, {
         screen,
         question,
         stepByStep,
         history: recentHistory(turns.slice(0, -1)),
         practiceAttempt: attempt,
-      }, this.trackLanguage(subject));
-      if (key !== this.conversation) {
+      }, this.trackLanguage(subject), (step) => {
+        if (this.stream === stream) {
+          this.wait.update((wait) => wait && ('phase' in step ? { ...wait, phase: step.phase } : { ...wait, tokens: step.tokens }));
+        }
+      }, stream.signal);
+      if (key !== this.conversation || stream.signal.aborted) {
         return;
       }
       const practice: Practice | null = answer.practice ? { question: answer.practice, picked: [], checked: false, closed: false } : null;
@@ -188,12 +207,14 @@ export class AssistantService {
       }
       this.limited.set(answer.limitReached);
     } catch (error) {
-      if (key === this.conversation) {
+      if (key === this.conversation && !stream.signal.aborted) {
         this.problem.set(problemOf(error));
       }
     } finally {
-      if (key === this.conversation) {
+      if (this.stream === stream) {
+        this.stream = null;
         this.busy.set(false);
+        this.wait.set(null);
       }
     }
   }
@@ -212,8 +233,11 @@ export class AssistantService {
   }
 
   private reset(): void {
+    this.stream?.abort();
+    this.stream = null;
     this.turns.set([]);
     this.busy.set(false);
+    this.wait.set(null);
     this.problem.set(null);
   }
 }

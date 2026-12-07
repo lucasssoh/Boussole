@@ -37,19 +37,25 @@ Le nom : *Aparté* en français, *Aside* en anglais.
     tous les parcours ensemble ; une fois atteinte, le modèle n'est pas appelé. Seuls les tokens
     du jour sont gardés (table `assistant_usage`, migration V6) : ni questions, ni réponses, ni
     QCM. Un pas à pas demande `strong_model` quand il est réglé.
-- **Adaptateurs** : un seul client, compatible OpenAI (`POST {baseUrl}/chat/completions`, non
-  streamé, 60 s), avec les fournisseurs `openrouter`, `opencode-zen`, `ollama`, `lmstudio` et
+- **Adaptateurs** : un seul client, compatible OpenAI (`POST {baseUrl}/chat/completions`,
+  streamé, 60 s de silence au plus), avec les fournisseurs `openrouter`, `opencode-zen`, `ollama`, `lmstudio` et
   `custom`. Réglages dans la section `assistant:` de `config.yaml`, que l'interface réécrit (elle
   seule) ; la clé dans `assistant-key` (600) à côté, ou `BOUSSOLE_ASSISTANT_KEY` qui l'emporte.
 - **Serveur** : `GET /api/assistant`, `PUT /api/assistant/settings`,
   `POST /api/subjects/{subject}/sessions/{session}/assistant` ; 409 `not_configured`, 502
   `provider`. La clé ne part jamais vers le navigateur (`hasKey`).
+- **Streaming (fait)** : le même `POST` avec `Accept: text/event-stream` répond en événements
+  (`phase` lecture, rédaction, vérification, correction ; `progress` avec les tokens écrits ; puis
+  `answer`, le même JSON, ou `error`). Le client demande `"stream": true` et l'usage en fin de
+  flux ; sans usage, les tokens sont estimés (4 caractères par token). Un fournisseur qui répond
+  d'un bloc est lu d'un bloc ; un refus (400, 422) est redemandé sans streaming. L'interface
+  anime l'attente (glyphe, verbe de la phase, secondes, tokens) et fait apparaître la réponse en
+  fondu ; le texte n'est pas affiché mot à mot, puisqu'il doit d'abord passer le validateur.
 
 ## Ce qui reste
 
 - L'OAuth PKCE d'OpenRouter (« Connecter », sans clé à copier).
 - Un client Anthropic natif, pour que le cache de prompt marche vraiment avec Claude.
-- Le streaming des réponses.
 - Les outils à la demande (`read_step`, `read_session`, `search_track`) : aujourd'hui le reste de
   la séance n'est qu'un plan d'une ligne par étape.
 - Le routage vers le modèle fort ne se fait que sur la demande explicite d'un pas à pas ; un

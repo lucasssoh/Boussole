@@ -8,6 +8,7 @@ minor release may break things and says so.
 
 ### Added
 - **The Aside:** press **Q** in a session to ask a question about the step on your screen without leaving it. A model of your choice answers, knowing that session only: it keeps to the step, gives the intuitive idea first, and never gives away a question you have not answered yet, only a nudge. Its answers use the blocks of a session (text, maths, code, step by step) and may end with a practice question that earns no points: get it wrong and it says what you seem to have mixed up, explains it again and asks a new one until you get it; get it right and *Check me* asks one more from another angle. *Keep at it until I get it* turns that loop off when time is short. The Aside opens in the side panel, never at the same time as the documents or the landmarks.
+- **The Aside at work:** while it answers, the Aside shows what it is doing (reading the step, writing the answer, checking it, fixing it), the seconds gone by and the tokens written so far; the answer then fades in, block after block.
 - **Who answers the Aside:** the first time, and later behind the gear in its bar, pick OpenRouter, OpenCode Zen (Big Pickle), a model on your computer (Ollama, LM Studio) or any OpenAI-compatible address, the models for quick questions and for steps by step, and a daily limit of tokens (100 000 by default); the tokens spent today show under the Aside.
 
 ### Fixed

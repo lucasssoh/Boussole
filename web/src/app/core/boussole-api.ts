@@ -1,6 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import { AssistantStep, readAnswerStream } from './assistant-stream';
 import {
   AchievementProgress,
   AssistantAnswer,
@@ -27,6 +29,7 @@ import {
 @Injectable({ providedIn: 'root' })
 export class BoussoleApi {
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router, { optional: true });
 
   server(): Promise<ServerInfo> {
     return this.get('/api/server');
@@ -110,6 +113,34 @@ export class BoussoleApi {
     return this.post(`/api/subjects/${enc(subject)}/sessions/${enc(session)}/assistant${query({ lang })}`, request);
   }
 
+  /**
+   * The same question, answered as server-sent events: {@code onStep} hears each phase the server
+   * goes through and the tokens written so far, then the promise gives the answer. It fails as
+   * {@link askAssistant} does (409 not_configured, 502 provider), or with an AbortError when
+   * {@code signal} aborts. Written with fetch, which reads a body as it comes: the headers the
+   * interceptors add to the other calls are added here, and the device key goes in its cookie.
+   */
+  async askAssistantStreamed(subject: string, session: string, request: AssistantRequest, lang: string | null, onStep: (step: AssistantStep) => void,
+    signal: AbortSignal): Promise<AssistantAnswer> {
+    const url = `/api/subjects/${enc(subject)}/sessions/${enc(session)}/assistant${query({ lang })}`;
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream', 'X-Boussole': '1' },
+      body: JSON.stringify(request),
+      credentials: 'same-origin',
+      signal,
+    });
+    const type = response.headers.get('Content-Type') ?? '';
+    if (!response.ok || !type.startsWith('text/event-stream') || !response.body) {
+      const text = await response.text();
+      if (response.status === 401 && this.router && !this.router.url.startsWith('/pair')) {
+        void this.router.navigate(['/pair']);
+      }
+      throw new HttpErrorResponse({ status: response.status, statusText: response.statusText, url, error: parsed(text) });
+    }
+    return readAnswerStream(response.body, onStep);
+  }
+
   /** Whether a web page cited by a course can show beside the text. */
   previewPage(url: string): Promise<PagePreview> {
     return this.get(`/api/references/preview?url=${enc(url)}`);
@@ -134,6 +165,15 @@ export class BoussoleApi {
 
   private post<T>(url: string, body: unknown): Promise<T> {
     return firstValueFrom(this.http.post<T>(url, body));
+  }
+}
+
+/** A body read as JSON when it is, as text otherwise, like the error of an HttpClient call. */
+function parsed(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
   }
 }
 
