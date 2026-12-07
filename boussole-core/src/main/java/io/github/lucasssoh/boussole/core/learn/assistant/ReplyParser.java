@@ -69,6 +69,7 @@ final class ReplyParser {
             problems.add("at most one practice question in an answer: keep the best one");
         }
         mathsInCode(unwrapped(text), problems);
+        blankMarks(unwrapped(text), problems);
         Optional<PracticeQuestion> practice = practices.stream().findFirst().flatMap(mcq -> practice(mcq, problems));
         return new ParsedReply(List.copyOf(blocks), practice, List.copyOf(problems));
     }
@@ -76,6 +77,26 @@ final class ReplyParser {
     /** A model sometimes puts its whole answer in a fenced block: what is inside is the answer. */
     /** Inline code holding maths ($ or a command like \hat): shown as typed, never as maths. */
     private static final java.util.regex.Pattern MATHS_IN_CODE = java.util.regex.Pattern.compile("`[^`\n]*(\\$|\\\\[A-Za-z]{2,})[^`\n]*`");
+
+    /** A blank written as the course file marks it (`[[4]]`): the learner sees an empty field, never this mark. */
+    private static final java.util.regex.Pattern BLANK_MARK = java.util.regex.Pattern.compile("\\[\\[(\\d+)\\]\\]");
+
+    private static void blankMarks(String text, List<String> problems) {
+        List<String> lines = text.lines().toList();
+        boolean fenced = false;
+        for (int at = 0; at < lines.size(); at++) {
+            String line = lines.get(at);
+            if (line.strip().startsWith("```")) {
+                fenced = !fenced;
+                continue;
+            }
+            java.util.regex.Matcher found = BLANK_MARK.matcher(line);
+            if (!fenced && found.find()) {
+                problems.add("line " + (at + 1) + ": " + found.group() + " is how the course file marks a blank, never what the learner sees: "
+                        + "write « le trou " + found.group(1) + " » (« blank " + found.group(1) + " » in English) or quote the words before it");
+            }
+        }
+    }
 
     private static void mathsInCode(String text, List<String> problems) {
         List<String> lines = text.lines().toList();

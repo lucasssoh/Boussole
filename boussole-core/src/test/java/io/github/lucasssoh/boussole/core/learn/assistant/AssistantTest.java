@@ -165,6 +165,17 @@ class AssistantTest {
     }
 
     @Test
+    void a_blank_written_as_in_the_course_file_goes_back_to_be_named() {
+        model.answers("Dans la case [[4]], écris la valeur.", "Dans le trou 4, écris la valeur.");
+
+        AssistantAnswer answer = assistant().ask(question(MODELS_STEP, "et là ?"));
+
+        assertThat(model.requests).hasSize(2);
+        assertThat(model.requests.get(1).messages().get(2).text()).contains("[[4]]", "le trou 4");
+        assertThat(answer.rawText()).isEqualTo("Dans le trou 4, écris la valeur.");
+    }
+
+    @Test
     void code_in_backticks_without_maths_stays() {
         model.answers("Écris `printf(\"%d\\n\", x)` puis `ls -l`.");
 

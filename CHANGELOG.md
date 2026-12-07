@@ -4,6 +4,11 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 also get a code name, minor ones their date; patch releases have neither. Until `1.0.0`, a
 minor release may break things and says so.
 
+## Unreleased
+
+### Fixed
+- **Blanks named as you see them:** the Aside now speaks of « blank 4 » (« le trou 4 »), never of `[[4]]`, the mark the course file uses for a blank; and it never gives the value of a blank you have not filled yet, even one it works out itself.
+
 ## 1.0.0 « Aparté »
 
 ### Added
