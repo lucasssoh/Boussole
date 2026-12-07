@@ -11,6 +11,7 @@ import { LearnFacade, SidePanel } from './learn.facade';
 import { DocumentPlace, SessionDocument, isOfficeDocument, panelKey } from './session-documents';
 import { WebReferences } from './web-references';
 import { MarkdownDocumentComponent } from './markdown-document.component';
+import { AssistantPanelComponent } from './assistant-panel.component';
 import { LandmarksPanelComponent } from './landmarks-panel.component';
 
 /**
@@ -18,11 +19,12 @@ import { LandmarksPanelComponent } from './landmarks-panel.component';
  * text, or the list of everything the session cites. A web page shows in place when its site
  * allows it; otherwise a card offers to open it in a tab, since many sites refuse to be shown
  * inside another page. While something is shown, the arrow goes back to the list and the title
- * unrolls it over the page; Escape folds the list, then closes the panel.
+ * unrolls it over the page; Escape folds the list, then closes the panel. The Aside, the chat
+ * about the step, takes the panel's place: it is never open beside the documents or the landmarks.
  */
 @Component({
   selector: 'app-side-panel',
-  imports: [IconComponent, LandmarksPanelComponent, LoadingComponent, MarkdownDocumentComponent, NgTemplateOutlet, RichTextComponent, TranslocoPipe],
+  imports: [AssistantPanelComponent, IconComponent, LandmarksPanelComponent, LoadingComponent, MarkdownDocumentComponent, NgTemplateOutlet, RichTextComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'side-panel', '(document:keydown.escape)': 'onEscape()' },
   template: `
@@ -34,6 +36,13 @@ import { LandmarksPanelComponent } from './landmarks-panel.component';
           <button type="button" class="quiet" (click)="closeLandmarks()">{{ 'panel.close' | transloco }} <app-icon name="close" /></button>
         </div>
         <app-landmarks-panel />
+      } @else if (panel.kind === 'assistant') {
+        <div class="panel-bar">
+          <app-icon name="chat" class="panel-bar-icon" />
+          <span class="panel-title">{{ 'assistant.title' | transloco }}</span>
+          <button type="button" class="quiet" (click)="learn.panel.set(null)">{{ 'panel.close' | transloco }} <app-icon name="close" /></button>
+        </div>
+        <app-assistant-panel [screen]="screen()" />
       } @else if (panel.kind === 'documents') {
         <div class="panel-bar">
           <app-icon name="document" class="panel-bar-icon" />
@@ -176,7 +185,7 @@ export class SidePanelComponent {
   /** What the list marks: what is shown, else, on the list, the last thing shown. */
   private readonly shownKey = computed(() => {
     const panel = this.shown();
-    const shown = panel?.kind === 'documents' || panel?.kind === 'landmarks' ? this.learn.lastShown() : panel;
+    const shown = panel?.kind === 'documents' || panel?.kind === 'landmarks' || panel?.kind === 'assistant' ? this.learn.lastShown() : panel;
     return shown ? panelKey(shown) : null;
   });
 
@@ -201,6 +210,7 @@ export class SidePanelComponent {
       case undefined:
       case 'documents':
       case 'landmarks':
+      case 'assistant':
         return null;
       case 'markdown':
         return null;
@@ -365,6 +375,7 @@ export class SidePanelComponent {
     switch (panel.kind) {
       case 'documents':
       case 'landmarks':
+      case 'assistant':
       case 'markdown':
         return null;
       case 'pdf':
@@ -390,7 +401,7 @@ export class SidePanelComponent {
 
   protected readonly frameUrl = computed<SafeResourceUrl | null>(() => {
     const panel = this.shown();
-    if (!panel || panel.kind === 'documents' || panel.kind === 'landmarks' || panel.kind === 'markdown' || panel.kind === 'localVideo' || panel.kind === 'web') {
+    if (!panel || panel.kind === 'documents' || panel.kind === 'landmarks' || panel.kind === 'assistant' || panel.kind === 'markdown' || panel.kind === 'localVideo' || panel.kind === 'web') {
       return null;
     }
     const url = panel.kind === 'pdf'

@@ -3,6 +3,10 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
   AchievementProgress,
+  AssistantAnswer,
+  AssistantRequest,
+  AssistantSettings,
+  AssistantSettingsUpdate,
   AttemptRequest,
   AttemptResult,
   Course,
@@ -90,6 +94,20 @@ export class BoussoleApi {
 
   solution(subject: string, exercise: string, lang: string | null = null): Promise<RevealedSolution> {
     return this.get(`${exercisePath(subject, exercise)}/solution${query({ lang })}`);
+  }
+
+  /** How the Aside is set up and what it spent today. */
+  assistant(): Promise<AssistantSettings> {
+    return this.get('/api/assistant');
+  }
+
+  saveAssistant(settings: AssistantSettingsUpdate): Promise<AssistantSettings> {
+    return firstValueFrom(this.http.put<AssistantSettings>('/api/assistant/settings', settings));
+  }
+
+  /** A question of the learner about a step of the session, answered in blocks. */
+  askAssistant(subject: string, session: string, request: AssistantRequest): Promise<AssistantAnswer> {
+    return this.post(`/api/subjects/${enc(subject)}/sessions/${enc(session)}/assistant`, request);
   }
 
   /** Whether a web page cited by a course can show beside the text. */
