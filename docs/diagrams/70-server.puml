@@ -52,7 +52,8 @@ package "exercise" {
   class SolutionView <<record: blocks, expected (a rubric's criteria too)>>
 }
 package "assistant" {
-  class AssistantController <<GET /api/assistant, PUT …/settings, POST …/sessions/{id}/assistant>>
+  class AssistantController <<GET /api/assistant, PUT …/settings, POST …/sessions/{id}/assistant, whole or text/event-stream>>
+  class AssistantEvents <<SseEmitter: phase, progress, then answer or error>>
   class AssistantView <<record: never the key, hasKey>>
   class AssistantSettingsRequest <<record: apiKey null keeps, "" removes>>
   class AssistantRequest <<record: screen, question, stepByStep, history, practiceAttempt>>
@@ -159,6 +160,8 @@ SessionController ..> SessionView
 AssistantController --> core : AskAssistant, ReadAssistant, ChangeAssistantSettings
 AssistantController ..> AssistantView
 AssistantController ..> AssistantAnswerView
+AssistantController ..> AssistantEvents : Accept: text/event-stream
+AssistantEvents ..> AssistantAnswerView : the same answer, as the last event
 AssistantAnswerView ..> BlockViewMapper : blocks as those of a session
 ApiExceptionHandler ..> ApiFailure
 CourseView ..> CreditViews

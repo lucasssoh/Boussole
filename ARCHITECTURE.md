@@ -439,6 +439,21 @@ provider needs, the server answers 409 `{ "error": "not_configured" }`; when the
 takes more than 60 s, 502 `{ "error": "provider", "message" }`; once the daily limit is reached,
 200 with `limitReached: true` and no blocks, the model not asked.
 
+**The streamed answer.** The same `POST`, with `Accept: text/event-stream`, answers as server-sent
+events (`AssistantEvents`, an `SseEmitter` fed from a virtual thread): `phase`
+`{ "phase": "reading" | "writing" | "checking" | "fixing" }` as `AskAssistant` goes through them;
+`progress` `{ "tokens": n }` while the model writes, at most every 200 ms; then exactly one
+`answer`, the same JSON as the answer not streamed, or one `error` `{ "error", "message" }` with
+the codes above (`not_configured`, `provider`; `refused` for an empty question, `not_found`). Once
+the limit is reached, the `answer` comes at once. The interface reads it with `fetch`
+(`askAssistantStreamed`), and aborts it when the conversation goes; the server still finishes the
+answer, so that its tokens count. `OpenAiCompatibleModel` asks the provider for a streamed answer
+(`"stream": true`, `"stream_options": { "include_usage": true }`): while it comes, the tokens are
+estimated from the characters (four to a token, reasoning included); at the end, those the
+provider counted are kept, estimated the same way when it gives no usage. A provider that answers
+whole is read whole; one that refuses the streamed request (400, 422) is asked once more without
+it; one that stops for 60 s in the middle of its answer is a `provider` failure.
+
 ---
 
 ## 7. Agent skills

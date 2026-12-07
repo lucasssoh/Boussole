@@ -109,6 +109,27 @@ class ServerApiTest {
                 .build(), HttpResponse.BodyHandlers.ofString());
     }
 
+    private HttpResponse<String> postStreamed(String path, String json) throws IOException, InterruptedException {
+        return client.send(HttpRequest.newBuilder(uri(path))
+                .header("Content-Type", "application/json")
+                .header("Accept", "text/event-stream")
+                .header("X-Boussole", "1")
+                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    /** The names of the events of a stream, in order. */
+    private static List<String> eventNames(String stream) {
+        return stream.lines().filter(line -> line.startsWith("event:")).map(line -> line.substring("event:".length()).strip()).toList();
+    }
+
+    /** The data of the first event of that name. */
+    private static String eventData(String stream, String name) {
+        List<String> lines = stream.lines().toList();
+        int at = lines.indexOf("event:" + name);
+        return lines.get(at + 1).substring("data:".length());
+    }
+
     private static URI uri(String path) {
         return URI.create("http://localhost:" + server.port() + path);
     }
@@ -305,6 +326,31 @@ class ServerApiTest {
     }
 
     @Test
+    void the_aside_streamed_tells_its_phases_then_sends_the_same_answer() throws Exception {
+        String request = "{\"screen\":7,\"question\":\"pourquoi en flux ?\",\"stepByStep\":false,\"history\":[]}";
+
+        HttpResponse<String> streamed = postStreamed("/api/subjects/reseaux/sessions/s11/assistant", request);
+
+        assertThat(streamed.statusCode()).isEqualTo(200);
+        assertThat(streamed.headers().firstValue("Content-Type")).hasValueSatisfying(type -> assertThat(type).startsWith("text/event-stream"));
+        List<String> names = eventNames(streamed.body());
+        assertThat(names.stream().filter(name -> !name.equals("progress"))).containsExactly("phase", "phase", "phase", "answer");
+        assertThat(names.getLast()).isEqualTo("answer");
+        assertThat(streamed.body()).contains("data:{\"phase\":\"reading\"}", "data:{\"phase\":\"writing\"}", "data:{\"phase\":\"checking\"}");
+        String whole = post("/api/subjects/reseaux/sessions/s11/assistant", request).body();
+        assertThat(eventData(streamed.body(), "answer").replaceAll("\"usedToday\":\\d+", ""))
+                .isEqualTo(whole.replaceAll("\"usedToday\":\\d+", ""));
+    }
+
+    @Test
+    void the_aside_streamed_sends_an_error_event_when_the_provider_fails() throws Exception {
+        HttpResponse<String> streamed = postStreamed("/api/subjects/reseaux/sessions/s11/assistant", "{\"screen\":1,\"question\":\"PROVIDER-FAIL\"}");
+
+        assertThat(eventNames(streamed.body())).containsExactly("phase", "phase", "error");
+        assertThat(eventData(streamed.body(), "error")).isEqualTo("{\"error\":\"provider\",\"message\":\"HTTP 500: overloaded\"}");
+    }
+
+    @Test
     void a_provider_that_fails_is_told_apart() throws Exception {
         HttpResponse<String> answer = post("/api/subjects/reseaux/sessions/s11/assistant", "{\"screen\":1,\"question\":\"PROVIDER-FAIL\"}");
 
@@ -322,6 +368,9 @@ class ServerApiTest {
             HttpResponse<String> refused = post("/api/subjects/reseaux/sessions/s11/assistant", "{\"screen\":1,\"question\":\"?\"}");
             assertThat(refused.statusCode()).isEqualTo(409);
             assertThat(refused.body()).contains("\"error\":\"not_configured\"");
+            HttpResponse<String> refusedStreamed = postStreamed("/api/subjects/reseaux/sessions/s11/assistant", "{\"screen\":1,\"question\":\"?\"}");
+            assertThat(eventNames(refusedStreamed.body())).containsExactly("error");
+            assertThat(eventData(refusedStreamed.body(), "error")).startsWith("{\"error\":\"not_configured\",\"message\":");
 
             HttpResponse<String> withKey = put("/api/assistant/settings", custom + "\"apiKey\":\"sk-test-key\"}");
             assertThat(withKey.body()).contains("\"configured\":true", "\"hasKey\":true").doesNotContain("sk-test-key");
