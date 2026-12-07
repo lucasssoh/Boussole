@@ -17,6 +17,14 @@ export class SessionRun implements OnDestroy {
   private readonly spent = signal(0);
   private readonly timer = setInterval(() => this.tick(), 1000);
   private readonly questions = new Map<string, QuestionState>();
+  /**
+   * Bumped when the questions start afresh (a new sitting, a replay, another language): the pages
+   * that already drew a question read it, so that they take the new state instead of keeping one
+   * made before, such as a question drawn on a reload before the replay was known.
+   */
+  private readonly generation = signal(0);
+  /** Where the answers of a replay are kept, so that a reload finds the replay where it was. */
+  private replayKey: string | null = null;
 
   readonly kind = signal<SessionKind>('lesson');
   /** A finished session played again: every question opens afresh, and no answer earns points. */
@@ -84,9 +92,11 @@ export class SessionRun implements OnDestroy {
     this.kind.set(kind);
     this.replay.set(replay);
     this.spent.set(0);
-    this.firstAnswers.set(new Map(replay ? [] : answered));
+    this.replayKey = `replay.${subject}.${session}`;
+    this.firstAnswers.set(replay ? storedAnswers(this.replayKey) : new Map(answered));
     this.lastAnswered.set(null);
     this.questions.clear();
+    this.generation.update((count) => count + 1);
     this.seen.set(new Set(storedNumbers(this.seenKey)));
     this.pointsEarned.set(0);
     this.bonus.set(0);
@@ -104,6 +114,7 @@ export class SessionRun implements OnDestroy {
    */
   reloadQuestions(answered: ReadonlyMap<string, FirstAnswer>): void {
     this.questions.clear();
+    this.generation.update((count) => count + 1);
     this.firstAnswers.set(new Map([...(this.replay() ? [] : answered), ...this.firstAnswers()]));
   }
 
@@ -126,6 +137,7 @@ export class SessionRun implements OnDestroy {
 
   /** The state of a question in this sitting, created the first time its page shows. */
   question(id: string, create: () => QuestionState): QuestionState {
+    this.generation();
     let state = this.questions.get(id);
     if (!state) {
       const created = create();
@@ -150,7 +162,15 @@ export class SessionRun implements OnDestroy {
     if (!this.firstAnswers().has(question)) {
       this.firstAnswers.set(new Map(this.firstAnswers()).set(question, { verdict, stars }));
       this.lastAnswered.set(question);
+      if (this.replay() && this.replayKey) {
+        storeValue(this.replayKey, JSON.stringify([...this.firstAnswers()]));
+      }
     }
+  }
+
+  /** A new replay of a session starts with no answer: those of an earlier replay are forgotten. */
+  forgetReplay(subject: string, session: string): void {
+    storeValue(`replay.${subject}.${session}`, '');
   }
 
   /** The bonus of the session, once finished. */
@@ -180,4 +200,14 @@ function storedNumbers(key: string): number[] {
     .split(',')
     .map(Number)
     .filter((value) => Number.isInteger(value) && value >= 0);
+}
+
+/** The answers kept for a replay of a session, or none. */
+export function storedAnswers(key: string): Map<string, FirstAnswer> {
+  try {
+    const entries = JSON.parse(storedText(key) || '[]') as [string, FirstAnswer][];
+    return new Map(Array.isArray(entries) ? entries : []);
+  } catch {
+    return new Map();
+  }
 }

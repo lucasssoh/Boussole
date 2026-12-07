@@ -588,6 +588,9 @@ export class SessionPageComponent {
   /** Plays the session again from its first step, as a « Partie + »: every question afresh, for no points. */
   protected replay(): void {
     const opened = this.opened();
+    if (opened) {
+      this.run.forgetReplay(opened.subject, opened.id);
+    }
     if (opened && this.run.replay()) {
       // Already replaying, the address keeps its replay: the sitting starts again here.
       this.run.begin(opened.kind, opened.duration, opened.subject, opened.id, new Map(), true);
