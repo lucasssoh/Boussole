@@ -107,7 +107,10 @@ let emblems = 0;
         <path d="M11 22 L32 9.8 L53 22" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" opacity="0.55"></path>
         </g>
         @if (s >= 1) {
-          <path class="part part-trim" [attr.d]="hex" fill="none" [attr.stroke]="l.trimColor" stroke-width="1.4" opacity="0.85" transform="translate(32 36) scale(0.74) translate(-32 -36)"></path>
+          <!-- The part moves as a group (its CSS origin is its own centre); the scale about the centre of the badge stays on the path. -->
+          <g class="part part-trim">
+            <path [attr.d]="hex" fill="none" [attr.stroke]="l.trimColor" stroke-width="1.4" opacity="0.85" transform="translate(32 36) scale(0.74) translate(-32 -36)"></path>
+          </g>
         }
         @if (s >= 2) {
           <g class="part part-rivets">
