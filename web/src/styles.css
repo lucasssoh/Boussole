@@ -6848,6 +6848,35 @@ app-pin-button {
   overflow-y: auto;
 }
 
+/*
+ * An answer of the Aside is the container of what it holds: a table or a formula wider than the
+ * panel scrolls by itself, never the whole conversation. Without it, the frame of a table reaches
+ * for the width of the window (it spans the step in a session). Its text wraps at the width of
+ * the panel; a table narrows first, its cells wrapping, and scrolls only once it cannot.
+ */
+.aside-answer {
+  container-type: inline-size;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.aside-answer .table-frame {
+  margin: 0.75rem 0;
+}
+
+.aside-answer .prose table {
+  flex: 0 1 auto;
+  width: auto;
+}
+
+.aside-answer .prose table .katex {
+  white-space: normal;
+}
+
+.aside-log {
+  overflow-x: hidden;
+}
+
 .aside-ask {
   align-self: flex-end;
   max-width: 85%;
