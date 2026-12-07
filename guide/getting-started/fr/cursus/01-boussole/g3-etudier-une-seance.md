@@ -35,7 +35,7 @@ appuyer dessus. Les touches restent les mêmes d'une étape à l'autre :
 | **U** | un coup de pouce |
 | **A** / **Maj + A** | Après / Avant, dans un pas à pas |
 | **W** | un autre pas à pas, quand une étape en a plusieurs : encadré, il prend **A**, **Maj + A** et ses propres touches |
-| **D** / **M** | les documents / les repères |
+| **D** / **M** / **Q** | les documents / les repères / l’aparté |
 | **R** | Partie + |
 | **T** | retour au parcours, en haut à gauche de l'étape |
 | autres lettres | les liens de la leçon, dans l'ordre |
@@ -81,6 +81,11 @@ Un clic ouvre la page à droite, à côté du texte. Là :
 droite, à côté des étapes. Pour y garder autre chose, un exemple, une formule mise à part, un
 tableau ou un algorithme, clique sur son épingle : il y reste dans toutes les séances du parcours,
 jusqu'à ce que tu le retires.
+
+**« Une petite question sur cette étape. »** L'**aparté** (touche **Q**) ouvre un échange à droite,
+à la place des documents ou des repères. Pose ta question sur l'étape affichée : la réponse arrive
+dans les mêmes blocs que les étapes, et peut finir par une question pour s'entraîner, sans points.
+Choisis qui répond dans les réglages, sous **Aparté**.
 
 **« Comment on est passé de ce tableau à celui-là ? »** Quand une explication va d'un état à un
 autre, un cadre **Pas à pas** montre chaque état l'un après l'autre, avec le geste qui y mène :
