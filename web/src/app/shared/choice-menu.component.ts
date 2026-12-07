@@ -30,7 +30,7 @@ let nextId = 0;
       (keydown)="key($event)"
     >
       @if (value(); as chosen) {
-        <app-rich-text [text]="chosen" />
+        <app-rich-text [text]="chosen" [literal]="true" />
       } @else {
         <span>{{ placeholder() }}</span>
       }
@@ -48,7 +48,7 @@ let nextId = 0;
             (mouseenter)="active.set(index)"
             (click)="pick(option)"
           >
-            <app-rich-text [text]="option" />
+            <app-rich-text [text]="option" [literal]="true" />
             @if (option === value()) {
               <app-icon name="check" [size]="16" />
             }

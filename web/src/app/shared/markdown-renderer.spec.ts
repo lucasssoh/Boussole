@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { MarkdownRenderer } from './markdown-renderer';
+import { MarkdownRenderer, literalStars } from './markdown-renderer';
 
 describe('MarkdownRenderer', () => {
   const context = { base: '/api/subjects/oc/files/cursus/03-dualite/' };
@@ -69,5 +69,16 @@ describe('MarkdownRenderer', () => {
     expect(html).toContain('<th>Ville</th>');
     expect(html).toContain('<td>Paris</td>');
     expect(html).toContain('class="katex"');
+  });
+});
+
+describe('literalStars', () => {
+  it('keeps stars and underscores as characters', () => {
+    expect(literalStars('a*b(a+b+c)*')).toBe('a\\*b(a+b+c)\\*');
+    expect(literalStars('x_1')).toBe('x\\_1');
+  });
+
+  it('leaves maths and code as they are', () => {
+    expect(literalStars('$a^*b$ or `p*q` or a*')).toBe('$a^*b$ or `p*q` or a\\*');
   });
 });

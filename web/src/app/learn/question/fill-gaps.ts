@@ -2,7 +2,7 @@ import { ApplicationRef, ComponentRef, WritableSignal, createComponent } from '@
 import { CheckedItem, FillGapInput } from '../../core/api';
 import { ChoiceMenuComponent } from '../../shared/choice-menu.component';
 import { iconSvg } from '../../shared/icon.component';
-import { MarkdownRenderer } from '../../shared/markdown-renderer';
+import { MarkdownRenderer, literalStars } from '../../shared/markdown-renderer';
 
 /**
  * The fields of a fill exercise, placed where its statement has [[N]]: a drop-down list for a
@@ -116,7 +116,7 @@ export class FillGaps {
       if (this.expected[key] !== undefined && mark?.correct !== true) {
         const expected = document.createElement('span');
         expected.className = 'expected';
-        expected.innerHTML = `${iconSvg('arrow-right', 14)} ${this.renderer.renderInline(this.expected[key])}`;
+        expected.innerHTML = `${iconSvg('arrow-right', 14)} ${this.renderer.renderInline(literalStars(this.expected[key]))}`;
         holder.append(expected);
       }
     }

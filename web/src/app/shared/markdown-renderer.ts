@@ -184,3 +184,13 @@ function renderFences(markdown: MarkdownIt): void {
   };
   markdown.renderer.rules['fence'] = fence;
 }
+
+/**
+ * A short text where `*` and `_` are characters, not emphasis: the choices of a list and the
+ * expected value of a gap, which often hold a Kleene star or a pointer (`a*b(a+b+c)*`) and never
+ * italics. Maths between dollars and code between backticks are left as they are.
+ */
+export function literalStars(source: string): string {
+  return source.replace(/(\$\$[^$]*\$\$|\$[^$]*\$|`[^`]*`)|([*_])/g, (whole, kept: string | undefined, star: string | undefined) =>
+    kept !== undefined ? kept : `\\${star}`);
+}

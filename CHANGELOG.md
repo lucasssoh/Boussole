@@ -12,6 +12,7 @@ minor release may break things and says so.
 - **Who answers the Aside:** the first time, and later behind the gear in its bar, pick OpenRouter, OpenCode Zen (Big Pickle), a model on your computer (Ollama, LM Studio) or any OpenAI-compatible address, the models for quick questions and for steps by step, and a daily limit of tokens (100 000 by default); the tokens spent today show under the Aside.
 
 ### Fixed
+- **Stars in a list of choices:** a choice such as `a*b(a+b+c)*` now shows its stars, in the list and in the correction, instead of turning part of it into italics.
 - **Replay after a reload:** reloading the page during a Replay no longer sends you back to its start: you find it at the step you were on, with the answers you gave in it; and a question no longer shows your first answer of the normal session instead of starting afresh.
 - **Maths in every title:** the caption of a graph, a video, a document, a web page or a project, and the title of the side panel, now show their maths like the titles of examples and algorithms already did; a `]` inside the maths of a title (`$[0, 1]$`) no longer cuts it short. Agents are now told to write maths in a title between dollars, never `a^n` left bare.
 
