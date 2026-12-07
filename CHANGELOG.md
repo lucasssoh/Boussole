@@ -4,7 +4,7 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 also get a code name, minor ones their date; patch releases have neither. Until `1.0.0`, a
 minor release may break things and says so.
 
-## Unreleased
+## 1.0.0 « Aparté »
 
 ### Added
 - **The Aside sees your answers:** ask why an answer is wrong and the Aside starts from what you picked or wrote on the questions of the session, and names what you seem to have mixed up. An answer you have not checked yet still gets only a nudge, never the solution.
