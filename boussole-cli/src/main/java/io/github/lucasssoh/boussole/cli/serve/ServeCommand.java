@@ -1,5 +1,6 @@
 package io.github.lucasssoh.boussole.cli.serve;
 
+import io.github.lucasssoh.boussole.adapters.assistant.AssistantSettingsFile;
 import io.github.lucasssoh.boussole.adapters.config.BoussoleConfig;
 import io.github.lucasssoh.boussole.adapters.config.BoussoleConfigFile;
 import io.github.lucasssoh.boussole.adapters.config.BoussolePaths;
@@ -47,7 +48,8 @@ public final class ServeCommand implements Callable<Integer> {
                 paths.database(),
                 read.language(),
                 read.freeNavigation(),
-                read.network() ? Optional.of(network(read, paths)) : Optional.empty()));
+                read.network() ? Optional.of(network(read, paths)) : Optional.empty(),
+                AssistantSettingsFile.forCurrentUser()));
         new ServerPidFile(BoussolePaths.forCurrentUser().serverPid()).writeCurrent();
         spec.commandLine().getOut().println("Boussole runs on " + server.url() + " (Ctrl+C to stop).");
         server.networkUrl().ifPresent(url -> spec.commandLine().getOut().println("Other devices: " + url + " (boussole devices pair)."));

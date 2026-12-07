@@ -141,6 +141,7 @@ words (no abbreviations).
 | skills | playbooks / fiches méthode |
 | `boussole validate` | validator / validateur |
 | `cursus/sources.yaml` | document tracking / suivi des documents |
+| `assistant`, the chat with a model inside a session | the Aside / l'Aparté |
 
 ## Checking your work
 

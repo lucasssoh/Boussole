@@ -1,5 +1,6 @@
 package io.github.lucasssoh.boussole.server;
 
+import io.github.lucasssoh.boussole.adapters.assistant.AssistantSettingsFile;
 import io.github.lucasssoh.boussole.server.guide.BuiltInTrack;
 import java.nio.file.Path;
 import java.util.List;
@@ -14,7 +15,8 @@ import java.util.stream.Stream;
  * for on each request, so that a folder added to the configuration shows without a restart), the
  * tracks built into Boussole as installed, the progress database, the interface language when
  * the configuration sets one, whether a lesson lets the learner go on without answering its
- * questions, and how other devices reach it, when they may.
+ * questions, how other devices reach it, when they may, and where the settings of the Aside and
+ * its key are kept.
  */
 public record ServerSettings(
         int port,
@@ -23,7 +25,8 @@ public record ServerSettings(
         Path database,
         Optional<String> language,
         boolean freeNavigation,
-        Optional<NetworkSettings> network) {
+        Optional<NetworkSettings> network,
+        AssistantSettingsFile assistant) {
 
     public ServerSettings {
         builtIn = List.copyOf(builtIn);

@@ -1,5 +1,7 @@
 package io.github.lucasssoh.boussole.server;
 
+import io.github.lucasssoh.boussole.adapters.assistant.AssistantSettingsFile;
+import io.github.lucasssoh.boussole.adapters.assistant.OpenAiCompatibleModel;
 import io.github.lucasssoh.boussole.adapters.content.FileContentRepository;
 import io.github.lucasssoh.boussole.adapters.document.LibreOfficeDocuments;
 import io.github.lucasssoh.boussole.adapters.web.HttpWebPages;
@@ -31,6 +33,11 @@ import io.github.lucasssoh.boussole.core.learn.OpenSession;
 import io.github.lucasssoh.boussole.core.learn.RevealNextHint;
 import io.github.lucasssoh.boussole.core.learn.RevealSolution;
 import io.github.lucasssoh.boussole.core.learn.SubmitAttempt;
+import io.github.lucasssoh.boussole.core.learn.assistant.AskAssistant;
+import io.github.lucasssoh.boussole.core.learn.assistant.AssistantSettingsRepository;
+import io.github.lucasssoh.boussole.core.learn.assistant.ChangeAssistantSettings;
+import io.github.lucasssoh.boussole.core.learn.assistant.LanguageModel;
+import io.github.lucasssoh.boussole.core.learn.assistant.ReadAssistant;
 import io.github.lucasssoh.boussole.core.learn.progress.ProgressRepository;
 import io.github.lucasssoh.boussole.core.learn.reward.ReadAchievements;
 import io.github.lucasssoh.boussole.core.learn.reward.ReadStudyStats;
@@ -198,5 +205,33 @@ class LearningConfiguration {
     @Bean
     FinishSession finishSession(ContentRepository content, ProgressRepository progress, RewardedSubjects rewarded, Clock clock) {
         return new FinishSession(content, progress, rewarded, clock);
+    }
+
+    @Bean
+    AssistantSettingsRepository assistantSettings(ServerSettings settings) {
+        return settings.assistant();
+    }
+
+    /** The model of the Aside, at the address and with the key of the settings as they are at each question. */
+    @Bean
+    LanguageModel languageModel(ServerSettings settings) {
+        AssistantSettingsFile file = settings.assistant();
+        return new OpenAiCompatibleModel(file::endpoint);
+    }
+
+    @Bean
+    ReadAssistant readAssistant(ProgressRepository progress, AssistantSettingsRepository assistant, Clock clock) {
+        return new ReadAssistant(progress, assistant, clock);
+    }
+
+    @Bean
+    ChangeAssistantSettings changeAssistantSettings(ProgressRepository progress, AssistantSettingsRepository assistant, Clock clock) {
+        return new ChangeAssistantSettings(progress, assistant, clock);
+    }
+
+    @Bean
+    AskAssistant askAssistant(ContentRepository content, ProgressRepository progress, AssistantSettingsRepository assistant,
+            LanguageModel model, Clock clock) {
+        return new AskAssistant(content, progress, assistant, model, clock);
     }
 }

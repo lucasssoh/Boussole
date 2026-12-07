@@ -2,6 +2,7 @@ package io.github.lucasssoh.boussole.server;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.lucasssoh.boussole.adapters.assistant.AssistantSettingsFile;
 import io.github.lucasssoh.boussole.adapters.network.LocalCertificate;
 import java.io.IOException;
 import java.net.ServerSocket;
@@ -52,7 +53,8 @@ class NetworkAccessTest {
         NetworkSettings network = new NetworkSettings(networkPort, certificate.keystore(), certificate.password(),
                 List.of("192.168.1.14"), certificate.fingerprint());
         server = BoussoleServer.start(new ServerSettings(0, () -> List.of(Path.of("../examples/reseaux")), List.of(),
-                data.resolve("state.db"), Optional.empty(), false, Optional.of(network)));
+                data.resolve("state.db"), Optional.empty(), false, Optional.of(network),
+                AssistantSettingsFile.beside(data.resolve("config.yaml"), Optional.empty())));
     }
 
     @AfterAll

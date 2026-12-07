@@ -2,20 +2,29 @@ package io.github.lucasssoh.boussole.server;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.sun.net.httpserver.HttpServer;
+import io.github.lucasssoh.boussole.adapters.assistant.AssistantSettingsFile;
 import java.io.IOException;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import tools.jackson.databind.ObjectMapper;
 
-/** The HTTP API on the example subject, through a real server. */
+/** The HTTP API on the example subject, through a real server; the model of the Aside is played by a local HTTP server. */
 class ServerApiTest {
 
     static {
@@ -26,17 +35,66 @@ class ServerApiTest {
     static Path data;
 
     private static RunningServer server;
+    private static HttpServer provider;
+    private static String providerUrl;
+    private static final AtomicReference<String> sentToProvider = new AtomicReference<>();
+    private static final AtomicReference<String> keySent = new AtomicReference<>();
     private final HttpClient client = HttpClient.newHttpClient();
 
+    private static final String MODEL_ANSWER = """
+            Le circuit virtuel **établit** un chemin d'abord.
+
+            ::::mcq{#practice}
+            Qui garde un état par communication ?
+
+            - [ ] Le datagramme
+              > Non, il ne garde rien.
+            - [x] Le circuit virtuel
+
+            :::solution
+            Le circuit virtuel, une entrée par circuit.
+            :::
+            ::::
+            """;
+
     @BeforeAll
-    static void start() {
+    static void start() throws IOException {
+        ObjectMapper json = new ObjectMapper();
+        provider = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        provider.createContext("/v1/chat/completions", exchange -> {
+            String request = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            sentToProvider.set(request);
+            keySent.set(exchange.getRequestHeaders().getFirst("Authorization"));
+            boolean fail = request.contains("PROVIDER-FAIL");
+            byte[] bytes = json.writeValueAsBytes(fail
+                    ? Map.of("error", Map.of("message", "overloaded"))
+                    : Map.of("choices", List.of(Map.of("message", Map.of("content", MODEL_ANSWER))),
+                            "usage", Map.of("prompt_tokens", 100, "completion_tokens", 10)));
+            exchange.sendResponseHeaders(fail ? 500 : 200, bytes.length);
+            try (OutputStream out = exchange.getResponseBody()) {
+                out.write(bytes);
+            }
+        });
+        provider.start();
+        providerUrl = "http://127.0.0.1:" + provider.getAddress().getPort() + "/v1";
+        Files.writeString(data.resolve("config.yaml"), "assistant:\n  provider: custom\n  base_url: " + providerUrl + "\n  model: fake\n");
         server = BoussoleServer.start(new ServerSettings(
-                0, () -> List.of(Path.of("../examples/reseaux")), List.of(), data.resolve("state.db"), Optional.empty(), false, Optional.empty()));
+                0, () -> List.of(Path.of("../examples/reseaux")), List.of(), data.resolve("state.db"), Optional.empty(), false, Optional.empty(),
+                AssistantSettingsFile.beside(data.resolve("config.yaml"), Optional.empty())));
     }
 
     @AfterAll
     static void stop() {
         server.close();
+        provider.stop(0);
+    }
+
+    private HttpResponse<String> put(String path, String json) throws IOException, InterruptedException {
+        return client.send(HttpRequest.newBuilder(uri(path))
+                .header("Content-Type", "application/json")
+                .header("X-Boussole", "1")
+                .PUT(HttpRequest.BodyPublishers.ofString(json))
+                .build(), HttpResponse.BodyHandlers.ofString());
     }
 
     private HttpResponse<String> get(String path) throws IOException, InterruptedException {
@@ -219,5 +277,59 @@ class ServerApiTest {
                 .build(), HttpResponse.BodyHandlers.ofString());
 
         assertThat(rebound.statusCode()).isEqualTo(403);
+    }
+
+    @Test
+    void the_settings_of_the_aside_never_show_a_key() throws Exception {
+        assertThat(get("/api/assistant").body()).contains("\"configured\":true", "\"provider\":\"custom\"", "\"model\":\"fake\"",
+                "\"strongModel\":null", "\"hasKey\":false", "\"dailyLimit\":100000", "\"usedToday\":",
+                "\"presets\":[{\"id\":\"openrouter\",\"baseUrl\":\"https://openrouter.ai/api/v1\",\"needsKey\":true}",
+                "{\"id\":\"custom\",\"baseUrl\":null,\"needsKey\":false}");
+    }
+
+    @Test
+    void the_aside_answers_in_blocks_of_the_format_with_a_practice_question() throws Exception {
+        HttpResponse<String> answer = post("/api/subjects/reseaux/sessions/s11/assistant",
+                "{\"screen\":7,\"question\":\"pourquoi ?\",\"stepByStep\":false,\"history\":[{\"role\":\"learner\",\"text\":\"avant\"},"
+                        + "{\"role\":\"assistant\",\"text\":\"une réponse\"}]}");
+
+        assertThat(answer.statusCode()).isEqualTo(200);
+        assertThat(answer.body()).contains(
+                "\"blocks\":[{\"type\":\"prose\",\"markdown\":\"Le circuit virtuel **établit** un chemin d'abord.\"}]",
+                "\"rawText\":\"Le circuit virtuel", "::::mcq{#practice}",
+                "\"practice\":{\"statement\":\"Qui garde un état par communication ?\",\"choices\":[\"Le datagramme\",\"Le circuit virtuel\"],"
+                        + "\"correct\":[1],\"explanation\":\"Le circuit virtuel, une entrée par circuit.\"}",
+                "\"usage\":{\"input\":100,\"output\":10,\"usedToday\":", "\"dailyLimit\":100000}", "\"limitReached\":false");
+        assertThat(sentToProvider.get()).contains("\"model\":\"fake\"", "une réponse", "pourquoi ?", "NOT ANSWERED YET")
+                .doesNotContain("chaque routeur traversé garde");
+    }
+
+    @Test
+    void a_provider_that_fails_is_told_apart() throws Exception {
+        HttpResponse<String> answer = post("/api/subjects/reseaux/sessions/s11/assistant", "{\"screen\":1,\"question\":\"PROVIDER-FAIL\"}");
+
+        assertThat(answer.statusCode()).isEqualTo(502);
+        assertThat(answer.body()).isEqualTo("{\"error\":\"provider\",\"message\":\"HTTP 500: overloaded\"}");
+    }
+
+    @Test
+    void settings_changed_from_the_interface_apply_at_once_and_keep_the_key_out_of_the_answers() throws Exception {
+        String custom = "{\"provider\":\"custom\",\"baseUrl\":\"" + providerUrl + "\",\"model\":\"fake\",\"strongModel\":null,\"dailyLimit\":100000,";
+        try {
+            HttpResponse<String> noKey = put("/api/assistant/settings",
+                    "{\"provider\":\"openrouter\",\"baseUrl\":null,\"model\":\"m\",\"strongModel\":null,\"dailyLimit\":100000,\"apiKey\":\"\"}");
+            assertThat(noKey.body()).contains("\"configured\":false", "\"provider\":\"openrouter\"", "\"hasKey\":false");
+            HttpResponse<String> refused = post("/api/subjects/reseaux/sessions/s11/assistant", "{\"screen\":1,\"question\":\"?\"}");
+            assertThat(refused.statusCode()).isEqualTo(409);
+            assertThat(refused.body()).contains("\"error\":\"not_configured\"");
+
+            HttpResponse<String> withKey = put("/api/assistant/settings", custom + "\"apiKey\":\"sk-test-key\"}");
+            assertThat(withKey.body()).contains("\"configured\":true", "\"hasKey\":true").doesNotContain("sk-test-key");
+            assertThat(Files.readString(data.resolve("config.yaml"))).doesNotContain("sk-test-key");
+            assertThat(post("/api/subjects/reseaux/sessions/s11/assistant", "{\"screen\":1,\"question\":\"?\"}").statusCode()).isEqualTo(200);
+            assertThat(keySent.get()).isEqualTo("Bearer sk-test-key");
+        } finally {
+            put("/api/assistant/settings", custom + "\"apiKey\":\"\"}");
+        }
     }
 }

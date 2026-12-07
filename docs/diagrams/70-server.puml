@@ -17,6 +17,7 @@ class ServerSettings <<record>> {
   database : Path
   language : Optional<String>
   freeNavigation : boolean
+  assistant : AssistantSettingsFile
 }
 class RunningServer <<record>>
 class LearningConfiguration <<@Configuration>>
@@ -49,6 +50,13 @@ package "exercise" {
   }
   class HintView <<record>>
   class SolutionView <<record: blocks, expected (a rubric's criteria too)>>
+}
+package "assistant" {
+  class AssistantController <<GET /api/assistant, PUT …/settings, POST …/sessions/{id}/assistant>>
+  class AssistantView <<record: never the key, hasKey>>
+  class AssistantSettingsRequest <<record: apiKey null keeps, "" removes>>
+  class AssistantRequest <<record: screen, question, stepByStep, history, practiceAttempt>>
+  class AssistantAnswerView <<record: blocks, rawText, practice, usage, limitReached>>
 }
 package "reward" {
   class StatsController <<GET /api/stats, /api/ranks, /api/achievements>>
@@ -110,6 +118,7 @@ package "device" {
 package "api" {
   class ServerController <<GET /api/server, POST stop>>
   class ApiExceptionHandler <<@RestControllerAdvice>>
+  class ApiFailure <<record: error, message (409 not_configured, 502 provider)>>
 }
 package "web" {
   class AccessFilter <<filter>>
@@ -147,6 +156,11 @@ ChapterView *-- ChapterWaitView : waitingFor
 CourseView *-- PrerequisiteView : a session waits for
 CourseView *-- ScoreView : score
 SessionController ..> SessionView
+AssistantController --> core : AskAssistant, ReadAssistant, ChangeAssistantSettings
+AssistantController ..> AssistantView
+AssistantController ..> AssistantAnswerView
+AssistantAnswerView ..> BlockViewMapper : blocks as those of a session
+ApiExceptionHandler ..> ApiFailure
 CourseView ..> CreditViews
 SessionView ..> CreditViews : writtenBy
 SessionView *-- PartView : parts
