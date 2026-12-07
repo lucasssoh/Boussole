@@ -18,6 +18,7 @@ minor release may break things and says so.
 - **Maths in every title:** the caption of a graph, a video, a document, a web page or a project, and the title of the side panel, now show their maths like the titles of examples and algorithms already did; a `]` inside the maths of a title (`$[0, 1]$`) no longer cuts it short. Agents are now told to write maths in a title between dollars, never `a^n` left bare.
 
 ### Changed
+- **The loading compass:** while a page loads, the compass now turns in the middle of the screen, and in the middle of the side panel when a document opens there.
 - **Keys in a step by step:** what took the key **Q** inside a step by step now takes **P**, since **Q** opens the Aside.
 - **Questions that stand alone:** agents are now told never to send you back to « the example », « this diagram » or « the table above » in a question: a question comes back alone in a quick review, so it carries the table, the definition or the description it needs.
 

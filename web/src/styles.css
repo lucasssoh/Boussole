@@ -6515,12 +6515,22 @@ span.map-node.unwritten {
 }
 
 /* While a page waits: the needle turns, shown only after a moment so that a quick page never flickers. */
+/* A page waiting for its content: the needle in the middle of the screen, whatever column it sits in. */
 .loading {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
   display: grid;
   place-items: center;
-  min-height: 50vh;
+  pointer-events: none;
   color: var(--brand);
   animation: loading-in 0.3s ease-out 0.25s backwards;
+}
+
+/* In the side panel (a document, a web page), the needle stays in the middle of the panel. */
+.side-panel .loading {
+  position: static;
+  min-height: 12rem;
 }
 
 .loading-needle {
