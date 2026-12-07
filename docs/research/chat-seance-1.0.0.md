@@ -20,6 +20,12 @@ autre onglet (ou un terminal) et fait des captures d'écran pour donner le conte
 - **Il connaît le contexte de la séance, sans plus** : l'étape affichée, les réponses données,
   le reste de la séance à la demande. Pas tout le parcours d'office.
 - **Un très bon harnais, comme le reste** : c'est lui qui fait la précision, plus que le modèle.
+- **Jamais de digression** : le chat ne digresse pas et ne fait pas digresser la séance. Chaque
+  réponse sert l'étape en cours ; une question hors sujet est ramenée à la séance en une phrase,
+  sans s'y étendre.
+- **Extrêmement pédagogue, intuitif par défaut** : il rend ce que l'apprenant réclame, sous la
+  forme la plus intuitive (une image mentale, un exemple concret, un petit pas à pas) avant le
+  formalisme, avec le vocabulaire du cours.
 - **Il peut écrire des blocs dans le chat** : texte, maths, code, petits pas à pas, avec les
   composants de bloc existants.
 - **Il peut poser des QCM de renforcement sans points** : ils ne comptent ni dans les points, ni
@@ -31,6 +37,10 @@ autre onglet (ou un terminal) et fait des captures d'écran pour donner le conte
 
 ## Le harnais proposé
 
+0. **Les consignes de conduite, rappelées à chaque appel** (dans le préfixe en cache, donc sans
+   surcoût) : ne jamais digresser ni faire digresser la séance ; être extrêmement pédagogue ;
+   rendre d'abord ce que l'apprenant demande, de la façon la plus intuitive, puis le formalisme
+   s'il le faut ; garder le vocabulaire du cours ; répondre court, l'apprenant est en séance.
 1. **Contexte serré, mis en cache** (environ 5 000 à 12 000 tokens) : texte entier de l'étape
    affichée, réponses de l'apprenant et leurs corrections, plan du reste de la séance. Le reste
    par outils à la demande : `read_step`, `read_session`, `search_track`. Le préfixe stable
