@@ -68,11 +68,31 @@ final class ReplyParser {
         if (practices.size() > 1) {
             problems.add("at most one practice question in an answer: keep the best one");
         }
+        mathsInCode(unwrapped(text), problems);
         Optional<PracticeQuestion> practice = practices.stream().findFirst().flatMap(mcq -> practice(mcq, problems));
         return new ParsedReply(List.copyOf(blocks), practice, List.copyOf(problems));
     }
 
     /** A model sometimes puts its whole answer in a fenced block: what is inside is the answer. */
+    /** Inline code holding maths ($ or a command like \hat): shown as typed, never as maths. */
+    private static final java.util.regex.Pattern MATHS_IN_CODE = java.util.regex.Pattern.compile("`[^`\n]*(\\$|\\\\[A-Za-z]{2,})[^`\n]*`");
+
+    private static void mathsInCode(String text, List<String> problems) {
+        List<String> lines = text.lines().toList();
+        boolean fenced = false;
+        for (int at = 0; at < lines.size(); at++) {
+            String line = lines.get(at);
+            if (line.strip().startsWith("```")) {
+                fenced = !fenced;
+                continue;
+            }
+            java.util.regex.Matcher found = MATHS_IN_CODE.matcher(line);
+            if (!fenced && found.find()) {
+                problems.add("line " + (at + 1) + ": " + found.group() + " is maths inside backticks, shown as typed: write it between dollars, without backticks");
+            }
+        }
+    }
+
     private static String unwrapped(String text) {
         String stripped = text.strip();
         List<String> lines = stripped.lines().toList();

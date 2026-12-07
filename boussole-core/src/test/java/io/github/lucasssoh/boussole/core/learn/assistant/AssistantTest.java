@@ -126,6 +126,26 @@ class AssistantTest {
     }
 
     @Test
+    void maths_inside_backticks_goes_back_to_be_written_between_dollars() {
+        model.answers("Ruban : `$\\hat 0$ 1 B`.", "Ruban : $\\hat{0}\\,1\\,B$.");
+
+        AssistantAnswer answer = assistant().ask(question(MODELS_STEP, "déroule"));
+
+        assertThat(model.requests).hasSize(2);
+        assertThat(model.requests.get(1).messages().get(2).text()).contains("maths inside backticks", "between dollars");
+        assertThat(answer.rawText()).isEqualTo("Ruban : $\\hat{0}\\,1\\,B$.");
+    }
+
+    @Test
+    void code_in_backticks_without_maths_stays() {
+        model.answers("Écris `printf(\"%d\\n\", x)` puis `ls -l`.");
+
+        assistant().ask(question(MODELS_STEP, "comment ?"));
+
+        assertThat(model.requests).hasSize(1);
+    }
+
+    @Test
     void the_phases_are_told_as_they_happen_and_the_tokens_as_the_model_writes() {
         model.answers("Une adresse MAC tient sur 6 octets.");
         RecordedProgress told = new RecordedProgress();
