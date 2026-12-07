@@ -439,7 +439,9 @@ included, so that the model sees the questions it asked; `practiceAttempt`
 (`{ statement, choices, correct, picked, verification }`) is the learner's answer to the last
 practice question, and the question may then be empty; `answers` (optional,
 `[{ "question": "<id>", "answer": "<readable text>" }]`) gives the learner's answers to the
-questions of the session drawn in this sitting, drafts included, as the browser keeps them. Without a model, or without the key its
+questions of the session drawn in this sitting, drafts included, as the browser keeps them. After
+a reload while the Aside writes, the conversation kept ends on a question without its answer: the
+interface offers *Try again*, which asks it again as it was. Without a model, or without the key its
 provider needs, the server answers 409 `{ "error": "not_configured" }`; when the provider fails or
 takes more than 60 s, 502 `{ "error": "provider", "message" }`; once the daily limit is reached,
 200 with `limitReached: true` and no blocks, the model not asked.

@@ -186,6 +186,7 @@ export const EN = {
     waitSeconds: '{{seconds}} s',
     waitTokens: '{{seconds}} s · {{tokens}} tokens',
     retry: 'Try again',
+    interrupted: 'The answer stopped when the page reloaded.',
     providerFailed: '{{provider}} did not answer: {{message}}',
     unreachable: 'The Aside cannot be reached right now.',
     limitReached: 'The Aside comes back tomorrow.',

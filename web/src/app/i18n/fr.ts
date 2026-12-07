@@ -188,6 +188,7 @@ export const FR: Translations = {
     waitSeconds: '{{seconds}} s',
     waitTokens: '{{seconds}} s · {{tokens}} tokens',
     retry: 'Réessayer',
+    interrupted: 'La réponse s’est arrêtée au rechargement de la page.',
     providerFailed: '{{provider}} n’a pas répondu : {{message}}',
     unreachable: 'L’aparté est injoignable pour le moment.',
     limitReached: 'L’aparté revient demain.',

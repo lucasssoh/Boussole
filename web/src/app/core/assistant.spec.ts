@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PracticeQuestion } from './api';
-import { HISTORY_EXCHANGES, Practice, Turn, attemptOf, stepAfterCheck, checkPractice, formatTokens, isMultiple, pickChoice, recentHistory, usageShare } from './assistant';
+import { HISTORY_EXCHANGES, Practice, Turn, attemptOf, pendingAsk, stepAfterCheck, checkPractice, formatTokens, isMultiple, pickChoice, recentHistory, usageShare } from './assistant';
 
 const question: PracticeQuestion = { statement: 's', choices: ['a', 'b', 'c'], correct: [0, 2], explanation: 'e' };
 
@@ -96,5 +96,25 @@ describe('the practice loop switched off', () => {
   it('keeps the loop on by default', () => {
     expect(stepAfterCheck(practice([0, 1])).kind).toBe('again');
     expect(stepAfterCheck(practice([0, 2])).kind).toBe('wait');
+  });
+});
+
+describe('the question to ask again after a reload or a failure', () => {
+  const attempt = { statement: 's', choices: ['a', 'b'], correct: [0], picked: [1], verification: false };
+
+  it('is the last turn when it is the learner\'s, with its step by step flag', () => {
+    expect(pendingAsk([...exchange(0), { role: 'learner', text: 'pourquoi ?', steps: true }]))
+      .toEqual({ question: 'pourquoi ?', steps: true, attempt: null });
+    expect(pendingAsk([{ role: 'learner', text: 'encore' }])).toEqual({ question: 'encore', steps: false, attempt: null });
+  });
+
+  it('sends again the practice answer of a hidden turn', () => {
+    expect(pendingAsk([...exchange(0), { role: 'learner', text: '', hidden: true, attempt }]))
+      .toEqual({ question: '', steps: false, attempt });
+  });
+
+  it('is nothing when the last turn is an answer, or there is no turn', () => {
+    expect(pendingAsk(exchange(0))).toBeNull();
+    expect(pendingAsk([])).toBeNull();
   });
 });

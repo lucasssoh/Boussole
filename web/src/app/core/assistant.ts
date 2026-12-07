@@ -5,7 +5,8 @@ export const HISTORY_EXCHANGES = 8;
 
 /** One line of the conversation, as the learner sees it. */
 export type Turn =
-  | { role: 'learner'; text: string; hidden?: boolean }
+  /** {@code steps}: a step by step was asked; {@code attempt}: the practice answer a hidden turn sent. Kept to ask again after a reload. */
+  | { role: 'learner'; text: string; hidden?: boolean; steps?: boolean; attempt?: PracticeAttempt }
   | { role: 'assistant'; text: string; blocks: BlockView[]; practice: Practice | null };
 
 /** A practice question in the conversation: what was picked, and whether it was checked. */
@@ -27,6 +28,22 @@ export type PracticeStep =
   | { kind: 'wait' }
   /** Right, not keeping at it: the explanation is all there is. */
   | { kind: 'done' };
+
+/** What a question to the Aside sends: the learner's words, the step by step flag, the practice answer. */
+export interface Ask {
+  question: string;
+  steps: boolean;
+  attempt: PracticeAttempt | null;
+}
+
+/**
+ * The question still waiting for its answer: the last turn, when it is the learner's. After a
+ * reload in the middle of an answer, or a failure, it is what "Try again" sends again.
+ */
+export function pendingAsk(turns: readonly Turn[]): Ask | null {
+  const last = turns.at(-1);
+  return last?.role === 'learner' ? { question: last.text, steps: last.steps === true, attempt: last.attempt ?? null } : null;
+}
 
 export function attemptOf(practice: Practice, verification: boolean): PracticeAttempt {
   const { statement, choices, correct } = practice.question;

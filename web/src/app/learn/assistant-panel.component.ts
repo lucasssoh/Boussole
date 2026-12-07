@@ -77,6 +77,8 @@ import { SessionRun } from './session-run';
           <div class="aside-problem" role="alert">
             @if (problem.kind === 'provider') {
               <p>{{ 'assistant.providerFailed' | transloco: { provider: providerName(), message: problem.message } }}</p>
+            } @else if (problem.kind === 'interrupted') {
+              <p>{{ 'assistant.interrupted' | transloco }}</p>
             } @else {
               <p>{{ 'assistant.unreachable' | transloco }}</p>
             }

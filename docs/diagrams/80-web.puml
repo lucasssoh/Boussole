@@ -14,7 +14,7 @@ package "core" {
   class LanguageService <<service>>
   class ThemeService <<service>>
   class KeyHintsService <<service: keys on buttons, shown or hidden>>
-  class AssistantService <<service: the Aside, its settings, its conversation of the session kept in this browser (reload, /clear, /resume), the practice loop>>
+  class AssistantService <<service: the Aside, its settings, its conversation of the session kept in this browser (reload, /clear, /resume), the practice loop, a question cut by a reload asked again>>
   class AssistantSettingsComponent <<the settings of the Aside, a page of its panel: who answers, key, models, daily limit>>
   class SettingsDrawerComponent <<gear: a panel pulled down, theme, language, keys on buttons>>
   class StatsService <<service>> {

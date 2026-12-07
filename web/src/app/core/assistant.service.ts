@@ -5,7 +5,7 @@ import { BoussoleApi } from './boussole-api';
 import { LearnerAnswer, PracticeAttempt } from './api';
 import { storedText, storedValue, storeValue } from './local-preferences';
 import { LanguageService } from './language.service';
-import { Practice, Turn, attemptOf, recentHistory, stepAfterCheck } from './assistant';
+import { Practice, Turn, attemptOf, pendingAsk, recentHistory, stepAfterCheck } from './assistant';
 import { AssistantPhase } from './assistant-stream';
 import { Conversation, archive, isEmpty, isLive, newConversation, openConversations, readStored, setLive, writeStored } from './assistant-history';
 
@@ -17,7 +17,12 @@ export interface AssistantWait {
 }
 
 /** Why the last question got no answer. */
-export type AssistantProblem = { kind: 'not-configured' } | { kind: 'provider'; message: string } | { kind: 'unreachable' };
+export type AssistantProblem =
+  | { kind: 'not-configured' }
+  | { kind: 'provider'; message: string }
+  | { kind: 'unreachable' }
+  /** A conversation found with a question and no answer: the page was reloaded while the Aside wrote. */
+  | { kind: 'interrupted' };
 
 /**
  * The Aside: how it is set up, what it spent today, and the conversation of the session open.
@@ -61,7 +66,6 @@ export class AssistantService {
   private current: Conversation = newConversation();
   /** The learner's answers to the questions of the session, read when a question goes: set by the panel of the session open. */
   private answers: () => LearnerAnswer[] = () => [];
-  private lastAsk: { question: string; steps: boolean; attempt: PracticeAttempt | null } | null = null;
   /** Stops the answer on its way when the conversation goes. */
   private stream: AbortController | null = null;
 
@@ -107,7 +111,7 @@ export class AssistantService {
     this.current = opened.current;
     this.reset();
     this.past.set(opened.past);
-    this.turns.set(opened.current.turns);
+    this.restore(opened.current.turns);
     setLive(subject, session, true);
     // The earlier ones are saved at once; the conversation, by the effect, as it changes.
     writeStored(subject, session, { current: isEmpty(opened.current) ? null : opened.current, past: opened.past });
@@ -150,8 +154,16 @@ export class AssistantService {
     this.current = next ?? newConversation();
     this.reset();
     this.past.set(past);
-    this.turns.set(this.current.turns);
+    this.restore(this.current.turns);
     writeStored(subject, session, { current: isEmpty(this.current) ? null : this.current, past });
+  }
+
+  /** The turns of a conversation found again; one that ends on a question without its answer offers to ask it again. */
+  private restore(turns: Turn[]): void {
+    this.turns.set(turns);
+    if (pendingAsk(turns)) {
+      this.problem.set({ kind: 'interrupted' });
+    }
   }
 
   private parts(): [string, string] {
@@ -179,14 +191,13 @@ export class AssistantService {
       return;
     }
     this.begin(subject, session);
-    this.lastAsk = { question: text, steps: stepByStep, attempt: null };
-    this.turns.update((turns) => [...turns, { role: 'learner', text }]);
+    this.turns.update((turns) => [...turns, stepByStep ? { role: 'learner', text, steps: true } : { role: 'learner', text }]);
     await this.send(subject, session, screen);
   }
 
   /** The last question again, after a failure. */
   async retry(subject: string, session: string, screen: number): Promise<void> {
-    if (this.pending() && this.lastAsk && !this.busy()) {
+    if (this.pending() && !this.busy()) {
       await this.send(subject, session, screen);
     }
   }
@@ -248,15 +259,18 @@ export class AssistantService {
       return;
     }
     this.begin(subject, session);
-    this.lastAsk = { question: '', steps: false, attempt };
-    this.turns.update((turns) => [...turns, { role: 'learner', text: '', hidden: true }]);
+    this.turns.update((turns) => [...turns, { role: 'learner', text: '', hidden: true, attempt }]);
     await this.send(subject, session, screen);
   }
 
   private async send(subject: string, session: string, screen: number): Promise<void> {
-    const { question, steps: stepByStep, attempt } = this.lastAsk!;
     const key = this.conversation;
     const turns = this.turns();
+    const pending = pendingAsk(turns);
+    if (!pending) {
+      return;
+    }
+    const { question, steps: stepByStep, attempt } = pending;
     const stream = new AbortController();
     this.stream = stream;
     this.busy.set(true);
@@ -306,7 +320,8 @@ export class AssistantService {
   private apply(settings: AssistantSettings): void {
     this.settings.set(settings);
     this.limited.set(false);
-    if (this.problem()?.kind !== 'provider') {
+    const kind = this.problem()?.kind;
+    if (kind !== 'provider' && kind !== 'interrupted') {
       this.problem.set(null);
     }
   }
