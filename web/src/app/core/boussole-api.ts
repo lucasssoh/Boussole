@@ -106,8 +106,8 @@ export class BoussoleApi {
   }
 
   /** A question of the learner about a step of the session, answered in blocks. */
-  askAssistant(subject: string, session: string, request: AssistantRequest): Promise<AssistantAnswer> {
-    return this.post(`/api/subjects/${enc(subject)}/sessions/${enc(session)}/assistant`, request);
+  askAssistant(subject: string, session: string, request: AssistantRequest, lang: string | null = null): Promise<AssistantAnswer> {
+    return this.post(`/api/subjects/${enc(subject)}/sessions/${enc(session)}/assistant${query({ lang })}`, request);
   }
 
   /** Whether a web page cited by a course can show beside the text. */

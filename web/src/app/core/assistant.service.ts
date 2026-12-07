@@ -3,7 +3,8 @@ import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { AssistantSettings, AssistantSettingsUpdate } from './api';
 import { BoussoleApi } from './boussole-api';
 import { PracticeAttempt } from './api';
-import { storedValue, storeValue } from './local-preferences';
+import { storedText, storedValue, storeValue } from './local-preferences';
+import { LanguageService } from './language.service';
 import { Practice, Turn, attemptOf, recentHistory, stepAfterCheck } from './assistant';
 
 /** Why the last question got no answer. */
@@ -17,6 +18,7 @@ export type AssistantProblem = { kind: 'not-configured' } | { kind: 'provider'; 
 @Injectable({ providedIn: 'root' })
 export class AssistantService {
   private readonly api = inject(BoussoleApi);
+  private readonly interfaceLanguage = inject(LanguageService);
 
   readonly settings = signal<AssistantSettings | null>(null);
   readonly turns = signal<Turn[]>([]);
@@ -144,6 +146,11 @@ export class AssistantService {
     this.changePractice(turn, (practice) => ({ ...practice, closed: true }));
   }
 
+  /** The language the track is followed in, by the same rule as {@code LearnFacade.trackLanguage}. */
+  private trackLanguage(subject: string): string {
+    return storedText(`track-language.${subject}`) || this.interfaceLanguage.current();
+  }
+
   private async practise(subject: string, session: string, screen: number, attempt: PracticeAttempt): Promise<void> {
     if (this.busy()) {
       return;
@@ -167,7 +174,7 @@ export class AssistantService {
         stepByStep,
         history: recentHistory(turns.slice(0, -1)),
         practiceAttempt: attempt,
-      });
+      }, this.trackLanguage(subject));
       if (key !== this.conversation) {
         return;
       }

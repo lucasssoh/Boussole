@@ -46,12 +46,16 @@ export function stepAfterCheck(practice: Practice, keepAtIt = true): PracticeSte
  * learner's words as typed and the answers as the model wrote them (rawText). A question still
  * waiting for its answer (one that failed) is not part of it.
  */
+/** What stands in the history for the learner's answer to a practice question. */
+export const PRACTICE_ANSWER = '(practice answer)';
+
 export function recentHistory(turns: readonly Turn[]): AssistantMessage[] {
   const messages: AssistantMessage[] = [];
   for (let at = 0; at + 1 < turns.length; at++) {
     const [asked, answered] = [turns[at], turns[at + 1]];
     if (asked.role === 'learner' && answered.role === 'assistant') {
-      messages.push({ role: 'learner', text: asked.text }, { role: 'assistant', text: answered.text });
+      // An answer to a practice question is sent without words: the history names it, since some providers refuse an empty message.
+      messages.push({ role: 'learner', text: asked.text || PRACTICE_ANSWER }, { role: 'assistant', text: answered.text });
       at++;
     }
   }
