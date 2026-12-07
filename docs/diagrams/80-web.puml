@@ -96,6 +96,7 @@ package "learn.blocks" {
   class ProjectBlockComponent <<the command to copy, boussole project>>
   class "project-command.ts" as ProjectCommand <<projectCommand()>>
   class PinButtonComponent <<keeps a block in view beside the steps>>
+  class PanelWidth <<service: the width of the right panel, set by its grip, kept in this browser>>
   class WebReferences <<service>> {
     +preview(url) : Promise<PagePreview>
     +open(label, url)
@@ -222,6 +223,8 @@ BlockListComponent --> LinkBlockComponent
 BlockListComponent --> ProjectBlockComponent
 ProjectBlockComponent ..> ProjectCommand
 SidePanelComponent ..> WebReferences : preview, window
+SidePanelComponent ..> PanelWidth : grip
+SessionPageComponent ..> PanelWidth : column
 SidePanelComponent --> MarkdownDocumentComponent : cited Markdown file
 SidePanelComponent --> LandmarksPanelComponent : landmarks
 SidePanelComponent --> AssistantPanelComponent : the Aside, never beside documents or landmarks

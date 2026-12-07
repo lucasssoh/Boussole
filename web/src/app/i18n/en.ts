@@ -467,6 +467,7 @@ export const EN = {
     table: 'Table',
   },
   panel: {
+    resize: 'Drag to widen or narrow the panel; double click for its usual width',
     close: 'Close',
     newTab: 'Open in a new tab',
     openSite: 'Open the site',

@@ -15,6 +15,7 @@ import { BlockListComponent } from './blocks/block-list.component';
 import { clock } from './blocks/video-block.component';
 import { LanguageService } from '../core/language.service';
 import { authorshipLine } from './credits';
+import { PanelWidth } from './panel-width';
 import { LearnFacade } from './learn.facade';
 import { TrackLanguagesComponent } from './track-languages.component';
 import { SessionPathComponent } from './session-path.component';
@@ -50,6 +51,8 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
     '[class.code-plain]': 'opened()?.codeColors === false',
     '(document:keydown)': 'onKey($event)',
     '[style.--subject]': 'color()',
+    '[style.--panel-width]': 'panelWidth.css()',
+    '[class.panel-resizing]': 'panelWidth.dragging()',
   },
   template: `
     @if (opened(); as current) {
@@ -308,6 +311,7 @@ export class SessionPageComponent {
   protected readonly finishedIn = signal<number | null>(null);
   protected readonly outlineOpen = signal(false);
   /** On a wide screen, the Trail put away by the learner, so that the text takes its room; kept in this browser. */
+  protected readonly panelWidth = inject(PanelWidth);
   protected readonly trailFolded = signal(storedValue('trail', ['shown', 'folded'], 'shown') === 'folded');
   protected readonly opened = computed(() => {
     const session = this.learn.session();

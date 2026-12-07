@@ -469,6 +469,7 @@ export const FR: Translations = {
     table: 'Tableau',
   },
   panel: {
+    resize: 'Fais glisser pour élargir ou rétrécir le panneau ; double-clic pour sa largeur habituelle',
     close: 'Fermer',
     newTab: 'Ouvrir dans un onglet',
     openSite: 'Ouvrir le site',

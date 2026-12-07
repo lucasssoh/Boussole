@@ -7,6 +7,7 @@ import { PagePreview } from '../core/api';
 import { LoadingComponent } from '../shared/loading.component';
 import { RichTextComponent } from '../shared/rich-text.component';
 import { clock } from './blocks/video-block.component';
+import { PANEL_MIN, PanelWidth } from './panel-width';
 import { LearnFacade, SidePanel } from './learn.facade';
 import { DocumentPlace, SessionDocument, isOfficeDocument, panelKey } from './session-documents';
 import { WebReferences } from './web-references';
@@ -29,6 +30,12 @@ import { LandmarksPanelComponent } from './landmarks-panel.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'side-panel', '(document:keydown.escape)': 'onEscape()' },
   template: `
+    <!-- The grip on the panel's edge: drag it, or use the arrows once it has the focus; a double click gives back the width of the page. -->
+    <div class="panel-grip" role="separator" tabindex="0" aria-orientation="vertical"
+         [attr.aria-label]="'panel.resize' | transloco" [title]="'panel.resize' | transloco"
+         [attr.aria-valuenow]="width.width()" [attr.aria-valuemin]="minWidth"
+         (pointerdown)="grab($event)" (pointermove)="drag($event)" (pointerup)="release($event)" (pointercancel)="release($event)"
+         (dblclick)="width.reset()" (keydown.arrowleft)="nudge($event, 24)" (keydown.arrowright)="nudge($event, -24)"></div>
     @if (shown(); as panel) {
       @if (panel.kind === 'landmarks') {
         <div class="panel-bar">
@@ -178,6 +185,8 @@ export class SidePanelComponent {
   readonly screen = input(0);
 
   protected readonly learn = inject(LearnFacade);
+  protected readonly width = inject(PanelWidth);
+  protected readonly minWidth = PANEL_MIN;
   protected readonly aside = inject(AssistantService);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly transloco = inject(TranslocoService);
@@ -248,6 +257,45 @@ export class SidePanelComponent {
     }
     return this.loadedKey() !== key;
   });
+
+  protected grab(event: PointerEvent): void {
+    if (event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    (event.target as HTMLElement).setPointerCapture(event.pointerId);
+    this.width.dragging.set(true);
+  }
+
+  protected drag(event: PointerEvent): void {
+    if (this.width.dragging()) {
+      this.width.set(window.innerWidth - event.clientX, this.room(event.target));
+    }
+  }
+
+  protected release(event: PointerEvent): void {
+    if (this.width.dragging()) {
+      (event.target as HTMLElement).releasePointerCapture(event.pointerId);
+      this.width.dragging.set(false);
+      this.width.keep();
+    }
+  }
+
+  /** The arrows widen or narrow the panel, and only that: the step stays where it is. */
+  protected nudge(event: Event, by: number): void {
+    event.preventDefault();
+    event.stopPropagation();
+    const host = (event.target as HTMLElement).parentElement;
+    this.width.set((this.width.width() ?? host?.offsetWidth ?? 480) + by, this.room(event.target));
+    this.width.keep();
+  }
+
+  /** The width the panel shares with the step beside it. */
+  private room(grip: EventTarget | null): number | undefined {
+    const panel = (grip as HTMLElement | null)?.parentElement;
+    const step = panel?.parentElement?.querySelector<HTMLElement>(':scope > .session');
+    return panel && step ? panel.offsetWidth + step.offsetWidth : undefined;
+  }
 
   constructor() {
     effect(() => {

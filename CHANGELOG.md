@@ -7,6 +7,7 @@ minor release may break things and says so.
 ## Unreleased
 
 ### Changed
+- **A panel as wide as you need:** drag the grip on the left edge of the right panel (documents, landmarks, the Aside) to widen or narrow it; the arrows do it too once the grip has the focus, and a double click gives back its usual width. Boussole keeps the width in this browser, and the step always keeps room enough beside it.
 - **Asking the Aside:** you write in one box, with *Step by step* and the send button on one line beneath your text. When you send a question, it rises to the top of the conversation and the answer starts just below it, its first lines in view however long it gets.
 
 ### Fixed

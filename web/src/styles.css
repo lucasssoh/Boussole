@@ -1778,6 +1778,13 @@ a.session-card:active {
   grid-template-columns: 19rem minmax(0, 1fr) var(--panel-width);
 }
 
+/* While the learner drags the grip of the panel, the columns follow the pointer at once. */
+.player.panel-resizing {
+  transition: none;
+  cursor: col-resize;
+  user-select: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .player {
     transition: none;
@@ -2880,6 +2887,51 @@ a.session-card:active {
 }
 
 /* Side panel */
+
+/*
+ * The grip on the left edge of the panel: a thin band that takes the colour of the track on hover,
+ * with a short bar in its middle. Wide screens only: on a narrow one the panel comes from below.
+ */
+.panel-grip {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  bottom: 0;
+  left: -6px;
+  width: 10px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.panel-grip::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 4px;
+  height: 48px;
+  translate: 0 -50%;
+  border-radius: 999px;
+  background: var(--line);
+  transition: background 0.15s, height 0.15s;
+}
+
+.panel-grip:hover::after,
+.panel-grip:focus-visible::after,
+.panel-resizing .panel-grip::after {
+  height: 72px;
+  background: var(--subject-ink);
+}
+
+.panel-grip:focus-visible {
+  outline: none;
+}
+
+@media (max-width: 1100px) {
+  .panel-grip {
+    display: none;
+  }
+}
 
 .side-panel {
   position: sticky;
