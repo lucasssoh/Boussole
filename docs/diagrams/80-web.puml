@@ -13,6 +13,9 @@ package "core" {
   class LanguageService <<service>>
   class ThemeService <<service>>
   class KeyHintsService <<service: keys on buttons, shown or hidden>>
+  class AssistantService <<service: the Aside, its settings, its conversation of the session, the practice loop>>
+  class AssistantSettingsComponent <<the Aside in the settings: who answers, key, models, daily limit>>
+  class SettingsDrawerState <<service: whether the drawer is open>>
   class SettingsDrawerComponent <<gear: a panel pulled down, theme, language, keys on buttons>>
   class StatsService <<service>> {
     stats : Signal
@@ -61,7 +64,9 @@ package "learn" {
   class "graph-layout.ts" as GraphLayout <<floors no wider than the map, order without crossings, links routed>>
   class "chapterColor()" as ChapterColor <<the colour of a chapter, by its place>>
   class TrackLanguagesComponent <<the languages of a track, chips>>
-  class SidePanelComponent <<video, PDF, Markdown or web page, the documents of the session, or its landmarks>>
+  class SidePanelComponent <<video, PDF, Markdown or web page, the documents of the session, its landmarks, or the Aside>>
+  class AssistantPanelComponent <<the Aside: a conversation about the step, answers drawn as blocks>>
+  class AssistantPracticeComponent <<a practice question of the Aside, checked on this device, no points>>
   class LandmarksPanelComponent <<the landmarks of the track the session uses, then those the learner pinned>>
   class PinnedLandmarks <<service>> {
     +pinned : Signal<PinnedLandmark[]>
@@ -216,6 +221,15 @@ ProjectBlockComponent ..> ProjectCommand
 SidePanelComponent ..> WebReferences : preview, window
 SidePanelComponent --> MarkdownDocumentComponent : cited Markdown file
 SidePanelComponent --> LandmarksPanelComponent : landmarks
+SidePanelComponent --> AssistantPanelComponent : the Aside, never beside documents or landmarks
+AssistantPanelComponent --> BlockListComponent : answers
+AssistantPanelComponent --> AssistantPracticeComponent
+AssistantPanelComponent ..> AssistantService
+AssistantPanelComponent ..> SettingsDrawerState : opens the Aside settings
+AssistantService ..> BoussoleApi : ask, settings
+AssistantSettingsComponent ..> AssistantService
+SettingsDrawerComponent --> AssistantSettingsComponent
+SettingsDrawerComponent ..> SettingsDrawerState
 LandmarksPanelComponent --> BlockListComponent
 LandmarksPanelComponent ..> PinnedLandmarks
 BlockListComponent --> PinButtonComponent : example, graph, algorithm

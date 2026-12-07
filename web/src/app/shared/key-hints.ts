@@ -9,7 +9,7 @@ export const RESERVED_KEYS = SHOW_KEY + Object.keys(SCROLL_KEYS).join('');
 /**
  * The keys of the controls every step has, always the same, so that they are learnt like the
  * face of the button: `n`ext, `c`heck, `u` for a nudge, `a`fter in a step by step, `d`ocuments,
- * `m` for the landmarks, `r`eplay, `t` back to the track. Going back is the same key with Shift,
+ * `m` for the landmarks, `q` for the Aside (a question), `r`eplay, `t` back to the track. Going back is the same key with Shift,
  * written in capitals: `N` Previous, `A` Before. Set on a control by `data-key="<role>"`.
  */
 export const ROLE_KEYS = {
@@ -21,6 +21,7 @@ export const ROLE_KEYS = {
   after: 'a',
   documents: 'd',
   landmarks: 'm',
+  assistant: 'q',
   replay: 'r',
   track: 't',
 } as const;
@@ -41,7 +42,7 @@ export const OTHER_KEYS = 'geioys';
  * act on the one in focus, and what is inside it takes these letters, the same whatever is around.
  */
 export const FOCUS_KEY = 'w';
-export const INNER_KEYS = 'zxvq';
+export const INNER_KEYS = 'zxvp';
 
 /** Every key a label may start with. */
 const LABEL_KEYS = Object.values(ROLE_KEYS).join('') + PART_KEYS + OTHER_KEYS + FOCUS_KEY + INNER_KEYS;

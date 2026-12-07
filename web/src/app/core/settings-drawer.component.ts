@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { IconComponent } from '../shared/icon.component';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LANGUAGES, LanguageService } from './language.service';
 import { THEME_CHOICES, ThemeService } from './theme.service';
+import { AssistantSettingsComponent } from './assistant-settings.component';
+import { SettingsDrawerState } from './settings-drawer-state';
 import { KEY_HINTS_CHOICES, KeyHintsService } from './key-hints.service';
 
 /**
@@ -13,7 +15,7 @@ import { KEY_HINTS_CHOICES, KeyHintsService } from './key-hints.service';
  */
 @Component({
   selector: 'app-settings-drawer',
-  imports: [IconComponent, TranslocoPipe],
+  imports: [AssistantSettingsComponent, IconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'open.set(false)' },
   template: `
@@ -32,7 +34,7 @@ import { KEY_HINTS_CHOICES, KeyHintsService } from './key-hints.service';
     </button>
     @if (open()) {
       <button type="button" class="drawer-backdrop" tabindex="-1" [attr.aria-label]="'panel.close' | transloco" (click)="open.set(false)"></button>
-      <aside id="settings-drawer" class="settings-drawer" animate.leave="leaving" role="dialog" [attr.aria-label]="'settings.title' | transloco">
+      <aside id="settings-drawer" class="settings-drawer" [class.wide]="state.asideOpen()" animate.leave="leaving" role="dialog" [attr.aria-label]="'settings.title' | transloco">
         <div class="drawer-head pop" style="--i: 1; --o: 12">
           <h2>{{ 'settings.title' | transloco }}</h2>
           <button type="button" class="quiet" [attr.aria-label]="'panel.close' | transloco" (click)="open.set(false)"><app-icon name="close" /></button>
@@ -71,6 +73,16 @@ import { KEY_HINTS_CHOICES, KeyHintsService } from './key-hints.service';
             {{ 'settings.keyHintsLeave' | transloco }}
           </p>
         </fieldset>
+        <fieldset class="aside-section">
+          <legend class="pop" style="--i: 13; --o: 0">
+            <button type="button" class="quiet aside-section-toggle" [attr.aria-expanded]="state.asideOpen()" (click)="state.asideOpen.set(!state.asideOpen())">
+              {{ 'assistant.title' | transloco }} <app-icon [name]="state.asideOpen() ? 'chevron-up' : 'chevron-down'" [size]="16" />
+            </button>
+          </legend>
+          @if (state.asideOpen()) {
+            <app-assistant-settings />
+          }
+        </fieldset>
       </aside>
     }
   `,
@@ -79,7 +91,8 @@ export class SettingsDrawerComponent {
   protected readonly theme = inject(ThemeService);
   protected readonly language = inject(LanguageService);
   protected readonly themes = THEME_CHOICES;
-  protected readonly open = signal(false);
+  protected readonly state = inject(SettingsDrawerState);
+  protected readonly open = this.state.open;
   protected readonly languages = LANGUAGES;
   protected readonly keyHints = inject(KeyHintsService);
   protected readonly keyHintChoices = KEY_HINTS_CHOICES;

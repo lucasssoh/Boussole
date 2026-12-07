@@ -4,6 +4,7 @@ import { IconComponent } from '../shared/icon.component';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { storedValue, storeValue } from '../core/local-preferences';
 import { ServerSettingsService } from '../core/server-settings.service';
+import { AssistantService } from '../core/assistant.service';
 import { StatsService } from '../core/stats.service';
 import { RichTextComponent } from '../shared/rich-text.component';
 import { chapterColor } from '../shared/chapter-color';
@@ -82,6 +83,11 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
         @if (opened(); as current) {
           <app-track-languages [languages]="current.languages" [current]="current.lang" [compact]="true" (choose)="switchLanguage($event)" />
         }
+        <button type="button" class="documents-toggle aside-toggle" data-key="assistant" [class.active]="learn.panel()?.kind === 'assistant'"
+                [attr.aria-pressed]="learn.panel()?.kind === 'assistant'" (click)="toggleAssistant()"
+                [attr.aria-label]="'assistant.title' | transloco" [title]="'assistant.title' | transloco">
+          <app-icon name="chat" /> <span class="aside-toggle-label">{{ 'assistant.title' | transloco }}</span>
+        </button>
         @if (landmarkCount() > 0) {
           <button type="button" class="documents-toggle" data-key="landmarks" [class.active]="learn.panel()?.kind === 'landmarks'"
                   [attr.aria-pressed]="learn.panel()?.kind === 'landmarks'" (click)="toggleLandmarks()"
@@ -297,6 +303,7 @@ export class SessionPageComponent {
   protected readonly stats = inject(StatsService);
   private readonly markdown = inject(MarkdownRenderer);
   private readonly pinned = inject(PinnedLandmarks);
+  private readonly aside = inject(AssistantService);
 
   protected readonly finishedIn = signal<number | null>(null);
   protected readonly outlineOpen = signal(false);
@@ -442,6 +449,7 @@ export class SessionPageComponent {
       });
     });
     inject(DestroyRef).onDestroy(() => {
+      this.aside.forget();
       this.stats.studying.set(false);
       cancelAnimationFrame(this.countFrame);
     });
@@ -455,6 +463,7 @@ export class SessionPageComponent {
       const session = this.session();
       const replay = this.replaying();
       untracked(() => {
+        this.aside.begin(subject, session);
         this.finishedIn.set(null);
         this.stats.studying.set(true);
         void this.learn.openSession(subject, session).then(
@@ -523,6 +532,11 @@ export class SessionPageComponent {
     const open = this.learn.panel()?.kind === 'landmarks';
     this.learn.landmarksClosed.set(open);
     this.learn.panel.set(open ? null : { kind: 'landmarks' });
+  }
+
+  /** The Aside takes the panel's place: it opens over the documents or the landmarks, and they over it. */
+  protected toggleAssistant(): void {
+    this.learn.panel.set(this.learn.panel()?.kind === 'assistant' ? null : { kind: 'assistant' });
   }
 
   protected toggleDocuments(): void {

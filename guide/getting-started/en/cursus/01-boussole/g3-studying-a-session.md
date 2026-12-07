@@ -35,7 +35,7 @@ The keys stay the same from one step to the next:
 | **U** | a nudge |
 | **A** / **Shift + A** | After / Before, in a step by step |
 | **W** | another step by step, when a step has several: framed, it takes **A**, **Shift + A** and its own keys |
-| **D** / **M** | the documents / the landmarks |
+| **D** / **M** / **Q** | the documents / the landmarks / the Aside |
 | **R** | Replay |
 | **T** | back to the track, at the top left of the step |
 | other letters | the links of the lesson, in order |
@@ -79,6 +79,11 @@ the page on the right, beside the text. There:
 running example, a table, a figure) stays in view in the :term[Landmarks]{id=landmark} panel, on the right,
 beside the steps. To keep something else there, an example, a formula set apart, a table or an
 algorithm, click its pin: it stays in every session of the track until you take it away.
+
+**"A quick question about this step."** The **Aside** (key **Q**) opens a chat on the right, in
+place of the documents or the landmarks. Ask about the step on screen: the answer comes in the
+same blocks as the steps, and it may end with a practice question that earns no points. Set up who
+answers in the settings, under **Aside**.
 
 **"How did we get from this table to that one?"** When an explanation goes from one state to
 another, a **Step by step** frame shows each state one after the other, with the move that leads

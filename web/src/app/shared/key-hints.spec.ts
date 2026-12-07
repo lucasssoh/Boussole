@@ -25,6 +25,12 @@ describe('key hints', () => {
     expect(ROLE_KEYS.landmarks).toBe('m');
   });
 
+  it('give the Aside Q, a key the step by step controls no longer use', () => {
+    expect(ROLE_KEYS.assistant).toBe('q');
+    expect(INNER_KEYS).not.toContain('q');
+    expect(assignKeys([role('assistant'), other])).toEqual(['q', 'g']);
+  });
+
   it('give the way back to the track T, a key no series uses', () => {
     expect(ROLE_KEYS.track).toBe('t');
     expect(assignKeys([role('track'), other, role('next')])).toEqual(['t', 'g', 'n']);

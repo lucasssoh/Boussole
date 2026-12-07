@@ -6,11 +6,13 @@ import { storeValue, storedText } from '../core/local-preferences';
 
 /**
  * What opens beside the text: a YouTube video, a video file of the sources, a document or a web
- * page, the list of everything the session cites, or the landmarks kept in view.
+ * page, the list of everything the session cites, the landmarks kept in view, or the Aside, the
+ * chat about the step. Only one is open at a time: the single {@code panel} signal holds it.
  */
 export type SidePanel =
   | { kind: 'documents' }
   | { kind: 'landmarks' }
+  | { kind: 'assistant' }
   | { kind: 'web'; label: string; url: string }
   | { kind: 'video'; label: string; youtubeId: string; start: number | null; end: number | null }
   | { kind: 'localVideo'; label: string; path: string; start: number | null; end: number | null }
@@ -45,7 +47,7 @@ export class LearnFacade {
     });
     effect(() => {
       const panel = this.panel();
-      if (panel && panel.kind !== 'documents' && panel.kind !== 'landmarks') {
+      if (panel && panel.kind !== 'documents' && panel.kind !== 'landmarks' && panel.kind !== 'assistant') {
         untracked(() => this.lastShown.set(panel));
       }
     });

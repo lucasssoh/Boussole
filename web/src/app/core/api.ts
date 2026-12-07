@@ -511,3 +511,72 @@ export interface PairingStatus {
   state: 'pending' | 'accepted' | 'denied' | 'expired';
   device: PairingDevice | null;
 }
+
+/** A way to reach a language model: its preset, and whether it needs a key. */
+export interface AssistantPreset {
+  id: string;
+  baseUrl: string | null;
+  needsKey: boolean;
+}
+
+/** How the Aside is set up, and what it spent today. The key itself never comes back. */
+export interface AssistantSettings {
+  configured: boolean;
+  provider: string;
+  baseUrl: string | null;
+  model: string | null;
+  strongModel: string | null;
+  hasKey: boolean;
+  dailyLimit: number;
+  usedToday: number;
+  presets: AssistantPreset[];
+}
+
+/** {@code apiKey}: null keeps the key, an empty text removes it. */
+export interface AssistantSettingsUpdate {
+  provider: string;
+  baseUrl: string | null;
+  model: string;
+  strongModel: string | null;
+  dailyLimit: number;
+  apiKey: string | null;
+}
+
+export interface AssistantMessage {
+  role: 'learner' | 'assistant';
+  text: string;
+}
+
+export interface AssistantRequest {
+  screen: number;
+  question: string;
+  stepByStep: boolean;
+  history: AssistantMessage[];
+  /** The learner's answer to a practice question, when the request follows it: question is then empty. */
+  practiceAttempt?: PracticeAttempt | null;
+}
+
+/** A practice question as the learner answered it; {@code verification}: asks one more question to check they got it. */
+export interface PracticeAttempt {
+  statement: string;
+  choices: string[];
+  correct: number[];
+  picked: number[];
+  verification: boolean;
+}
+
+/** A question to practise, without points: the right choices come with it and are checked on this device. */
+export interface PracticeQuestion {
+  statement: string;
+  choices: string[];
+  correct: number[];
+  explanation: string;
+}
+
+export interface AssistantAnswer {
+  blocks: BlockView[];
+  rawText: string;
+  practice: PracticeQuestion | null;
+  usage: { input: number; output: number; usedToday: number; dailyLimit: number };
+  limitReached: boolean;
+}

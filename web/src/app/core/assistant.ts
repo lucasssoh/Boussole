@@ -1,0 +1,97 @@
+import { AssistantMessage, BlockView, PracticeAttempt, PracticeQuestion } from './api';
+
+/** How many exchanges (a question and its answer) go back to the model with each question. */
+export const HISTORY_EXCHANGES = 8;
+
+/** One line of the conversation, as the learner sees it. */
+export type Turn =
+  | { role: 'learner'; text: string; hidden?: boolean }
+  | { role: 'assistant'; text: string; blocks: BlockView[]; practice: Practice | null };
+
+/** A practice question in the conversation: what was picked, and whether it was checked. */
+export interface Practice {
+  question: PracticeQuestion;
+  picked: number[];
+  checked: boolean;
+  /** The loop is over for this question: the learner moved on or asked to be checked. */
+  closed: boolean;
+}
+
+/** What the learner's answer to a practice question sets going. */
+export type PracticeStep =
+  /** Wrong, keeping at it: the Aside answers at once, with what was confused and a new question. */
+  | { kind: 'again'; attempt: PracticeAttempt }
+  /** Wrong, not keeping at it: a quiet button offers the same re-explanation. */
+  | { kind: 'offer' }
+  /** Right, keeping at it: nothing is sent until the learner chooses to be checked or to move on. */
+  | { kind: 'wait' }
+  /** Right, not keeping at it: the explanation is all there is. */
+  | { kind: 'done' };
+
+export function attemptOf(practice: Practice, verification: boolean): PracticeAttempt {
+  const { statement, choices, correct } = practice.question;
+  return { statement, choices, correct, picked: practice.picked, verification };
+}
+
+/** The decision after the learner checks a practice question, whether the loop is on (keepAtIt) or off. */
+export function stepAfterCheck(practice: Practice, keepAtIt = true): PracticeStep {
+  if (checkPractice(practice.question, practice.picked).right) {
+    return { kind: keepAtIt ? 'wait' : 'done' };
+  }
+  return keepAtIt ? { kind: 'again', attempt: attemptOf(practice, false) } : { kind: 'offer' };
+}
+
+/**
+ * The conversation sent with a question: the last {@link HISTORY_EXCHANGES} exchanges, the
+ * learner's words as typed and the answers as the model wrote them (rawText). A question still
+ * waiting for its answer (one that failed) is not part of it.
+ */
+export function recentHistory(turns: readonly Turn[]): AssistantMessage[] {
+  const messages: AssistantMessage[] = [];
+  for (let at = 0; at + 1 < turns.length; at++) {
+    const [asked, answered] = [turns[at], turns[at + 1]];
+    if (asked.role === 'learner' && answered.role === 'assistant') {
+      messages.push({ role: 'learner', text: asked.text }, { role: 'assistant', text: answered.text });
+      at++;
+    }
+  }
+  return messages.slice(-2 * HISTORY_EXCHANGES);
+}
+
+/** Whether the learner has to pick one choice or may pick several. */
+export function isMultiple(question: PracticeQuestion): boolean {
+  return question.correct.length > 1;
+}
+
+/** The pick after a click on a choice: replaced for one right answer, toggled for several. */
+export function pickChoice(question: PracticeQuestion, picked: readonly number[], index: number): number[] {
+  if (!isMultiple(question)) {
+    return [index];
+  }
+  return picked.includes(index) ? picked.filter((found) => found !== index) : [...picked, index].sort((a, b) => a - b);
+}
+
+export type ChoiceVerdict = 'right' | 'wrong' | 'missed' | 'none';
+
+/**
+ * Checks a practice question on this device: a picked choice is right or wrong, a right choice
+ * not picked is missed. Nothing is sent anywhere.
+ */
+export function checkPractice(question: PracticeQuestion, picked: readonly number[]): { right: boolean; choices: ChoiceVerdict[] } {
+  const choices = question.choices.map<ChoiceVerdict>((_, index) => {
+    const expected = question.correct.includes(index);
+    const chosen = picked.includes(index);
+    return chosen ? (expected ? 'right' : 'wrong') : expected ? 'missed' : 'none';
+  });
+  return { right: choices.every((verdict) => verdict === 'right' || verdict === 'none'), choices };
+}
+
+/** A number of tokens in the way of the interface language: 61 000 in French, 61,000 in English. */
+export function formatTokens(count: number, language: string): string {
+  return new Intl.NumberFormat(language).format(Math.max(0, Math.round(count)));
+}
+
+/** The share of the daily limit spent, from 0 to 1; a limit of 0 or less is full. */
+export function usageShare(used: number, limit: number): number {
+  return limit > 0 ? Math.min(1, Math.max(0, used / limit)) : 1;
+}
