@@ -71,7 +71,7 @@ package "assistant" {
   class AssistantSettingsFile <<config.yaml, assistant-key (600), BOUSSOLE_ASSISTANT_KEY>> {
     +endpoint() : AssistantEndpoint
   }
-  class OpenAiCompatibleModel <<POST {baseUrl}/chat/completions, 60 s>>
+  class OpenAiCompatibleModel <<POST {baseUrl}/chat/completions, streamed; usage at the end, else estimated; 60 s of silence at most>>
   enum AssistantProvider {
     OPENROUTER
     OPENCODE_ZEN
