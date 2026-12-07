@@ -34,6 +34,9 @@ autre onglet (ou un terminal) et fait des captures d'écran pour donner le conte
   local (Ollama, LM Studio) ou payant (Claude Sonnet, etc.) pour qui veut y mettre ses tokens.
 - **Configuration classique** : par clé d'API ou par OAuth2.
 - **Un afficheur de limite et de consommation des tokens** dans le chat.
+- **Les textes de l'interface suivent la fiche `~/code/ai-skills/redaction/microcopie`** (pas de
+  justification ni de tuyauterie à l'écran, pas d'abréviations). Maquette validée le 7 décembre :
+  https://claude.ai/artifact/R5WXFhmsAVYFpZ72x8aQEm (nom proposé : *Aparté*, touche **Q**).
 
 ## Le harnais proposé
 
