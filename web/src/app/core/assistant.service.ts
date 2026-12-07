@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AssistantSettings, AssistantSettingsUpdate } from './api';
 import { BoussoleApi } from './boussole-api';
 import { PracticeAttempt } from './api';
@@ -7,6 +7,7 @@ import { storedText, storedValue, storeValue } from './local-preferences';
 import { LanguageService } from './language.service';
 import { Practice, Turn, attemptOf, recentHistory, stepAfterCheck } from './assistant';
 import { AssistantPhase } from './assistant-stream';
+import { Conversation, archive, isEmpty, isLive, newConversation, openConversations, readStored, setLive, writeStored } from './assistant-history';
 
 /** Where the question with the model is: since when it was sent, the phase the server said, the tokens written so far. */
 export interface AssistantWait {
@@ -20,8 +21,9 @@ export type AssistantProblem = { kind: 'not-configured' } | { kind: 'provider'; 
 
 /**
  * The Aside: how it is set up, what it spent today, and the conversation of the session open.
- * The conversation lives in memory only: it is kept while the learner moves between the steps of
- * a session and forgotten when they leave it. Practice questions are checked here, never sent.
+ * The conversation is kept in this browser, session by session: a reload finds it as it was;
+ * leaving the session and coming back starts a new one, and the earlier ones can be resumed.
+ * Practice questions are checked here, never sent.
  */
 @Injectable({ providedIn: 'root' })
 export class AssistantService {
@@ -30,6 +32,8 @@ export class AssistantService {
 
   readonly settings = signal<AssistantSettings | null>(null);
   readonly turns = signal<Turn[]>([]);
+  /** The earlier conversations of the session open, most recent first. */
+  readonly past = signal<Conversation[]>([]);
   /** A question is with the model. */
   readonly busy = signal(false);
   /** While busy: what the server says it is doing. */
@@ -54,12 +58,18 @@ export class AssistantService {
   readonly keepAtIt = signal(storedValue('asideKeepAtIt', ['on', 'off'], 'on') === 'on');
 
   private conversation = '';
+  private current: Conversation = newConversation();
   private lastAsk: { question: string; steps: boolean; attempt: PracticeAttempt | null } | null = null;
   /** Stops the answer on its way when the conversation goes. */
   private stream: AbortController | null = null;
 
   constructor() {
     effect(() => storeValue('asideKeepAtIt', this.keepAtIt() ? 'on' : 'off'));
+    // Written after each change of the turns, never on a keystroke: the draft is not here.
+    effect(() => {
+      const turns = this.turns();
+      untracked(() => this.persist(turns));
+    });
   }
 
   /** Asks the server how the Aside is set up. */
@@ -75,19 +85,80 @@ export class AssistantService {
     this.apply(await this.api.saveAssistant(update));
   }
 
-  /** A session opens: its conversation starts empty, unless it is the one already here. */
+  /**
+   * A session opens. After a reload (the tab still holds its marker) the conversation is found as
+   * it was; on a return it moves to the past ones and a new one starts.
+   */
   begin(subject: string, session: string): void {
     const key = `${subject}/${session}`;
-    if (key !== this.conversation) {
-      this.conversation = key;
-      this.reset();
+    if (key === this.conversation) {
+      return;
     }
+    this.forget();
+    const opened = openConversations(readStored(subject, session), isLive(subject, session));
+    this.conversation = key;
+    this.current = opened.current;
+    this.reset();
+    this.past.set(opened.past);
+    this.turns.set(opened.current.turns);
+    setLive(subject, session, true);
+    // The earlier ones are saved at once; the conversation, by the effect, as it changes.
+    writeStored(subject, session, { current: isEmpty(opened.current) ? null : opened.current, past: opened.past });
   }
 
-  /** The learner leaves the session. */
+  /** The learner leaves the session: its conversation goes to the past ones. */
   forget(): void {
+    const [subject, session] = this.parts();
+    if (subject) {
+      writeStored(subject, session, { current: null, past: archive(readStored(subject, session).past, { ...this.current, turns: this.turns() }) });
+      setLive(subject, session, false);
+    }
     this.conversation = '';
     this.reset();
+  }
+
+  /**
+   * "/clear": the conversation goes to the past ones and a new one starts. Nothing happens while
+   * the model answers: waiting is safer than aborting, which would leave a question without its answer.
+   */
+  clear(): void {
+    if (this.busy() || this.conversation === '') {
+      return;
+    }
+    this.startAnother(null);
+  }
+
+  /** "/resume": an earlier conversation becomes the current one, and the current one goes to the past ones. Waits while the model answers, like {@link clear}. */
+  resume(id: string): void {
+    const picked = this.past().find((found) => found.id === id);
+    if (!picked || this.busy() || this.conversation === '') {
+      return;
+    }
+    this.startAnother(picked);
+  }
+
+  private startAnother(next: Conversation | null): void {
+    const [subject, session] = this.parts();
+    const past = archive(this.past().filter((found) => found.id !== next?.id), { ...this.current, turns: this.turns() });
+    this.current = next ?? newConversation();
+    this.reset();
+    this.past.set(past);
+    this.turns.set(this.current.turns);
+    writeStored(subject, session, { current: isEmpty(this.current) ? null : this.current, past });
+  }
+
+  private parts(): [string, string] {
+    const at = this.conversation.indexOf('/');
+    return at < 0 ? ['', ''] : [this.conversation.slice(0, at), this.conversation.slice(at + 1)];
+  }
+
+  private persist(turns: Turn[]): void {
+    const [subject, session] = this.parts();
+    if (!subject) {
+      return;
+    }
+    this.current = { ...this.current, turns };
+    writeStored(subject, session, { current: turns.length === 0 ? null : this.current, past: this.past() });
   }
 
   /**

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRe
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AssistantService } from '../core/assistant.service';
 import { waitCounts } from '../core/assistant-stream';
+import { COMMANDS, CommandName, firstQuestion, parseCommand, suggestCommands } from '../core/assistant-history';
 import { LanguageService } from '../core/language.service';
 import { AssistantSettingsComponent } from '../core/assistant-settings.component';
 import { IconComponent } from '../shared/icon.component';
@@ -28,6 +29,25 @@ import { LearnFacade } from './learn.facade';
     } @else if (!aside.configured() || aside.settingsShown()) {
       <div class="aside-settings-page"><app-assistant-settings /></div>
     } @else {
+      @if (view() === 'resume') {
+        <div class="aside-log aside-resume" (keydown.escape)="closeView()">
+          @if (aside.past().length === 0) {
+            <p class="aside-note">{{ 'assistant.nothingToResume' | transloco }}</p>
+          } @else {
+            <ul class="aside-past">
+              @for (past of aside.past(); track past.id) {
+                <li>
+                  <button type="button" class="aside-past-item" (click)="resumePast(past.id)">
+                    <span class="aside-past-date">{{ dateOf(past.startedAt) }}</span>
+                    <span class="aside-past-question">{{ firstQuestion(past) }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+          <button type="button" class="quiet aside-resume-back" (click)="closeView()">{{ 'assistant.resumeBack' | transloco }}</button>
+        </div>
+      } @else {
       <div class="aside-log" #log>
         @for (turn of aside.turns(); track $index) {
           @if (turn.role === 'learner' && turn.hidden) {
@@ -66,8 +86,32 @@ import { LearnFacade } from './learn.facade';
         @if (aside.limitReached()) {
           <p class="aside-limit" role="status">{{ 'assistant.limitReached' | transloco }}</p>
         }
+        @if (view() === 'help' || view() === 'unknown') {
+          <div class="aside-note" role="status">
+            @if (view() === 'unknown') {
+              <p>{{ 'assistant.notACommand' | transloco: { typed: unknown() } }}</p>
+            }
+            <ul class="aside-commands">
+              @for (command of commands; track command) {
+                <li><code>/{{ command }}</code> {{ 'assistant.commands.' + command | transloco }}</li>
+              }
+            </ul>
+          </div>
+        }
       </div>
+      }
       <form class="aside-form" (submit)="$event.preventDefault(); send()">
+        @if (suggestions().length > 0) {
+          <ul class="aside-suggestions" role="listbox" [attr.aria-label]="'assistant.commandsLabel' | transloco">
+            @for (command of suggestions(); track command; let at = $index) {
+              <li role="option" [attr.aria-selected]="at === suggested()" [class.active]="at === suggested()" [class.unavailable]="unavailable(command)">
+                <button type="button" tabindex="-1" (mousedown)="$event.preventDefault()" (click)="complete(command)">
+                  <code>/{{ command }}</code> <span>{{ 'assistant.commands.' + command | transloco }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
         <div class="aside-field">
           <textarea
             #field
@@ -76,8 +120,12 @@ import { LearnFacade } from './learn.facade';
             [attr.aria-label]="'assistant.placeholder' | transloco"
             [disabled]="aside.limitReached()"
             [value]="draft()"
-            (input)="draft.set(field.value)"
+            (input)="onInput(field.value)"
             (keydown.enter)="onEnter($event)"
+            (keydown.tab)="onTab($event)"
+            (keydown.arrowdown)="move($event, 1)"
+            (keydown.arrowup)="move($event, -1)"
+            (keydown.escape)="onEscape()"
           ></textarea>
           <button type="submit" class="primary aside-send" [disabled]="!canSend()" [attr.aria-label]="'assistant.send' | transloco" [title]="'assistant.send' | transloco">
             <app-icon name="arrow-up" />
@@ -112,7 +160,20 @@ export class AssistantPanelComponent {
   private readonly log = viewChild<ElementRef<HTMLElement>>('log');
   private readonly field = viewChild<ElementRef<HTMLTextAreaElement>>('field');
 
-  protected readonly canSend = computed(() => this.draft().trim() !== '' && !this.aside.busy() && !this.aside.limitReached());
+  /** What the panel shows in place of, or after, the conversation: the earlier ones to resume, or the list of commands. */
+  protected readonly view = signal<'conversation' | 'resume' | 'help' | 'unknown'>('conversation');
+  protected readonly unknown = signal('');
+  protected readonly commands = COMMANDS;
+  protected readonly firstQuestion = firstQuestion;
+  protected readonly suggested = signal(0);
+  private readonly suggestionsClosed = signal(false);
+  protected readonly suggestions = computed(() => (this.suggestionsClosed() ? [] : suggestCommands(this.draft())));
+
+  protected readonly canSend = computed(() => {
+    const text = this.draft().trim();
+    // A command is never sent to the model: it only needs the field not to be empty, and /clear and /resume wait for the answer.
+    return text !== '' && !this.aside.limitReached() && (parseCommand(text) ? !this.unavailable(parseCommand(text)) : !this.aside.busy());
+  });
   protected readonly model = computed(() => {
     const settings = this.aside.settings();
     return (this.stepByStep() ? settings?.strongModel : null) ?? settings?.model ?? '';
@@ -173,14 +234,92 @@ export class AssistantPanelComponent {
   }
 
 
-  /** Enter sends; Shift+Enter, and Enter while a word is being composed, go on to the next line. */
+  protected onInput(value: string): void {
+    this.draft.set(value);
+    this.suggestionsClosed.set(false);
+    this.suggested.set(0);
+  }
+
+  /** A command that waits for the answer to end: /clear and /resume while the model answers. */
+  protected unavailable(command: CommandName | ReturnType<typeof parseCommand>): boolean {
+    const name = typeof command === 'string' ? command : command?.kind === 'command' ? command.name : null;
+    return this.aside.busy() && (name === 'clear' || name === 'resume');
+  }
+
+  protected move(event: Event, step: number): void {
+    const count = this.suggestions().length;
+    if (count > 0) {
+      event.preventDefault();
+      this.suggested.update((at) => (at + step + count) % count);
+    }
+  }
+
+  protected onTab(event: Event): void {
+    const found = this.suggestions()[this.suggested()];
+    if (found) {
+      event.preventDefault();
+      this.complete(found);
+    }
+  }
+
+  /** Escape closes the suggestions first, then the list of earlier conversations or the commands. */
+  protected onEscape(): void {
+    if (this.suggestions().length > 0) {
+      this.suggestionsClosed.set(true);
+    } else {
+      this.closeView();
+    }
+  }
+
+  protected closeView(): void {
+    this.view.set('conversation');
+    this.field()?.nativeElement.focus();
+  }
+
+  protected complete(command: CommandName): void {
+    this.draft.set(`/${command}`);
+    this.suggestionsClosed.set(true);
+    this.field()?.nativeElement.focus();
+  }
+
+  protected dateOf(iso: string): string {
+    return new Date(iso).toLocaleString(this.language.current(), { dateStyle: 'medium', timeStyle: 'short' });
+  }
+
+  protected resumePast(id: string): void {
+    this.aside.resume(id);
+    this.closeView();
+  }
+
+  /** Enter sends, or runs the command; with suggestions open and the command not yet complete, it completes it. Shift+Enter, and Enter while a word is being composed, go on to the next line. */
   protected onEnter(event: Event): void {
     const key = event as KeyboardEvent;
     if (key.shiftKey || key.isComposing) {
       return;
     }
     key.preventDefault();
+    const found = this.suggestions()[this.suggested()];
+    if (found && this.draft().trim() !== `/${found}`) {
+      this.complete(found);
+      return;
+    }
     this.send();
+  }
+
+  private run(command: NonNullable<ReturnType<typeof parseCommand>>): void {
+    this.draft.set('');
+    this.suggestionsClosed.set(false);
+    if (command.kind === 'unknown') {
+      this.unknown.set(`/${command.typed}`);
+      this.view.set('unknown');
+    } else if (command.name === 'help') {
+      this.view.set('help');
+    } else if (command.name === 'resume') {
+      this.view.set('resume');
+    } else {
+      this.aside.clear();
+      this.view.set('conversation');
+    }
   }
 
   protected send(): void {
@@ -188,6 +327,12 @@ export class AssistantPanelComponent {
     if (!session || !this.canSend()) {
       return;
     }
+    const command = parseCommand(this.draft());
+    if (command) {
+      this.run(command);
+      return;
+    }
+    this.view.set('conversation');
     const question = this.draft();
     const steps = this.stepByStep();
     this.draft.set('');

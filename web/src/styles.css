@@ -7185,3 +7185,98 @@ button.aside-preset {
 .aside-loop input {
   accent-color: var(--brand);
 }
+
+/* The Aside: commands typed in its field, and the earlier conversations. */
+.aside-suggestions {
+  display: grid;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  border: 2px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--surface, var(--bg));
+}
+
+.aside-suggestions button {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.6rem;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  padding: 0.3rem 0.6rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.aside-suggestions li.active button {
+  background: color-mix(in srgb, var(--brand) 14%, transparent);
+  color: var(--brand);
+}
+
+.aside-suggestions li.unavailable {
+  opacity: 0.5;
+}
+
+.aside-suggestions span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.aside-note {
+  margin: 0.5rem 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.aside-commands {
+  margin: 0.3rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.aside-past {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.aside-past-item {
+  display: grid;
+  gap: 0.1rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--line);
+  border-radius: 0.6rem;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.aside-past-item:hover,
+.aside-past-item:focus-visible {
+  border-color: var(--brand);
+}
+
+.aside-past-date {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.aside-past-question {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aside-resume-back {
+  min-height: 44px;
+}

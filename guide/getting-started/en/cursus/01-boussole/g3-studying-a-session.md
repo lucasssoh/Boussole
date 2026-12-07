@@ -83,7 +83,9 @@ algorithm, click its pin: it stays in every session of the track until you take 
 **"A quick question about this step."** The **Aside** (key **Q**) opens a chat on the right, in
 place of the documents or the landmarks. Ask about the step on screen: the answer comes in the
 same blocks as the steps, and it may end with a practice question that earns no points. The first
-time, it asks who answers; the gear in its bar changes it later.
+time, it asks who answers; the gear in its bar changes it later. Reloading the page keeps the
+conversation; coming back to the session later starts a new one. In its field, type **/clear** to
+start a new conversation, **/resume** to pick up an earlier one, **/help** to list these commands.
 
 **"How did we get from this table to that one?"** When an explanation goes from one state to
 another, a **Step by step** frame shows each state one after the other, with the move that leads
