@@ -210,6 +210,8 @@ export const EN = {
     removeKey: 'Remove the key',
     keyWillGo: 'The key is removed when you save.',
     quickModel: 'Quick questions',
+    modelExample: 'For example {{model}}',
+    modelMissing: 'Write the model for quick questions to save.',
     strongModel: 'Step by step',
     dailyLimit: 'Daily limit',
     dailyLimitHelp: 'Once the limit is reached, the Aside comes back the next day.',

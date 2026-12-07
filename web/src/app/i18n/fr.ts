@@ -212,6 +212,8 @@ export const FR: Translations = {
     removeKey: 'Retirer la clé',
     keyWillGo: 'La clé sera retirée à l’enregistrement.',
     quickModel: 'Questions rapides',
+    modelExample: 'Par exemple {{model}}',
+    modelMissing: 'Écris le modèle des questions rapides pour enregistrer.',
     strongModel: 'Pas à pas',
     dailyLimit: 'Limite par jour',
     dailyLimitHelp: 'Une fois la limite atteinte, l’aparté reprend le lendemain.',

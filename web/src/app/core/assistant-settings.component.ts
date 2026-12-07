@@ -9,6 +9,12 @@ const LOCAL_PRESETS: readonly string[] = ['ollama', 'lmstudio'];
 /** What the model costs a day when the learner has not chosen: a start the learner changes. */
 const DEFAULT_DAILY_LIMIT = 100_000;
 
+/** A model to start with, shown as an example in the empty field: a free one where there is one. */
+const EXAMPLE_MODELS: Readonly<Record<string, string>> = {
+  openrouter: 'nvidia/nemotron-3-ultra-550b-a55b:free',
+  ollama: 'qwen3:8b',
+};
+
 /**
  * The settings of the Aside: who answers (a preset), the key, the two models, the limit of tokens
  * per day. Saved together. The key is never shown: once saved, the field says so, and typing in it
@@ -55,7 +61,8 @@ const DEFAULT_DAILY_LIMIT = 100_000;
 
         <label class="aside-setting">
           <span>{{ 'assistant.quickModel' | transloco }}</span>
-          <input type="text" autocomplete="off" spellcheck="false" [value]="model()" (input)="model.set($any($event.target).value); touch()" />
+          <input type="text" autocomplete="off" spellcheck="false" [placeholder]="example() ? ('assistant.modelExample' | transloco: { model: example() }) : ''"
+                 [value]="model()" (input)="model.set($any($event.target).value); touch()" />
         </label>
         <label class="aside-setting">
           <span>{{ 'assistant.strongModel' | transloco }}</span>
@@ -79,6 +86,9 @@ const DEFAULT_DAILY_LIMIT = 100_000;
         @if (failed()) {
           <p class="aside-note aside-failed" role="alert">{{ 'assistant.saveFailed' | transloco }}</p>
         }
+        @if (model().trim() === '') {
+          <p class="aside-note">{{ 'assistant.modelMissing' | transloco }}</p>
+        }
         <button type="button" class="primary" [disabled]="!canSave()" (click)="save()">{{ 'assistant.save' | transloco }}</button>
       </div>
     } @else {
@@ -99,6 +109,7 @@ export class AssistantSettingsComponent {
   protected readonly failed = signal(false);
   protected readonly dirty = signal(false);
 
+  protected readonly example = computed(() => EXAMPLE_MODELS[this.provider()] ?? '');
   private readonly preset = computed<AssistantPreset | undefined>(() => this.aside.settings()?.presets.find((found) => found.id === this.provider()));
   protected readonly needsKey = computed(() => this.preset()?.needsKey === true || this.provider() === 'custom');
   protected readonly remote = computed(() => this.provider() !== '' && !LOCAL_PRESETS.includes(this.provider()));
