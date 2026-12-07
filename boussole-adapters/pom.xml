@@ -12,7 +12,20 @@
 
     <artifactId>boussole-adapters</artifactId>
     <name>Boussole adapters</name>
-    <description>The outside world of the core: subject folders, SQLite, configuration, YouTube.</description>
+    <description>The outside world of the core: subject folders, SQLite, configuration, YouTube, language models.</description>
+
+    <!-- The version of Jackson that the server ships, so that one copy of it is in boussole.jar. -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>${spring-boot.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
 
     <dependencies>
         <dependency>
@@ -26,6 +39,11 @@
         <dependency>
             <groupId>org.xerial</groupId>
             <artifactId>sqlite-jdbc</artifactId>
+        </dependency>
+        <dependency>
+            <!-- The requests and answers of the language models of the Aside. -->
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
         </dependency>
 
         <dependency>
