@@ -7026,8 +7026,10 @@ app-pin-button {
   gap: 0.4rem;
 }
 
-.aside-preset {
+button.aside-preset {
   display: grid;
+  justify-content: stretch;
+  justify-items: start;
   gap: 0.1rem;
   padding: 0.5rem 0.7rem;
   text-align: left;
@@ -7052,6 +7054,16 @@ app-pin-button {
   font-weight: 800;
 }
 
+.aside-setting input {
+  padding: 0.4rem 0.7rem;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+}
+
 .aside-setting small,
 .aside-note {
   margin: 0;
@@ -7066,6 +7078,11 @@ app-pin-button {
   border-radius: var(--radius);
   background: var(--surface-2);
   font-size: 0.85rem;
+}
+
+.aside-notice strong {
+  display: block;
+  margin-bottom: 0.15rem;
 }
 
 .aside-failed {
