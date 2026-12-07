@@ -152,6 +152,10 @@ harness, and the harness makes the precision more than the model does:
 - **Limits**: `max_output_tokens` per answer, and `daily_token_limit` a day; the tokens of the day
   are the only thing kept (`ProgressRepository.assistantTokens`), and once the limit is reached the
   model is not asked. A step by step asks `strong_model` when there is one.
+- **What it is doing, told as it does it**: `ask(question, AssistantProgress)` tells the phases it
+  really goes through (reading the step, writing, checking the format, fixing once) and the tokens
+  written so far, which `LanguageModel.reply(request, written)` passes on while the model streams.
+  Nothing is made up to look busy; the answer without progress passes `AssistantProgress.NONE`.
 
 ### `boussole-adapters`
 

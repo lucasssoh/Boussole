@@ -227,6 +227,7 @@ package "learn.check" {
 package "learn.assistant" {
   class AskAssistant <<use case>> {
     +ask(AssistantQuestion) : AssistantAnswer
+    +ask(AssistantQuestion, AssistantProgress) : AssistantAnswer
   }
   class ReadAssistant <<use case>> {
     +read() : AssistantStatus
@@ -236,6 +237,18 @@ package "learn.assistant" {
   }
   interface LanguageModel <<port>> {
     +reply(ModelRequest) : ModelReply
+    +reply(ModelRequest, written) : ModelReply
+  }
+  interface AssistantProgress <<told as it happens>> {
+    +phase(Phase)
+    +written(tokens)
+    NONE
+  }
+  enum Phase {
+    READING
+    WRITING
+    CHECKING
+    FIXING
   }
   interface AssistantSettingsRepository <<port>> {
     +read() : AssistantSettings
@@ -391,6 +404,8 @@ AskAssistant ..> AssistantPrompt
 AssistantPrompt ..> BlockTranscript
 AskAssistant ..> ReplyParser : once again with the problems
 AskAssistant ..> AssistantAnswer
+AskAssistant ..> AssistantProgress : phases, tokens written
+AssistantProgress +-- Phase
 ReadAssistant --> AssistantSettingsRepository
 ReadAssistant --> ProgressRepository : tokens of the day
 ChangeAssistantSettings --> AssistantSettingsRepository

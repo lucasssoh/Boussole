@@ -126,6 +126,35 @@ class AssistantTest {
     }
 
     @Test
+    void the_phases_are_told_as_they_happen_and_the_tokens_as_the_model_writes() {
+        model.answers("Une adresse MAC tient sur 6 octets.");
+        RecordedProgress told = new RecordedProgress();
+
+        assistant().ask(question(MAC_BITS_STEP, "combien ?"), told);
+
+        assertThat(told.events).containsExactly("READING", "WRITING", "10", "CHECKING");
+    }
+
+    @Test
+    void the_correction_is_told_as_fixing_with_the_tokens_of_both_answers() {
+        model.answers("## Le circuit\nDu texte.", "**Le circuit**\n\nDu texte.");
+        RecordedProgress told = new RecordedProgress();
+
+        assistant().ask(question(MODELS_STEP, "explique"), told);
+
+        assertThat(told.events).containsExactly("READING", "WRITING", "10", "CHECKING", "FIXING", "20");
+    }
+
+    @Test
+    void once_the_daily_limit_is_reached_no_phase_is_told() {
+        progress.addAssistantTokens(LocalDate.of(2026, 12, 7), 100_000);
+        RecordedProgress told = new RecordedProgress();
+
+        assertThat(assistant().ask(question(MODELS_STEP, "encore ?"), told).limitReached()).isTrue();
+        assertThat(told.events).isEmpty();
+    }
+
+    @Test
     void an_answer_still_broken_is_shown_as_its_text() {
         model.answers(":::example[Non]\nx\n:::", ":::note\nToujours non\n:::");
 
@@ -307,6 +336,22 @@ class AssistantTest {
         public ModelReply reply(ModelRequest request) {
             requests.add(request);
             return new ModelReply(answers.removeFirst(), 100, 10);
+        }
+    }
+
+    /** The phases and token counts told, in order: a phase by its name, a count by its number. */
+    private static final class RecordedProgress implements AssistantProgress {
+
+        private final List<String> events = new ArrayList<>();
+
+        @Override
+        public void phase(Phase phase) {
+            events.add(phase.name());
+        }
+
+        @Override
+        public void written(long tokens) {
+            events.add(String.valueOf(tokens));
         }
     }
 

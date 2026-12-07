@@ -22,7 +22,8 @@ import java.util.Optional;
  * The solution of a question not answered yet never reaches the model. Its answer is read with the
  * parser of the course format; when it breaks the format, the model gets the problems once to
  * correct them, and an answer still broken is shown as plain text. Nothing of it is recorded but
- * the tokens it spent, against the daily limit: once reached, the model is not asked.
+ * the tokens it spent, against the daily limit: once reached, the model is not asked. While it
+ * works, it tells an {@link AssistantProgress} the phase it is in and the tokens written so far.
  */
 public final class AskAssistant {
 
@@ -42,6 +43,11 @@ public final class AskAssistant {
     }
 
     public AssistantAnswer ask(AssistantQuestion question) {
+        return ask(question, AssistantProgress.NONE);
+    }
+
+    /** The same answer, telling {@code report} what is being done as it is done. */
+    public AssistantAnswer ask(AssistantQuestion question, AssistantProgress report) {
         AssistantSettings current = settings.read();
         if (!current.configured()) {
             throw new AssistantNotConfiguredException();
@@ -57,20 +63,26 @@ public final class AskAssistant {
             return new AssistantAnswer(List.of(), "", Optional.empty(), new AssistantUsage(0, 0, usedBefore, current.dailyLimit()), true,
                     sourcesDir);
         }
+        report.phase(AssistantProgress.Phase.READING);
         List<SessionScreens.Screen> screens = SessionScreens.of(opened.session().session(), opened.referenced());
         int screen = Math.clamp(question.screen(), 0, screens.size() - 1);
         String system = AssistantPrompt.system(opened.course(), opened.session(), screens, screen, answered(opened), opened.progress());
         List<AssistantMessage> messages = new ArrayList<>(AssistantPrompt.messages(question, opened.course().subject().lang()));
         String chosen = current.modelFor(question.stepByStep());
 
-        ModelReply reply = model.reply(new ModelRequest(chosen, system, messages, current.maxOutputTokens()));
+        report.phase(AssistantProgress.Phase.WRITING);
+        ModelReply reply = model.reply(new ModelRequest(chosen, system, messages, current.maxOutputTokens()), report::written);
         long input = reply.inputTokens();
         long output = reply.outputTokens();
+        report.phase(AssistantProgress.Phase.CHECKING);
         ReplyParser.ParsedReply parsed = checked(reply.text(), question);
         if (!parsed.valid()) {
+            report.phase(AssistantProgress.Phase.FIXING);
             messages.add(AssistantMessage.assistant(reply.text()));
             messages.add(AssistantMessage.learner(AssistantPrompt.repair(parsed.problems())));
-            reply = model.reply(new ModelRequest(chosen, system, messages, current.maxOutputTokens()));
+            long firstWritten = output;
+            reply = model.reply(new ModelRequest(chosen, system, messages, current.maxOutputTokens()),
+                    written -> report.written(firstWritten + written));
             input += reply.inputTokens();
             output += reply.outputTokens();
             parsed = checked(reply.text(), question);
