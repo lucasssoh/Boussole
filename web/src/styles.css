@@ -6953,36 +6953,75 @@ app-pin-button {
   max-width: 20rem;
 }
 
+/* The room under the last question: set by the panel, so that the question can reach the top. */
+.aside-room {
+  flex: 0 0 auto;
+  margin-top: -1rem;
+}
+
 .aside-form {
   display: grid;
   gap: 0.4rem;
-  padding: 0.5rem 1rem 0.4rem;
+  padding: 0.5rem 1rem 0.6rem;
 }
 
+/* One box, as in chat interfaces: the text above, the step by step switch and the send button on
+   one line below it. The box takes the focus of its field. */
 .aside-field {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.5rem;
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.55rem 0.55rem 0.5rem 0.85rem;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 2px 0 var(--line);
+  transition: border-color 0.15s;
 }
 
-.aside-field textarea {
-  flex: 1;
+.aside-field:focus-within {
+  border-color: var(--subject, var(--brand));
+}
+
+.aside-field textarea,
+.aside-field textarea:focus-visible {
   min-width: 0;
+  min-height: 2.6rem;
   max-height: 9rem;
+  padding: 0.15rem 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  outline: none;
   resize: none;
   field-sizing: content;
   font: inherit;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.aside-field textarea::placeholder {
+  color: var(--muted);
+}
+
+.aside-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
 }
 
 .aside-send {
   flex: 0 0 auto;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0.4rem;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 50%;
 }
 
 .aside-steps {
-  justify-self: start;
   min-height: 0;
   padding: 0.15rem 0.6rem;
   border: 2px solid var(--line);
@@ -6994,6 +7033,15 @@ app-pin-button {
 .aside-steps.on {
   border-color: var(--brand);
   color: var(--brand);
+}
+
+/* Inside the box, the switch stands on its own ground, so it reads as a button and not as a label. */
+.aside-field .aside-steps {
+  background: var(--surface-2);
+}
+
+.aside-field .aside-steps.on {
+  background: none;
 }
 
 .aside-meter {

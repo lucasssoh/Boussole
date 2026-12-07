@@ -6,6 +6,9 @@ minor release may break things and says so.
 
 ## Unreleased
 
+### Changed
+- **Asking the Aside:** you write in one box, with *Step by step* and the send button on one line beneath your text. When you send a question, it rises to the top of the conversation and the answer starts just below it, its first lines in view however long it gets.
+
 ### Fixed
 - **Blanks named as you see them:** the Aside now speaks of « blank 4 » (« le trou 4 »), never of `[[4]]`, the mark the course file uses for a blank; and it never gives the value of a blank you have not filled yet, even one it works out itself.
 

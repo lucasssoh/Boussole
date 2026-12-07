@@ -102,6 +102,8 @@ import { SessionRun } from './session-run';
             </ul>
           </div>
         }
+        <!-- Room under the last question, so that it rises to the top and the answer starts below it. -->
+        <div class="aside-room" #room aria-hidden="true"></div>
       </div>
       }
       <form class="aside-form" (submit)="$event.preventDefault(); send()">
@@ -131,12 +133,14 @@ import { SessionRun } from './session-run';
             (keydown.arrowup)="move($event, -1)"
             (keydown.escape)="onEscape()"
           ></textarea>
-          <button type="submit" class="primary aside-send" [disabled]="!canSend()" [attr.aria-label]="'assistant.send' | transloco" [title]="'assistant.send' | transloco">
-            <app-icon name="arrow-up" />
-          </button>
+          <div class="aside-tools">
+            <button type="button" class="quiet aside-steps" [class.on]="stepByStep()" [attr.aria-pressed]="stepByStep()" [disabled]="aside.limitReached()"
+                    (click)="stepByStep.set(!stepByStep())">{{ 'assistant.stepByStep' | transloco }}</button>
+            <button type="submit" class="primary aside-send" [disabled]="!canSend()" [attr.aria-label]="'assistant.send' | transloco" [title]="'assistant.send' | transloco">
+              <app-icon name="arrow-up" />
+            </button>
+          </div>
         </div>
-        <button type="button" class="quiet aside-steps" [class.on]="stepByStep()" [attr.aria-pressed]="stepByStep()" [disabled]="aside.limitReached()"
-                (click)="stepByStep.set(!stepByStep())">{{ 'assistant.stepByStep' | transloco }}</button>
       </form>
     }
     @if (aside.configured() && !aside.settingsShown()) {
@@ -163,6 +167,9 @@ export class AssistantPanelComponent {
   protected readonly waitingSteps = signal(false);
   private readonly log = viewChild<ElementRef<HTMLElement>>('log');
   private readonly field = viewChild<ElementRef<HTMLTextAreaElement>>('field');
+  private readonly room = viewChild<ElementRef<HTMLElement>>('room');
+  /** How many turns the log showed at the last scroll: picking a choice changes the turns, not their count. */
+  private shownTurns = -1;
 
   /** What the panel shows in place of, or after, the conversation: the earlier ones to resume, or the list of commands. */
   protected readonly view = signal<'conversation' | 'resume' | 'help' | 'unknown'>('conversation');
@@ -239,10 +246,16 @@ export class AssistantPanelComponent {
     });
     inject(DestroyRef).onDestroy(() => clearInterval(ticking));
     effect(() => {
-      // The newest answer shows from its first line; a question or the wait, at the bottom.
-      const turns = this.aside.turns();
-      this.aside.busy();
-      untracked(() => setTimeout(() => this.reveal(turns.at(-1)?.role === 'assistant'), 0));
+      // A new turn, or the wait that starts or ends: the last question rises to the top, its answer below it.
+      const count = this.aside.turns().length;
+      const busy = this.aside.busy();
+      untracked(() => {
+        const first = this.shownTurns < 0;
+        if (count !== this.shownTurns || busy) {
+          this.shownTurns = count;
+          setTimeout(() => this.reveal(!first), 0);
+        }
+      });
     });
   }
 
@@ -391,16 +404,30 @@ export class AssistantPanelComponent {
     }
   }
 
-  private reveal(answer: boolean): void {
+  /**
+   * Brings the last question to the top of the log, as chat interfaces do: the answer then starts
+   * just below it, its first lines in view however long it gets. Under it, room enough to reach the
+   * top even before the answer has come. A practice answer sent on its own shows no question: its
+   * answer goes to the top instead.
+   */
+  private reveal(smooth: boolean): void {
     const log = this.log()?.nativeElement;
-    if (!log) {
+    const room = this.room()?.nativeElement;
+    if (!log || !room) {
       return;
     }
-    const last = answer ? [...log.querySelectorAll<HTMLElement>('.aside-answer')].at(-1) : null;
-    if (last) {
-      log.scrollTo({ top: last.offsetTop - log.offsetTop - 8 });
-    } else {
-      log.scrollTo({ top: log.scrollHeight });
+    const turns = [...log.querySelectorAll<HTMLElement>('.aside-ask, .aside-answer')];
+    const last = turns.at(-1);
+    const anchor = last?.classList.contains('aside-answer') && turns.at(-2)?.classList.contains('aside-ask') ? turns.at(-2) : last;
+    if (!anchor) {
+      room.style.height = '0';
+      return;
     }
+    const gap = 8;
+    const below = room.offsetTop - anchor.offsetTop;
+    room.style.height = `${Math.max(0, log.clientHeight - below - gap * 2)}px`;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    log.scrollTo({ top: anchor.offsetTop - log.offsetTop - gap, behavior: smooth && !still ? 'smooth' : 'auto' });
   }
+
 }
