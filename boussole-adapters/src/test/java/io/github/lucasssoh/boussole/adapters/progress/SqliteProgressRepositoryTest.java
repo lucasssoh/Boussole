@@ -13,6 +13,7 @@ import io.github.lucasssoh.boussole.core.learn.reward.SessionFinishedRecord;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -86,5 +87,19 @@ class SqliteProgressRepositoryTest {
         repository().saveSessionFinished(new SessionKey("oc", "s34"), NOW.plusSeconds(86_400), Duration.ofMinutes(30), 0);
 
         assertThat(repository().finishedSessions("oc")).containsExactly("s34");
+    }
+
+    @Test
+    void adds_up_the_tokens_of_the_aside_day_by_day() {
+        LocalDate today = LocalDate.of(2026, 12, 7);
+        assertThat(repository().assistantTokens(today)).isZero();
+
+        repository().addAssistantTokens(today, 5321);
+        repository().addAssistantTokens(today, 410);
+        repository().addAssistantTokens(today.plusDays(1), 12);
+
+        assertThat(repository().assistantTokens(today)).isEqualTo(5731);
+        assertThat(repository().assistantTokens(today.plusDays(1))).isEqualTo(12);
+        assertThat(repository().attemptHistory()).isEmpty();
     }
 }

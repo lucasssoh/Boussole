@@ -5,7 +5,7 @@ skinparam nodesep 40
 skinparam ranksep 50
 hide empty members
 hide circle
-title boussole-core — studying a course (packages learn, learn.check, learn.progress, learn.reward) and the web pages it cites (reference)
+title boussole-core — studying a course (packages learn, learn.check, learn.progress, learn.reward, learn.assistant) and the web pages it cites (reference)
 
 package "learn" {
   interface ContentRepository <<port>> {
@@ -72,6 +72,8 @@ package "learn.progress" {
     +lastActivity(subject) : Optional<LastActivity>
     +attemptHistory() : List<AttemptRecord>
     +sessionsFinished() : List<SessionFinishedRecord>
+    +assistantTokens(LocalDate) : long
+    +addAssistantTokens(LocalDate, tokens)
   }
   class LastActivity <<record>>
   class SessionProgress <<record>> {
@@ -222,6 +224,71 @@ package "learn.check" {
   }
 }
 
+package "learn.assistant" {
+  class AskAssistant <<use case>> {
+    +ask(AssistantQuestion) : AssistantAnswer
+  }
+  class ReadAssistant <<use case>> {
+    +read() : AssistantStatus
+  }
+  class ChangeAssistantSettings <<use case>> {
+    +change(AssistantSettingsChange) : AssistantStatus
+  }
+  interface LanguageModel <<port>> {
+    +reply(ModelRequest) : ModelReply
+  }
+  interface AssistantSettingsRepository <<port>> {
+    +read() : AssistantSettings
+    +save(AssistantSettingsChange)
+    +presets() : List<AssistantPreset>
+  }
+  class SessionScreens <<helpers: the steps as the player cuts them>> {
+    ~{static} of(SessionContent, referenced) : List<Screen>
+  }
+  class AssistantPrompt <<helpers: conduct, format, session, step>> {
+    ~{static} system(…) : String
+    ~{static} messages(AssistantQuestion, lang) : List<AssistantMessage>
+    HISTORY_EXCHANGES = 8
+  }
+  class BlockTranscript <<no solution of a question not answered>> {
+    ~write(List<Block>) : String
+  }
+  class ReplyParser <<helpers: SessionBodyParser, text, walkthrough, one mcq>> {
+    ~{static} parse(text) : ParsedReply
+  }
+  class AssistantQuestion <<record>> {
+    screen : int
+    question : String
+    stepByStep : boolean
+    history : List<AssistantMessage>
+    practiceAttempt : Optional<PracticeAttempt>
+  }
+  class AssistantAnswer <<record>> {
+    blocks : List<Block>
+    rawText : String
+    practice : Optional<PracticeQuestion>
+    usage : AssistantUsage
+    limitReached : boolean
+  }
+  class AssistantSettings <<record>> {
+    provider, baseUrl, model, strongModel
+    dailyLimit, maxOutputTokens
+    hasKey, needsKey
+    +configured() : boolean
+  }
+  class AssistantMessage <<record: LEARNER or ASSISTANT, text>>
+  class ModelRequest <<record: model, system, messages, maxOutputTokens>>
+  class ModelReply <<record: text, inputTokens, outputTokens>>
+  class PracticeQuestion <<record: statement, choices, correct, explanation>>
+  class PracticeAttempt <<record: the question, picked, verification>>
+  class AssistantUsage <<record>>
+  class AssistantStatus <<record>>
+  class AssistantPreset <<record>>
+  class AssistantSettingsChange <<record>>
+  class AssistantNotConfiguredException
+  class LanguageModelException
+}
+
 package "reference" {
   class PreviewWebPage <<use case>> {
     +preview(url) : PagePreview
@@ -315,4 +382,18 @@ LearnerResponse <|.. RubricResponse
 ResponseChecker ..> CheckResult
 CheckResult *-- CheckedItem : items
 CheckResult --> Verdict
+AskAssistant --> OpenSession : the session, its questions
+AskAssistant --> LanguageModel : model
+AskAssistant --> AssistantSettingsRepository : settings
+AskAssistant --> ProgressRepository : answers, tokens of the day
+AskAssistant ..> SessionScreens : the step on screen
+AskAssistant ..> AssistantPrompt
+AssistantPrompt ..> BlockTranscript
+AskAssistant ..> ReplyParser : once again with the problems
+AskAssistant ..> AssistantAnswer
+ReadAssistant --> AssistantSettingsRepository
+ReadAssistant --> ProgressRepository : tokens of the day
+ChangeAssistantSettings --> AssistantSettingsRepository
+LanguageModel ..> ModelRequest
+LanguageModel ..> ModelReply
 @enduml

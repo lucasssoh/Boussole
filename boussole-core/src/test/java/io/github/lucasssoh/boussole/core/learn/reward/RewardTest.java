@@ -18,6 +18,7 @@ import java.nio.file.Path;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
@@ -199,5 +200,7 @@ class RewardTest {
         @Override public List<AttemptRecord> attemptHistory() { return attempts; }
         @Override public List<SessionFinishedRecord> sessionsFinished() { return finished; }
         @Override public Optional<LastActivity> lastActivity(String subject) { return Optional.empty(); }
+        @Override public long assistantTokens(LocalDate day) { return 0; }
+        @Override public void addAssistantTokens(LocalDate day, long tokens) { }
     }
 }

@@ -1,0 +1,246 @@
+package io.github.lucasssoh.boussole.core.learn.assistant;
+
+import io.github.lucasssoh.boussole.core.learn.CourseQuestions;
+import io.github.lucasssoh.boussole.core.learn.progress.ExerciseProgress;
+import io.github.lucasssoh.boussole.core.learn.progress.FirstAnswer;
+import io.github.lucasssoh.boussole.format.model.Course;
+import io.github.lucasssoh.boussole.format.model.CourseSession;
+import io.github.lucasssoh.boussole.format.model.SessionKind;
+import io.github.lucasssoh.boussole.format.model.block.Block;
+import io.github.lucasssoh.boussole.format.model.block.ExampleBlock;
+import io.github.lucasssoh.boussole.format.model.block.ExerciseBlock;
+import io.github.lucasssoh.boussole.format.model.block.McqBlock;
+import io.github.lucasssoh.boussole.format.model.block.ProseBlock;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.IntStream;
+
+/**
+ * What the model of the Aside reads. The instructions come first and never change (how to behave,
+ * what it may write), then the session, then the step on screen, which changes most often: a
+ * provider that caches the start of a prompt reads the rest of a conversation from its cache.
+ * Then the last exchanges of the conversation, and the question.
+ */
+final class AssistantPrompt {
+
+    /** The exchanges of the conversation the model sees again, a question and its answer each. */
+    static final int HISTORY_EXCHANGES = 8;
+    /** The text of a step, beyond which it is cut: a step is never that long, a context must stay tight. */
+    static final int STEP_CHARACTERS = 40_000;
+
+    static final String CONDUCT = """
+            You are the Aside of Boussole: a tutor beside a learner who is in the middle of a study session. \
+            The learner asks a quick question about the step on their screen; the session and that step are below.
+
+            Rules, every time:
+            1. Never digress, and never make the session digress. A question off the subject of the session gets one sentence \
+            that brings the learner back to the step, and nothing else.
+            2. Be extremely pedagogical. Give first what the learner asks, in its most intuitive form: a mental image, a concrete \
+            example, or a small step by step. Then the formalism, only if it helps.
+            3. Keep the vocabulary and the notation of the course: its words, its symbols.
+            4. Answer short: the learner is mid-session. A few sentences, or one short walkthrough. No introduction, no summary \
+            at the end, no offer of more help.
+            5. No spoiler. A question of the session marked NOT ANSWERED YET comes without its solution, and you give it only \
+            a nudge: a question back, the part of the course to look at again, a similar case. Never its answer, never which \
+            choice to pick, never a computation that ends on it. A question marked answered comes with its solution: explain it freely.
+            6. Never invent what the course says. When the course does not settle a point, say so in one sentence.
+            """;
+
+    static final String FORMAT = """
+            How you write: in Boussole's course format, and only this part of it.
+            - Paragraphs of Markdown: **bold**, *italics*, lists, tables, `inline code`.
+            - Maths between dollars: $x^2$ in a sentence; $$ alone on the line before and on the line after a formula set apart.
+            - Code in a fenced block with its language: ```python, then the code, then ```.
+            - A walkthrough, for anything that goes from one state to another (a computation, a proof, an algorithm run, \
+            a packet going through the layers), one stage per state:
+
+            ::::walkthrough[What it shows]
+            :::stage[The first move]
+            The state it leads to, and one or two sentences on the move.
+            :::
+
+            :::stage[The next move]
+            The next state, and the sentences on that move.
+            :::
+            ::::
+
+              At least two stages, each titled by its move, without a number. Four colons around the walkthrough, three around \
+            each stage. In a stage, `:mark[text]{as=pivot}` colours a piece of text (`as` is pivot, out, in or focus).
+            - Nothing else: no heading (no `#` or `##`: write the line in **bold**), no other directive (no `:::example`, \
+            `:::note`, `::video`), no `:term`, `:pdf` or `:link`.
+
+            A practice question, when it helps the learner check they understood: at most one, at the very end of the answer, \
+            as an MCQ. It earns nothing and is kept nowhere. Never one of the session's own questions.
+
+            ::::mcq{#practice}
+            The question, short, with $maths$ when needed.
+
+            - [ ] A wrong choice
+              > Why it is wrong, in one sentence.
+            - [x] The right choice
+            - [ ] Another wrong choice
+              > Why it is wrong.
+
+            :::solution
+            Why the right choice is right, in two sentences at most.
+            :::
+            ::::
+
+            Three or four choices, the right ones ticked `[x]`; `{#practice multiple=true}` when several are right.
+            """;
+
+    private AssistantPrompt() {
+    }
+
+    /** The instructions and the context: the conduct, the format, the session, the step on screen. */
+    static String system(Course course, CourseSession session, List<SessionScreens.Screen> screens, int screen,
+            Map<String, FirstAnswer> answered, Map<String, ExerciseProgress> progress) {
+        String lang = course.subject().lang();
+        boolean exam = session.entry().kind() == SessionKind.EXAM;
+        StringBuilder text = new StringBuilder(CONDUCT);
+        text.append("7. Answer in ").append(language(lang)).append(" (`").append(lang).append("`), the language of the session, ")
+                .append("whatever the language of the question.\n");
+        if (exam) {
+            text.append("8. This session is a mock exam, not finished: give no nudge at all on its questions, only explain the ")
+                    .append("course around them.\n");
+        }
+        text.append("\n").append(FORMAT);
+        text.append("\n# The session\n\n");
+        text.append("Track: ").append(course.subject().name()).append(". Session: ").append(session.entry().title())
+                .append(" (").append(session.entry().kind().name().toLowerCase(Locale.ROOT)).append(").\n");
+        text.append("Goal: ").append(session.entry().goal()).append("\n");
+        session.session().header().objectives().forEach(objective -> text.append("- ").append(objective).append("\n"));
+        text.append("\nIts steps, shown one at a time:\n");
+        for (int index = 0; index < screens.size(); index++) {
+            text.append("- Step ").append(index + 1).append(": ").append(outline(screens.get(index), answered));
+            text.append(index == screen ? " (on the learner's screen)\n" : "\n");
+        }
+        SessionScreens.Screen shown = screens.get(screen);
+        text.append("\n# The step on the learner's screen: step ").append(screen + 1).append(" of ").append(screens.size()).append("\n\n");
+        text.append(switch (shown.kind()) {
+            case START -> "The opening of the session: its goal and objectives, above.";
+            case END -> "The end of the session: the learner has gone through its steps.";
+            default -> cut(new BlockTranscript(referenced(shown), answered, progress).write(shown.blocks()));
+        });
+        return text.append("\n").toString();
+    }
+
+    /** The last exchanges of the conversation, then the learner's message. */
+    static List<AssistantMessage> messages(AssistantQuestion question, String lang) {
+        List<AssistantMessage> history = question.history();
+        List<AssistantMessage> messages = new ArrayList<>(history.subList(Math.max(0, history.size() - 2 * HISTORY_EXCHANGES), history.size()));
+        while (!messages.isEmpty() && messages.getFirst().role() != AssistantMessage.Role.LEARNER) {
+            messages.removeFirst();
+        }
+        messages.add(AssistantMessage.learner(learnerMessage(question, lang)));
+        return List.copyOf(messages);
+    }
+
+    /** Whether the answer must hold a practice question: after any answer to one. */
+    static boolean needsPractice(AssistantQuestion question) {
+        return question.practiceAttempt().isPresent();
+    }
+
+    static String repair(List<String> problems) {
+        return "Your answer cannot be shown, it breaks the format:\n- " + String.join("\n- ", problems)
+                + "\nWrite the whole answer again, corrected, in the same format, and nothing else.";
+    }
+
+    private static String learnerMessage(AssistantQuestion question, String lang) {
+        StringBuilder text = new StringBuilder();
+        question.practiceAttempt().ifPresent(attempt -> text.append(attempt.right() ? verification(attempt) : diagnosis(attempt, lang)));
+        if (!question.question().isBlank()) {
+            text.append(text.isEmpty() ? "" : "\n\nThe learner adds: ").append(question.question().strip());
+        }
+        if (question.stepByStep()) {
+            text.append("\n\n(The learner asks for a step by step: answer with one walkthrough.)");
+        }
+        return text.toString();
+    }
+
+    private static String diagnosis(PracticeAttempt attempt, String lang) {
+        String examples = lang.startsWith("fr")
+                ? "« Tu sembles avoir confondu … avec … » or « Tu n'as pas encore saisi … »"
+                : "« You seem to have mixed up … with … » or « You have not yet grasped … »";
+        return "The learner answered your practice question, and it is wrong.\n" + attemptText(attempt)
+                + "\nFind the confusion from the choice picked against the right one. Start your answer with one sentence that names it, "
+                + "such as " + examples + ", in the language of the session. Then explain again that point only, intuitively and short. "
+                + "Then end with a NEW practice question on the same point: a different question, not the same choices in another "
+                + "order. The practice question is required.";
+    }
+
+    private static String verification(PracticeAttempt attempt) {
+        return "The learner got your practice question right, and asks for a check.\n" + attemptText(attempt)
+                + "\nAsk ONE verification question on the same notion, from another angle: harder, or applied to a case. "
+                + "One line to lead in, no explanation again. The practice question is required.";
+    }
+
+    private static String attemptText(PracticeAttempt attempt) {
+        StringBuilder text = new StringBuilder("Question: ").append(attempt.statement()).append("\nChoices:");
+        IntStream.range(0, attempt.choices().size())
+                .forEach(index -> text.append("\n").append(index + 1).append(". ").append(attempt.choices().get(index)));
+        text.append("\nPicked: ").append(choices(attempt, attempt.picked()));
+        text.append("\nRight: ").append(choices(attempt, attempt.correct()));
+        return text.toString();
+    }
+
+    private static String choices(PracticeAttempt attempt, List<Integer> indexes) {
+        return indexes.isEmpty() ? "nothing" : String.join("; ", indexes.stream()
+                .filter(index -> index >= 0 && index < attempt.choices().size())
+                .map(index -> (index + 1) + ". " + attempt.choices().get(index))
+                .toList());
+    }
+
+    private static Map<String, Block> referenced(SessionScreens.Screen screen) {
+        return screen.question().flatMap(question -> CourseQuestions.id(question).map(id -> Map.of(id, question))).orElse(Map.of());
+    }
+
+    private static String outline(SessionScreens.Screen screen, Map<String, FirstAnswer> answered) {
+        return switch (screen.kind()) {
+            case START -> "the goal of the session";
+            case END -> "the end of the session";
+            case EXPLANATION -> "explanation, " + screen.part() + firstLine(screen.blocks()).map(line -> ": " + line).orElse("");
+            case EXAMPLE -> "worked example, " + screen.part() + screen.blocks().stream()
+                    .filter(ExampleBlock.class::isInstance).map(block -> ": « " + ((ExampleBlock) block).label() + " »").findFirst().orElse("");
+            case QUESTION -> {
+                Block question = screen.question().orElseThrow();
+                String id = CourseQuestions.id(question).orElseThrow();
+                yield "question " + id + ", " + screen.part() + firstLine(statement(question)).map(line -> ": " + line).orElse("")
+                        + Optional.ofNullable(answered.get(id))
+                                .map(first -> " [answered: " + BlockTranscript.verdict(first.verdict()) + ", " + first.stars() + " of 3 stars]")
+                                .orElse(" [NOT ANSWERED YET]");
+            }
+        };
+    }
+
+    private static List<Block> statement(Block question) {
+        return switch (question) {
+            case McqBlock mcq -> mcq.statement();
+            case ExerciseBlock exercise -> exercise.statement();
+            default -> List.of();
+        };
+    }
+
+    private static Optional<String> firstLine(List<Block> blocks) {
+        return blocks.stream()
+                .filter(ProseBlock.class::isInstance)
+                .map(block -> BlockTranscript.plain(((ProseBlock) block).markdown()).strip())
+                .flatMap(String::lines)
+                .map(String::strip)
+                .filter(line -> !line.isEmpty() && !line.startsWith("```") && !line.startsWith("$$") && !line.startsWith("|"))
+                .findFirst()
+                .map(line -> line.length() > 100 ? line.substring(0, 100) + "…" : line);
+    }
+
+    private static String cut(String text) {
+        return text.length() > STEP_CHARACTERS ? text.substring(0, STEP_CHARACTERS) + "\n(… the rest of the step is cut)" : text;
+    }
+
+    private static String language(String lang) {
+        String name = Locale.forLanguageTag(lang).getDisplayLanguage(Locale.ENGLISH);
+        return name.isBlank() ? lang : name;
+    }
+}
