@@ -2,6 +2,7 @@ import { Injectable, OnDestroy, computed, signal, untracked } from '@angular/cor
 import { SessionKind, Verdict } from '../core/api';
 import { storeValue, storedText } from '../core/local-preferences';
 import { QuestionState } from './question/question-state';
+import { GivenResponse } from './question/readable-answer';
 
 /**
  * One sitting on a session, for the session page only: the time actually spent (while the page
@@ -154,6 +155,11 @@ export class SessionRun implements OnDestroy {
       this.questions.set(id, state);
     }
     return state;
+  }
+
+  /** What the learner has given so far to each question drawn in this sitting, checked or not. */
+  responses(): ReadonlyMap<string, GivenResponse> {
+    return new Map([...this.questions].map(([id, state]) => [id, state.given()]));
   }
 
   record(question: string, verdict: Verdict, points: number, stars: number): void {

@@ -263,7 +263,7 @@ package "learn.assistant" {
     ~{static} messages(AssistantQuestion, lang) : List<AssistantMessage>
     HISTORY_EXCHANGES = 8
   }
-  class BlockTranscript <<no solution of a question not answered>> {
+  class BlockTranscript <<no solution of a question not answered; the learner's answer, a draft labelled>> {
     ~write(List<Block>) : String
   }
   class ReplyParser <<helpers: SessionBodyParser, text, walkthrough, one mcq>> {
@@ -275,6 +275,7 @@ package "learn.assistant" {
     stepByStep : boolean
     history : List<AssistantMessage>
     practiceAttempt : Optional<PracticeAttempt>
+    answers : List<LearnerAnswer>
   }
   class AssistantAnswer <<record>> {
     blocks : List<Block>
@@ -294,6 +295,7 @@ package "learn.assistant" {
   class ModelReply <<record: text, inputTokens, outputTokens>>
   class PracticeQuestion <<record: statement, choices, correct, explanation>>
   class PracticeAttempt <<record: the question, picked, verification>>
+  class LearnerAnswer <<record: question, answer in readable text; a draft when not answered>>
   class AssistantUsage <<record>>
   class AssistantStatus <<record>>
   class AssistantPreset <<record>>

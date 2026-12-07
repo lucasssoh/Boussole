@@ -554,6 +554,14 @@ export interface AssistantRequest {
   history: AssistantMessage[];
   /** The learner's answer to a practice question, when the request follows it: question is then empty. */
   practiceAttempt?: PracticeAttempt | null;
+  /** The learner's answers to the questions of the session kept in this browser, drafts included. */
+  answers?: LearnerAnswer[];
+}
+
+/** The learner's answer to a question of the session, in readable text: the choices' texts, the gaps' values, the text written. */
+export interface LearnerAnswer {
+  question: string;
+  answer: string;
 }
 
 /** A practice question as the learner answered it; {@code verification}: asks one more question to check they got it. */

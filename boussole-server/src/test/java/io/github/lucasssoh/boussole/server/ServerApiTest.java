@@ -326,6 +326,19 @@ class ServerApiTest {
     }
 
     @Test
+    void the_aside_reads_the_learner_answers_in_both_ways_of_asking() throws Exception {
+        String request = "{\"screen\":7,\"question\":\"pourquoi faux ?\",\"history\":[],"
+                + "\"answers\":[{\"question\":\"s11-a2\",\"answer\":\"Datagramme du brouillon\"}]}";
+
+        assertThat(post("/api/subjects/reseaux/sessions/s11/assistant", request).statusCode()).isEqualTo(200);
+        assertThat(sentToProvider.get()).contains("The learner's answer, not checked yet", "Datagramme du brouillon")
+                .doesNotContain("chaque routeur traversé garde");
+
+        assertThat(postStreamed("/api/subjects/reseaux/sessions/s11/assistant", request.replace("brouillon", "flux")).statusCode()).isEqualTo(200);
+        assertThat(sentToProvider.get()).contains("Datagramme du flux");
+    }
+
+    @Test
     void the_aside_streamed_tells_its_phases_then_sends_the_same_answer() throws Exception {
         String request = "{\"screen\":7,\"question\":\"pourquoi en flux ?\",\"stepByStep\":false,\"history\":[]}";
 

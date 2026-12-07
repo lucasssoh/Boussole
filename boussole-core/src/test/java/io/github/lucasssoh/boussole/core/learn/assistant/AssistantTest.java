@@ -109,6 +109,34 @@ class AssistantTest {
     }
 
     @Test
+    void the_learner_answer_reaches_the_context_under_its_question_and_a_draft_stays_without_solution() {
+        model.answers("Un coup de pouce.");
+
+        assistant().ask(new AssistantQuestion("reseaux", "s11", Optional.empty(), MODELS_STEP, "pourquoi c'est faux ?", false, List.of(),
+                Optional.empty(), List.of(new LearnerAnswer("s11-a2", "Datagramme"), new LearnerAnswer("s11-a1", "32 bits"))));
+
+        assertThat(model.requests.getFirst().system())
+                .contains("start from it: name in one sentence the confusion it shows")
+                .contains("NOT ANSWERED YET", "The learner's answer, not checked yet (a draft: never say whether it is right): « Datagramme ».")
+                .contains("[NOT ANSWERED YET] The learner's answer, not checked yet (a draft: never say whether it is right): « 32 bits ».")
+                .doesNotContain("- [x] Circuit virtuel", "Non : en datagramme", "chaque routeur traversé garde");
+    }
+
+    @Test
+    void the_learner_answer_to_a_question_answered_comes_with_its_solution() {
+        new SubmitAttempt(content, progress, RewardedSubjects.all(), clock)
+                .submit(new ExerciseKey("reseaux", "s11-a2"), new ChoicesResponse(Set.of(0)), Optional.of("s11"), Optional.empty());
+        model.answers("Parce que le datagramme ne garde rien.");
+
+        assistant().ask(new AssistantQuestion("reseaux", "s11", Optional.empty(), MODELS_STEP, "pourquoi c'est faux ?", false, List.of(),
+                Optional.empty(), List.of(new LearnerAnswer("s11-a2", "Datagramme\nparce que"), new LearnerAnswer("", "rien"))));
+
+        assertThat(model.requests.getFirst().system())
+                .contains("The learner's answer: « Datagramme / parce que ».", "- [x] Circuit virtuel")
+                .doesNotContain("« rien »");
+    }
+
+    @Test
     void an_answer_that_breaks_the_format_goes_back_once_with_the_problems() {
         model.answers("## Le circuit\nDu texte.", "**Le circuit**\n\nDu texte.");
 

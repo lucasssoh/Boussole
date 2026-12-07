@@ -44,6 +44,7 @@ package "learn" {
     seen, verdicts, stars, lastAnswered : Signal
     replay : Signal <<a finished session played again>>
     +question(id, create) : QuestionState
+    +responses() : the answers given, for the Aside
     +record(question, verdict, points, stars)
   }
   class SubjectListComponent <<page />>
@@ -113,12 +114,14 @@ package "learn.question" {
     progress, result, hints, solution : Signal
     picked, value, order, pairs, gaps, met : Signal
     +attempt(AttemptRequest)
+    +given() : GivenResponse
     +nextHint()
     +showSolution() : free exercise
     answered, correctionShown : Signal
     stars, starTone, fresh
   }
   class FillGaps <<fields in the statement>>
+  class "readableAnswer(), learnerAnswers()" as ReadableAnswer <<the learner's answers in words, sent with each question to the Aside>>
   class "rubricShare(), weightWords()" as RubricRules <<the criteria of a free exercise, ticked after its solution>>
 }
 
@@ -225,6 +228,8 @@ SidePanelComponent --> AssistantPanelComponent : the Aside, never beside documen
 AssistantPanelComponent --> BlockListComponent : answers
 AssistantPanelComponent --> AssistantPracticeComponent
 AssistantPanelComponent ..> AssistantService
+AssistantPanelComponent ..> SessionRun : the answers given (useAnswers)
+AssistantPanelComponent ..> ReadableAnswer
 AssistantPanelComponent --> AssistantSettingsComponent : its settings, in place of the conversation
 AssistantService ..> BoussoleApi : ask (streamed, aborted when the conversation goes), settings
 BoussoleApi ..> ServerEventReader : the phases, the tokens, the answer

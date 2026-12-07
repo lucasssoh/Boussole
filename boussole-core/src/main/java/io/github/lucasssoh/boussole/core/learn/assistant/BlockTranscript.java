@@ -45,7 +45,8 @@ import java.util.stream.Collectors;
 /**
  * Writes blocks of a session as text for the model, close to the course format. A question the
  * learner has not answered in this session keeps only its statement, its choices unmarked and the
- * nudges already shown: never its answer, the feedback of its choices nor its solution.
+ * nudges already shown: never its answer, the feedback of its choices nor its solution. What the
+ * learner wrote or picked comes under each question, a draft labelled as one.
  */
 final class BlockTranscript {
 
@@ -56,12 +57,29 @@ final class BlockTranscript {
     private final Map<String, Block> referenced;
     private final Map<String, FirstAnswer> answered;
     private final Map<String, ExerciseProgress> progress;
+    private final Map<String, LearnerAnswer> answers;
 
-    /** {@code answered}: the questions whose solution the model may see, with the learner's first answer. */
-    BlockTranscript(Map<String, Block> referenced, Map<String, FirstAnswer> answered, Map<String, ExerciseProgress> progress) {
+    /**
+     * {@code answered}: the questions whose solution the model may see, with the learner's first
+     * answer; {@code answers}: what the learner wrote or picked, by question, drafts included.
+     */
+    BlockTranscript(Map<String, Block> referenced, Map<String, FirstAnswer> answered, Map<String, ExerciseProgress> progress,
+            Map<String, LearnerAnswer> answers) {
         this.referenced = referenced;
         this.answered = answered;
         this.progress = progress;
+        this.answers = answers;
+    }
+
+    /**
+     * The learner's answer to a question, labelled: checked, or a draft whose verdict the model
+     * must not give. Cut beyond {@code characters}.
+     */
+    static String learnerAnswer(LearnerAnswer answer, boolean checked, int characters) {
+        String text = answer.text();
+        String said = "« " + (text.length() > characters ? text.substring(0, characters) + "…" : text) + " »";
+        return checked ? "The learner's answer: " + said + "."
+                : "The learner's answer, not checked yet (a draft: never say whether it is right): " + said + ".";
     }
 
     String write(List<Block> blocks) {
@@ -131,7 +149,7 @@ final class BlockTranscript {
                 text.append("\n- ").append(choice.text());
             }
         }
-        return text.append(rest(mcq, answer)).toString();
+        return text.append(learnerAnswer(mcq.id(), answer)).append(rest(mcq, answer)).toString();
     }
 
     private String exercise(ExerciseBlock exercise) {
@@ -141,7 +159,11 @@ final class BlockTranscript {
         if (answer.isPresent()) {
             exercise.answer().ifPresent(expected -> text.append("\nAccepted answer: ").append(answer(expected)));
         }
-        return text.append(rest(exercise, answer)).toString();
+        return text.append(learnerAnswer(exercise.id(), answer)).append(rest(exercise, answer)).toString();
+    }
+
+    private String learnerAnswer(String id, Optional<FirstAnswer> answer) {
+        return Optional.ofNullable(answers.get(id)).map(found -> "\n" + learnerAnswer(found, answer.isPresent(), LearnerAnswer.CHARACTERS)).orElse("");
     }
 
     private static String head(String id, String kind, Optional<FirstAnswer> answer) {

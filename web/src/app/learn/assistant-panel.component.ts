@@ -9,6 +9,8 @@ import { IconComponent } from '../shared/icon.component';
 import { AssistantPracticeComponent } from './assistant-practice.component';
 import { BlockListComponent } from './blocks/block-list.component';
 import { LearnFacade } from './learn.facade';
+import { learnerAnswers, questionsOf } from './question/readable-answer';
+import { SessionRun } from './session-run';
 
 /**
  * The Aside: a conversation with a language model about the step on screen, in the side panel.
@@ -214,6 +216,15 @@ export class AssistantPanelComponent {
   constructor() {
     if (this.aside.settings() === null) {
       void this.aside.load();
+    }
+    // With each question, what the learner gave to the questions drawn in this sitting: those of the step on screen, and the others.
+    const run = inject(SessionRun, { optional: true });
+    if (run) {
+      this.aside.useAnswers(() => {
+        const session = this.learn.session();
+        return session ? learnerAnswers(questionsOf(session.parts.flatMap((part) => part.blocks)), run.responses()) : [];
+      });
+      inject(DestroyRef).onDestroy(() => this.aside.useAnswers(null));
     }
     afterNextRender(() => this.field()?.nativeElement.focus());
     let ticking: ReturnType<typeof setInterval> | undefined;

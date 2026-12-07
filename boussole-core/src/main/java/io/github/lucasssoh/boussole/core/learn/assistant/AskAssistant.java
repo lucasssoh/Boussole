@@ -19,7 +19,8 @@ import java.util.Optional;
 
 /**
  * Answers a question of the learner in the Aside, from the session and the step on screen only.
- * The solution of a question not answered yet never reaches the model. Its answer is read with the
+ * The learner's answers the browser keeps come under their questions, a draft labelled as one; the
+ * solution of a question not answered yet never reaches the model. Its answer is read with the
  * parser of the course format; when it breaks the format, the model gets the problems once to
  * correct them, and an answer still broken is shown as plain text. Nothing of it is recorded but
  * the tokens it spent, against the daily limit: once reached, the model is not asked. While it
@@ -66,7 +67,8 @@ public final class AskAssistant {
         report.phase(AssistantProgress.Phase.READING);
         List<SessionScreens.Screen> screens = SessionScreens.of(opened.session().session(), opened.referenced());
         int screen = Math.clamp(question.screen(), 0, screens.size() - 1);
-        String system = AssistantPrompt.system(opened.course(), opened.session(), screens, screen, answered(opened), opened.progress());
+        String system = AssistantPrompt.system(opened.course(), opened.session(), screens, screen, answered(opened), opened.progress(),
+                AssistantPrompt.answers(question.answers()));
         List<AssistantMessage> messages = new ArrayList<>(AssistantPrompt.messages(question, opened.course().subject().lang()));
         String chosen = current.modelFor(question.stepByStep());
 

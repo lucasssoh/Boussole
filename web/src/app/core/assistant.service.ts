@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AssistantSettings, AssistantSettingsUpdate } from './api';
 import { BoussoleApi } from './boussole-api';
-import { PracticeAttempt } from './api';
+import { LearnerAnswer, PracticeAttempt } from './api';
 import { storedText, storedValue, storeValue } from './local-preferences';
 import { LanguageService } from './language.service';
 import { Practice, Turn, attemptOf, recentHistory, stepAfterCheck } from './assistant';
@@ -59,6 +59,8 @@ export class AssistantService {
 
   private conversation = '';
   private current: Conversation = newConversation();
+  /** The learner's answers to the questions of the session, read when a question goes: set by the panel of the session open. */
+  private answers: () => LearnerAnswer[] = () => [];
   private lastAsk: { question: string; steps: boolean; attempt: PracticeAttempt | null } | null = null;
   /** Stops the answer on its way when the conversation goes. */
   private stream: AbortController | null = null;
@@ -70,6 +72,11 @@ export class AssistantService {
       const turns = this.turns();
       untracked(() => this.persist(turns));
     });
+  }
+
+  /** Where the learner's answers are read from, with each question; {@code null} when the session page goes. */
+  useAnswers(source: (() => LearnerAnswer[]) | null): void {
+    this.answers = source ?? (() => []);
   }
 
   /** Asks the server how the Aside is set up. */
@@ -262,6 +269,7 @@ export class AssistantService {
         stepByStep,
         history: recentHistory(turns.slice(0, -1)),
         practiceAttempt: attempt,
+        answers: this.answers(),
       }, this.trackLanguage(subject), (step) => {
         if (this.stream === stream) {
           this.wait.update((wait) => wait && ('phase' in step ? { ...wait, phase: step.phase } : { ...wait, tokens: step.tokens }));

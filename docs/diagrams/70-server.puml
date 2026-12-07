@@ -56,7 +56,7 @@ package "assistant" {
   class AssistantEvents <<SseEmitter: phase, progress, then answer or error>>
   class AssistantView <<record: never the key, hasKey>>
   class AssistantSettingsRequest <<record: apiKey null keeps, "" removes>>
-  class AssistantRequest <<record: screen, question, stepByStep, history, practiceAttempt>>
+  class AssistantRequest <<record: screen, question, stepByStep, history, practiceAttempt, answers>>
   class AssistantAnswerView <<record: blocks, rawText, practice, usage, limitReached>>
 }
 package "reward" {

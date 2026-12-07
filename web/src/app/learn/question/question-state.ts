@@ -13,6 +13,7 @@ import {
 import { storeValue, storedText } from '../../core/local-preferences';
 import { StatsService } from '../../core/stats.service';
 import { SessionRun } from '../session-run';
+import { GivenResponse } from './readable-answer';
 import { StarTone, starTone } from '../stars';
 
 /**
@@ -99,6 +100,18 @@ export class QuestionState {
       // A question is created while a page computes what it shows, where signals cannot be written.
       untracked(() => this.restore(earlier));
     }
+  }
+
+  /** The response as it stands, for the Aside: read once, when a question is asked, not tracked. */
+  given(): GivenResponse {
+    return untracked(() => ({
+      picked: this.picked(),
+      value: this.value(),
+      gaps: this.gaps(),
+      order: this.order(),
+      pairs: this.pairs(),
+      answered: this.answered(),
+    }));
   }
 
   item(key: string | number): CheckedItem | undefined {

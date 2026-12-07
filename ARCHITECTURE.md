@@ -136,7 +136,10 @@ harness, and the harness makes the precision more than the model does:
   digress, extremely pedagogical, the intuitive form first, the course's words, short, in the
   session's `lang`), the part of the course format it may write, the session (its goal, every step
   as a line, each question with the learner's first answer or *not answered yet*), then the step on
-  screen in full. `SessionScreens` cuts a session into steps exactly as the player does
+  screen in full. Under each question comes what the learner gave to it, as the browser keeps it
+  (`LearnerAnswer`: the choices' texts, the gaps' values, the text written): the model starts from
+  it when the learner asks why an answer is wrong. An answer to a question not answered yet is a
+  draft, labelled *not checked yet*, and its solution still never comes. `SessionScreens` cuts a session into steps exactly as the player does
   (`session-screens.ts`), so that the index the interface sends names the step the learner sees.
   Then the last 8 exchanges of the conversation and the question.
 - **No spoiler**: a question not answered in this session reaches the model (`BlockTranscript`)
@@ -411,7 +414,7 @@ POST …/exercises/{id}/hints              the next hint, recorded
 GET  …/exercises/{id}/solution           after an attempt (at once for a free exercise)
 GET  …/files/{path}                      a file of the subject folder: PDFs, videos (range requests), images; a Word or PowerPoint document as its PDF (`ShowDocument`), 404 without LibreOffice; `?original` for the file itself
 GET  …/lang/{lang}/files/{path}          the same, in one version of the track (the language in the path keeps relative links)
-POST …/sessions/{session}/assistant?lang= the Aside: { screen, question, stepByStep, history, practiceAttempt } → blocks, rawText, practice, usage, limitReached
+POST …/sessions/{session}/assistant?lang= the Aside: { screen, question, stepByStep, history, practiceAttempt, answers } → blocks, rawText, practice, usage, limitReached
 GET  /api/assistant                      the settings of the Aside (hasKey, never the key), the tokens of the day, the providers
 PUT  /api/assistant/settings             { provider, baseUrl, model, strongModel, dailyLimit, apiKey: null keeps it, "" removes it }
 GET  /api/references/preview?url=        whether a web page a course cites may show beside the text
@@ -434,7 +437,9 @@ The Aside: `screen` counts the steps of the session from 0 as the player does (`
 gives each earlier answer as its `rawText`, the text the model wrote, its practice question
 included, so that the model sees the questions it asked; `practiceAttempt`
 (`{ statement, choices, correct, picked, verification }`) is the learner's answer to the last
-practice question, and the question may then be empty. Without a model, or without the key its
+practice question, and the question may then be empty; `answers` (optional,
+`[{ "question": "<id>", "answer": "<readable text>" }]`) gives the learner's answers to the
+questions of the session drawn in this sitting, drafts included, as the browser keeps them. Without a model, or without the key its
 provider needs, the server answers 409 `{ "error": "not_configured" }`; when the provider fails or
 takes more than 60 s, 502 `{ "error": "provider", "message" }`; once the daily limit is reached,
 200 with `limitReached: true` and no blocks, the model not asked.

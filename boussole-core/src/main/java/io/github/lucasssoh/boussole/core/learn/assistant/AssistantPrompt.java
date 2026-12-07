@@ -12,6 +12,7 @@ import io.github.lucasssoh.boussole.format.model.block.ExerciseBlock;
 import io.github.lucasssoh.boussole.format.model.block.McqBlock;
 import io.github.lucasssoh.boussole.format.model.block.ProseBlock;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -30,6 +31,10 @@ final class AssistantPrompt {
     static final int HISTORY_EXCHANGES = 8;
     /** The text of a step, beyond which it is cut: a step is never that long, a context must stay tight. */
     static final int STEP_CHARACTERS = 40_000;
+    /** The learner's answers read, at most: a session never has that many questions. */
+    static final int MAX_ANSWERS = 100;
+    /** The text of an answer in the outline of the session, beyond which it is cut; on the step on screen, it is whole. */
+    static final int OUTLINE_ANSWER_CHARACTERS = 200;
 
     static final String CONDUCT = """
             You are the Aside of Boussole: a tutor beside a learner who is in the middle of a study session. \
@@ -47,6 +52,9 @@ final class AssistantPrompt {
             a nudge: a question back, the part of the course to look at again, a similar case. Never its answer, never which \
             choice to pick, never a computation that ends on it. A question marked answered comes with its solution: explain it freely.
             6. Never invent what the course says. When the course does not settle a point, say so in one sentence.
+            7. Under a question, "The learner's answer" is what the learner actually wrote or picked. When they ask about a wrong \
+            answer, start from it: name in one sentence the confusion it shows, then explain that point only. A draft, not checked \
+            yet, stays a draft: never say whether it is right, never turn it into the solution; give it a nudge only, as in rule 5.
             """;
 
     static final String FORMAT = """
@@ -100,14 +108,14 @@ final class AssistantPrompt {
 
     /** The instructions and the context: the conduct, the format, the session, the step on screen. */
     static String system(Course course, CourseSession session, List<SessionScreens.Screen> screens, int screen,
-            Map<String, FirstAnswer> answered, Map<String, ExerciseProgress> progress) {
+            Map<String, FirstAnswer> answered, Map<String, ExerciseProgress> progress, Map<String, LearnerAnswer> answers) {
         String lang = course.subject().lang();
         boolean exam = session.entry().kind() == SessionKind.EXAM;
         StringBuilder text = new StringBuilder(CONDUCT);
-        text.append("7. Answer in ").append(language(lang)).append(" (`").append(lang).append("`), the language of the session, ")
+        text.append("8. Answer in ").append(language(lang)).append(" (`").append(lang).append("`), the language of the session, ")
                 .append("whatever the language of the question.\n");
         if (exam) {
-            text.append("8. This session is a mock exam, not finished: give no nudge at all on its questions, only explain the ")
+            text.append("9. This session is a mock exam, not finished: give no nudge at all on its questions, only explain the ")
                     .append("course around them.\n");
         }
         text.append("\n").append(FORMAT);
@@ -118,7 +126,7 @@ final class AssistantPrompt {
         session.session().header().objectives().forEach(objective -> text.append("- ").append(objective).append("\n"));
         text.append("\nIts steps, shown one at a time:\n");
         for (int index = 0; index < screens.size(); index++) {
-            text.append("- Step ").append(index + 1).append(": ").append(outline(screens.get(index), answered));
+            text.append("- Step ").append(index + 1).append(": ").append(outline(screens.get(index), answered, index == screen ? Map.of() : answers));
             text.append(index == screen ? " (on the learner's screen)\n" : "\n");
         }
         SessionScreens.Screen shown = screens.get(screen);
@@ -126,7 +134,7 @@ final class AssistantPrompt {
         text.append(switch (shown.kind()) {
             case START -> "The opening of the session: its goal and objectives, above.";
             case END -> "The end of the session: the learner has gone through its steps.";
-            default -> cut(new BlockTranscript(referenced(shown), answered, progress).write(shown.blocks()));
+            default -> cut(new BlockTranscript(referenced(shown), answered, progress, answers).write(shown.blocks()));
         });
         return text.append("\n").toString();
     }
@@ -201,7 +209,15 @@ final class AssistantPrompt {
         return screen.question().flatMap(question -> CourseQuestions.id(question).map(id -> Map.of(id, question))).orElse(Map.of());
     }
 
-    private static String outline(SessionScreens.Screen screen, Map<String, FirstAnswer> answered) {
+    /** The learner's answers, by question; the first one given for a question counts. */
+    static Map<String, LearnerAnswer> answers(List<LearnerAnswer> answers) {
+        Map<String, LearnerAnswer> byQuestion = new LinkedHashMap<>();
+        answers.stream().filter(answer -> !answer.question().isEmpty() && !answer.answer().isEmpty()).limit(MAX_ANSWERS)
+                .forEach(answer -> byQuestion.putIfAbsent(answer.question(), answer));
+        return byQuestion;
+    }
+
+    private static String outline(SessionScreens.Screen screen, Map<String, FirstAnswer> answered, Map<String, LearnerAnswer> answers) {
         return switch (screen.kind()) {
             case START -> "the goal of the session";
             case END -> "the end of the session";
@@ -214,7 +230,9 @@ final class AssistantPrompt {
                 yield "question " + id + ", " + screen.part() + firstLine(statement(question)).map(line -> ": " + line).orElse("")
                         + Optional.ofNullable(answered.get(id))
                                 .map(first -> " [answered: " + BlockTranscript.verdict(first.verdict()) + ", " + first.stars() + " of 3 stars]")
-                                .orElse(" [NOT ANSWERED YET]");
+                                .orElse(" [NOT ANSWERED YET]")
+                        + Optional.ofNullable(answers.get(id)).map(answer -> " " + BlockTranscript.learnerAnswer(answer, answered.containsKey(id),
+                                OUTLINE_ANSWER_CHARACTERS)).orElse("");
             }
         };
     }
