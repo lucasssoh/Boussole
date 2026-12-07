@@ -12,6 +12,7 @@ import { DocumentPlace, SessionDocument, isOfficeDocument, panelKey } from './se
 import { WebReferences } from './web-references';
 import { MarkdownDocumentComponent } from './markdown-document.component';
 import { AssistantPanelComponent } from './assistant-panel.component';
+import { AssistantService } from '../core/assistant.service';
 import { LandmarksPanelComponent } from './landmarks-panel.component';
 
 /**
@@ -38,8 +39,18 @@ import { LandmarksPanelComponent } from './landmarks-panel.component';
         <app-landmarks-panel />
       } @else if (panel.kind === 'assistant') {
         <div class="panel-bar">
-          <app-icon name="chat" class="panel-bar-icon" />
-          <span class="panel-title">{{ 'assistant.title' | transloco }}</span>
+          @if (aside.settingsShown() && aside.configured()) {
+            <button type="button" class="quiet panel-back" [attr.aria-label]="'assistant.back' | transloco" [title]="'assistant.back' | transloco"
+                    (click)="aside.settingsShown.set(false)"><app-icon name="arrow-left" /></button>
+            <span class="panel-title">{{ 'assistant.settingsTitle' | transloco }}</span>
+          } @else {
+            <app-icon name="chat" class="panel-bar-icon" />
+            <span class="panel-title">{{ 'assistant.title' | transloco }}</span>
+            @if (aside.configured()) {
+              <button type="button" class="quiet aside-gear" [attr.aria-label]="'assistant.settingsTitle' | transloco" [title]="'assistant.settingsTitle' | transloco"
+                      (click)="aside.settingsShown.set(true)"><app-icon name="gear" /></button>
+            }
+          }
           <button type="button" class="quiet" (click)="learn.panel.set(null)">{{ 'panel.close' | transloco }} <app-icon name="close" /></button>
         </div>
         <app-assistant-panel [screen]="screen()" />
@@ -167,6 +178,7 @@ export class SidePanelComponent {
   readonly screen = input(0);
 
   protected readonly learn = inject(LearnFacade);
+  protected readonly aside = inject(AssistantService);
   private readonly sanitizer = inject(DomSanitizer);
   private readonly transloco = inject(TranslocoService);
   protected readonly references = inject(WebReferences);

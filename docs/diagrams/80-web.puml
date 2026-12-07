@@ -14,8 +14,7 @@ package "core" {
   class ThemeService <<service>>
   class KeyHintsService <<service: keys on buttons, shown or hidden>>
   class AssistantService <<service: the Aside, its settings, its conversation of the session, the practice loop>>
-  class AssistantSettingsComponent <<the Aside in the settings: who answers, key, models, daily limit>>
-  class SettingsDrawerState <<service: whether the drawer is open>>
+  class AssistantSettingsComponent <<the settings of the Aside, a page of its panel: who answers, key, models, daily limit>>
   class SettingsDrawerComponent <<gear: a panel pulled down, theme, language, keys on buttons>>
   class StatsService <<service>> {
     stats : Signal
@@ -225,11 +224,9 @@ SidePanelComponent --> AssistantPanelComponent : the Aside, never beside documen
 AssistantPanelComponent --> BlockListComponent : answers
 AssistantPanelComponent --> AssistantPracticeComponent
 AssistantPanelComponent ..> AssistantService
-AssistantPanelComponent ..> SettingsDrawerState : opens the Aside settings
+AssistantPanelComponent --> AssistantSettingsComponent : its settings, in place of the conversation
 AssistantService ..> BoussoleApi : ask, settings
 AssistantSettingsComponent ..> AssistantService
-SettingsDrawerComponent --> AssistantSettingsComponent
-SettingsDrawerComponent ..> SettingsDrawerState
 LandmarksPanelComponent --> BlockListComponent
 LandmarksPanelComponent ..> PinnedLandmarks
 BlockListComponent --> PinButtonComponent : example, graph, algorithm

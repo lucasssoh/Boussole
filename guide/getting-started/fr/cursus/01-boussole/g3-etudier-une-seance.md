@@ -85,7 +85,7 @@ jusqu'à ce que tu le retires.
 **« Une petite question sur cette étape. »** L'**aparté** (touche **Q**) ouvre un échange à droite,
 à la place des documents ou des repères. Pose ta question sur l'étape affichée : la réponse arrive
 dans les mêmes blocs que les étapes, et peut finir par une question pour s'entraîner, sans points.
-Choisis qui répond dans les réglages, sous **Aparté**.
+La première fois, il te demande qui répond ; l'engrenage de sa barre permet de changer plus tard.
 
 **« Comment on est passé de ce tableau à celui-là ? »** Quand une explication va d'un état à un
 autre, un cadre **Pas à pas** montre chaque état l'un après l'autre, avec le geste qui y mène :

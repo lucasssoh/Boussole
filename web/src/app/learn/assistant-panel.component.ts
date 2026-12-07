@@ -3,7 +3,7 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AssistantService } from '../core/assistant.service';
 import { formatTokens, usageShare } from '../core/assistant';
 import { LanguageService } from '../core/language.service';
-import { SettingsDrawerState } from '../core/settings-drawer-state';
+import { AssistantSettingsComponent } from '../core/assistant-settings.component';
 import { IconComponent } from '../shared/icon.component';
 import { AssistantPracticeComponent } from './assistant-practice.component';
 import { BlockListComponent } from './blocks/block-list.component';
@@ -17,7 +17,7 @@ import { LearnFacade } from './learn.facade';
  */
 @Component({
   selector: 'app-assistant-panel',
-  imports: [AssistantPracticeComponent, BlockListComponent, IconComponent, TranslocoPipe],
+  imports: [AssistantPracticeComponent, AssistantSettingsComponent, BlockListComponent, IconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'aside' },
   template: `
@@ -25,12 +25,8 @@ import { LearnFacade } from './learn.facade';
       @if (aside.problem()) {
         <div class="aside-empty"><p>{{ 'assistant.unreachable' | transloco }}</p></div>
       }
-    } @else if (!aside.configured()) {
-      <div class="aside-empty">
-        <app-icon name="chat" [size]="32" />
-        <p>{{ 'assistant.notConfigured' | transloco }}</p>
-        <button type="button" class="primary" (click)="drawer.showAside()">{{ 'assistant.setUp' | transloco }}</button>
-      </div>
+    } @else if (!aside.configured() || aside.settingsShown()) {
+      <div class="aside-settings-page"><app-assistant-settings /></div>
     } @else {
       <div class="aside-log" #log>
         @for (turn of aside.turns(); track $index) {
@@ -86,7 +82,7 @@ import { LearnFacade } from './learn.facade';
                 (click)="stepByStep.set(!stepByStep())">{{ 'assistant.stepByStep' | transloco }}</button>
       </form>
     }
-    @if (aside.configured()) {
+    @if (aside.configured() && !aside.settingsShown()) {
       <div class="aside-meter">
         <label class="aside-loop"><input type="checkbox" [checked]="aside.keepAtIt()" (change)="aside.keepAtIt.set(!aside.keepAtIt())" /> {{ 'assistant.keepAtIt' | transloco }}</label>
         <span class="aside-model">{{ model() }} <span class="aside-provider">{{ providerName() }}</span></span>
@@ -107,7 +103,6 @@ export class AssistantPanelComponent {
   readonly screen = input(0);
 
   protected readonly aside = inject(AssistantService);
-  protected readonly drawer = inject(SettingsDrawerState);
   private readonly learn = inject(LearnFacade);
   private readonly language = inject(LanguageService);
   private readonly transloco = inject(TranslocoService);

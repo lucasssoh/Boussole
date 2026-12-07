@@ -24,6 +24,8 @@ export class AssistantService {
   readonly turns = signal<Turn[]>([]);
   /** A question is with the model. */
   readonly busy = signal(false);
+  /** The settings of the Aside are shown in its panel, in place of the conversation. */
+  readonly settingsShown = signal(false);
   readonly problem = signal<AssistantProblem | null>(null);
   /** The server said the day's limit is reached. */
   private readonly limited = signal(false);

@@ -6998,21 +6998,16 @@ app-pin-button {
   gap: 0.5rem;
 }
 
-/* The Aside in the settings: the drawer widens while it is open. */
-.settings-drawer.wide {
-  width: min(24rem, calc(100vw - 2rem));
-  max-height: calc(100vh - 6rem);
+/* The settings of the Aside, a page of its panel in place of the conversation. */
+.aside-settings-page {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  padding: 1rem;
 }
 
-.aside-section-toggle {
-  min-height: 0;
-  padding: 0;
-  color: var(--muted);
-  font-size: inherit;
-  font-weight: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
+.aside-gear {
+  margin-left: auto;
 }
 
 .aside-settings {

@@ -145,6 +145,9 @@ export class AssistantSettingsComponent {
     try {
       await this.aside.save(update);
       this.dirty.set(false);
+      if (this.aside.configured()) {
+        this.aside.settingsShown.set(false);
+      }
     } catch {
       this.failed.set(true);
     }
