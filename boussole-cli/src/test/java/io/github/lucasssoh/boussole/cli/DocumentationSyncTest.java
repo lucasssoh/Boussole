@@ -90,8 +90,10 @@ class DocumentationSyncTest {
         String diagram = read(DIAGRAMS.resolve("50-core-learn.puml"));
         Path learn = ROOT.resolve("boussole-core/src/main/java/io/github/lucasssoh/boussole/core/learn");
 
-        List<String> useCases = Stream.concat(classesIn(learn, "io.github.lucasssoh.boussole.core.learn"),
-                        classesIn(learn.resolve("reward"), "io.github.lucasssoh.boussole.core.learn.reward"))
+        List<String> useCases = Stream.of(classesIn(learn, "io.github.lucasssoh.boussole.core.learn"),
+                        classesIn(learn.resolve("reward"), "io.github.lucasssoh.boussole.core.learn.reward"),
+                        classesIn(learn.resolve("assistant"), "io.github.lucasssoh.boussole.core.learn.assistant"))
+                .flatMap(stream -> stream)
                 .filter(DocumentationSyncTest::isUseCase)
                 .map(Class::getSimpleName)
                 .toList();

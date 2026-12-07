@@ -6,6 +6,9 @@ minor release may break things and says so.
 
 ## Unreleased
 
+### Added
+- **The Aside:** ask a quick question about the step on your screen without leaving the session. A language model of your choice answers, knowing the session and that step only: it brings you back to the step if you stray, gives the intuitive idea first (an image, an example, a small step by step), keeps the words of the course, and answers in the language of the track. It never gives away a question you have not answered yet, only a nudge. Its answers use the blocks of a session: text, maths, code, step by step. It may end with a practice question: get it wrong and it says what you seem to have mixed up, explains that point again and asks a new one, until you get it; get it right and you may ask for one more check, from another angle. Practice questions earn nothing and are kept nowhere. Pick the model in the settings: a free one (Big Pickle on OpenCode Zen, the free models of OpenRouter), one on your computer (Ollama, LM Studio, the only choice that keeps your course on it), or any service that speaks the same language as OpenAI. Your key stays on your computer, in a file only you can read, and is never sent to the browser. A daily limit of tokens (100 000 unless you change it) stops the Aside once reached, and the tokens spent today are shown as you go.
+
 ### Fixed
 - **Maths in every title:** the caption of a graph, a video, a document, a web page or a project, and the title of the side panel, now show their maths like the titles of examples and algorithms already did; a `]` inside the maths of a title (`$[0, 1]$`) no longer cuts it short. Agents are now told to write maths in a title between dollars, never `a^n` left bare.
 

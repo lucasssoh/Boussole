@@ -15,6 +15,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -23,7 +24,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
-/** The learner's progress in SQLite, and the history of attempts, each with the session it was given in. */
+/**
+ * The learner's progress in SQLite, and the history of attempts, each with the session it was given in;
+ * also the tokens the Aside spent each day.
+ */
 public final class SqliteProgressRepository implements ProgressRepository {
 
     private static final String COLUMNS = "exercise, attempts, last_verdict, solved, hints_revealed";
@@ -201,6 +205,26 @@ public final class SqliteProgressRepository implements ProgressRepository {
                         : Optional.<LastActivity>empty();
             }
         });
+    }
+
+    @Override
+    public long assistantTokens(LocalDate day) {
+        return query("SELECT tokens FROM assistant_usage WHERE day = ?", statement -> {
+            statement.setString(1, day.toString());
+            try (ResultSet rows = statement.executeQuery()) {
+                return rows.next() ? rows.getLong(1) : 0L;
+            }
+        });
+    }
+
+    @Override
+    public void addAssistantTokens(LocalDate day, long tokens) {
+        query("INSERT INTO assistant_usage (day, tokens) VALUES (?, ?) ON CONFLICT (day) DO UPDATE SET tokens = tokens + excluded.tokens",
+                statement -> {
+                    statement.setString(1, day.toString());
+                    statement.setLong(2, tokens);
+                    return statement.executeUpdate();
+                });
     }
 
     private static ExerciseProgress progress(ResultSet row) throws SQLException {

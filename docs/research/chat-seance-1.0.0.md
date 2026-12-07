@@ -1,9 +1,62 @@
 # Chat dans la séance : prévu pour 1.0.0
 
-**État : brainstorming terminé le 7 décembre 2026. Rien n'est codé.** Ce qui est marqué *Décidé*
-a été validé par le mainteneur ; les *Questions ouvertes* restent à trancher avant ou pendant
-l'implémentation. Un agent qui reprend ce sujet lit cette note, résume où on en est, et demande
-s'il faut commencer l'implémentation : il ne la commence pas de lui-même.
+**État : en cours d'implémentation (7 décembre 2026).** Le serveur d'une première version réduite
+est fait (voir *Ce qui est construit*) ; l'interface se construit en parallèle contre le même
+contrat d'API. Ce qui est marqué *Décidé* a été validé par le mainteneur ; les *Questions
+ouvertes* restent à trancher. Un agent qui reprend ce sujet lit cette note et `ARCHITECTURE.md`
+(§2 *The Aside*, §6, §8), résume où on en est, et demande avant d'aller plus loin.
+
+## Ce qui est construit (version 1.0 réduite)
+
+Le nom : *Aparté* en français, *Aside* en anglais.
+
+- **Cœur** (`boussole-core`, `learn.assistant`) : `AskAssistant`, `ReadAssistant`,
+  `ChangeAssistantSettings` ; les ports `LanguageModel` et `AssistantSettingsRepository`.
+  - Contexte, partie stable d'abord (pour le cache des fournisseurs) : consignes de conduite,
+    sous-ensemble du format, la séance (but, une ligne par étape, chaque question avec la
+    première réponse de l'apprenant ou « pas encore répondue »), puis l'étape à l'écran en entier.
+    Environ 1 000 à 3 000 tokens sur une séance d'exemple, bien sous la cible de 12 000.
+  - `SessionScreens` découpe la séance en étapes exactement comme le lecteur
+    (`session-screens.ts`) : l'index envoyé par l'interface (0 = le but) désigne l'étape vue.
+  - Pas de spoiler : une question non répondue dans cette séance arrive sans réponse, sans le
+    retour des choix ni la solution, avec seulement les coups de pouce déjà montrés. Dans un
+    examen blanc non terminé, aucune question ne compte comme répondue.
+  - Sortie : texte (maths, code), pas à pas (`walkthrough`), et au plus un QCM de renforcement,
+    écrit comme un `::::mcq{#practice}` du format (le même parser le lit, il porte sa solution).
+    Lue par `SessionBodyParser` ; sur une erreur, les messages sont renvoyés une fois au modèle ;
+    encore fausse, la réponse est montrée comme texte brut. Le validateur de cours entier ne
+    sert pas : il demande une piste entière (identifiants uniques, lexique), le parser suffit.
+  - Boucle de renforcement : après une réponse fausse à un QCM de renforcement, le modèle nomme
+    la confusion en une phrase (« Tu sembles avoir confondu … avec … »), réexplique ce point
+    seulement, puis pose un nouveau QCM sur le même point, jusqu'à la bonne réponse ; après une
+    bonne réponse et une demande de vérification, il pose une seule question sous un autre angle.
+    Une réponse qui oublie le QCM attendu repasse par la correction.
+  - Historique : les 8 derniers échanges ; chaque réponse revient comme le texte brut du modèle,
+    son QCM compris.
+  - Limites : `max_output_tokens` (1 200) par réponse, `daily_token_limit` (100 000) par jour,
+    tous les parcours ensemble ; une fois atteinte, le modèle n'est pas appelé. Seuls les tokens
+    du jour sont gardés (table `assistant_usage`, migration V6) : ni questions, ni réponses, ni
+    QCM. Un pas à pas demande `strong_model` quand il est réglé.
+- **Adaptateurs** : un seul client, compatible OpenAI (`POST {baseUrl}/chat/completions`, non
+  streamé, 60 s), avec les fournisseurs `openrouter`, `opencode-zen`, `ollama`, `lmstudio` et
+  `custom`. Réglages dans la section `assistant:` de `config.yaml`, que l'interface réécrit (elle
+  seule) ; la clé dans `assistant-key` (600) à côté, ou `BOUSSOLE_ASSISTANT_KEY` qui l'emporte.
+- **Serveur** : `GET /api/assistant`, `PUT /api/assistant/settings`,
+  `POST /api/subjects/{subject}/sessions/{session}/assistant` ; 409 `not_configured`, 502
+  `provider`. La clé ne part jamais vers le navigateur (`hasKey`).
+
+## Ce qui reste
+
+- L'OAuth PKCE d'OpenRouter (« Connecter », sans clé à copier).
+- Un client Anthropic natif, pour que le cache de prompt marche vraiment avec Claude.
+- Le streaming des réponses.
+- Les outils à la demande (`read_step`, `read_session`, `search_track`) : aujourd'hui le reste de
+  la séance n'est qu'un plan d'une ligne par étape.
+- Le routage vers le modèle fort ne se fait que sur la demande explicite d'un pas à pas ; un
+  choix automatique (selon la question) reste à décider.
+- Les réponses exactes de l'apprenant ne sont pas connues du serveur (seuls le verdict et les
+  étoiles sont gardés) : le modèle voit l'issue de chaque question, pas ce qui a été répondu.
+- Le guide `getting-started` (en et fr) et le `README.md`, une fois l'interface faite.
 
 ## Le problème
 
@@ -83,14 +136,18 @@ autre onglet (ou un terminal) et fait des captures d'écran pour donner le conte
 
 ## Questions ouvertes
 
-- L'historique du chat : effacé à chaque étape, gardé pour la séance, ou gardé et réduit ?
+- L'historique du chat : effacé à chaque étape, gardé pour la séance, ou gardé et réduit ? (En 1.0,
+  c'est l'interface qui le garde ; le serveur n'en lit que les 8 derniers échanges.)
 - L'afficheur de tokens : par question, par séance, par jour ? Une limite que l'apprenant fixe
-  lui-même (en tokens ou en argent) qui bloque le chat une fois atteinte ?
+  lui-même (en tokens ou en argent) qui bloque le chat une fois atteinte ? (En 1.0 : par réponse
+  et par jour, une limite en tokens par jour que l'apprenant règle.)
 - Les QCM de renforcement : gardés quelque part (pour une révision express plus tard) ou jetés ?
+  (En 1.0 : jetés, rien n'est gardé.)
 - Un serveur MCP (`boussole mcp`) qui expose les mêmes outils à un agent externe (Claude Code
   avec un abonnement, OpenCode…) : proposé en plus, pas retenu comme voie principale ; à garder
   ou non ?
-- Le nom dans l'interface (en / fr) et sa place dans le vocabulaire produit.
+- Le nom dans l'interface (en / fr) et sa place dans le vocabulaire produit. (Retenu : *Aside* /
+  *Aparté* ; à ajouter au tableau du vocabulaire d'`AGENTS.md`.)
 - Le raccourci clavier pour ouvrir le chat (la lettre ne doit pas déjà servir dans une étape).
 
 ## Ce que l'implémentation touchera (recettes d'`AGENTS.md`)

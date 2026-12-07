@@ -10,6 +10,7 @@ import io.github.lucasssoh.boussole.core.learn.progress.LastActivity;
 import io.github.lucasssoh.boussole.core.learn.progress.SessionKey;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import io.github.lucasssoh.boussole.core.learn.reward.AttemptRecord;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -20,7 +21,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-final class InMemoryProgressRepository implements ProgressRepository {
+public final class InMemoryProgressRepository implements ProgressRepository {
 
     private final Map<ExerciseKey, ExerciseProgress> exercises = new HashMap<>();
     private final Set<SessionKey> finished = new HashSet<>();
@@ -28,6 +29,7 @@ final class InMemoryProgressRepository implements ProgressRepository {
     private final List<AttemptRecord> history = new ArrayList<>();
     private final List<SessionFinishedRecord> finishedAt = new ArrayList<>();
     private final Map<SessionKey, Map<String, FirstAnswer>> firstInSession = new HashMap<>();
+    private final Map<LocalDate, Long> assistantTokens = new HashMap<>();
 
     @Override
     public ExerciseProgress exercise(ExerciseKey key) {
@@ -86,5 +88,15 @@ final class InMemoryProgressRepository implements ProgressRepository {
     @Override
     public Set<String> finishedSessions(String subject) {
         return finished.stream().filter(key -> key.subject().equals(subject)).map(SessionKey::session).collect(Collectors.toSet());
+    }
+
+    @Override
+    public long assistantTokens(LocalDate day) {
+        return assistantTokens.getOrDefault(day, 0L);
+    }
+
+    @Override
+    public void addAssistantTokens(LocalDate day, long tokens) {
+        assistantTokens.merge(day, tokens, Long::sum);
     }
 }

@@ -72,7 +72,8 @@ core/
 ├── learn/       studying: use cases, ports
 │   ├── check/      responses and how each kind of question checks them
 │   ├── progress/   attempts, hints revealed, sessions finished
-│   └── reward/     points, ranks and streak, computed from the history
+│   ├── reward/     points, ranks and streak, computed from the history
+│   └── assistant/  the Aside: questions to a language model inside a session
 ├── plan/        scheduled events, the planner, commands with undo   (V2)
 └── reminder/    reminder rules and planning of reminders            (V2)
 ```
@@ -126,6 +127,32 @@ grade). `QuestionChecker` hands it to the `ResponseChecker` of the question's ki
 returns a `CheckResult`: a `Verdict` (correct, partly, wrong) and each part judged, never the
 expected value.
 
+**The Aside** (`learn.assistant`; *Aside* in English, *Aparté* in French) answers a quick question
+on the step on screen with a language model, behind the port `LanguageModel`. `AskAssistant` is the
+harness, and the harness makes the precision more than the model does:
+
+- **A tight context, its stable part first**, so that a provider caching the start of a prompt
+  reads the rest of a conversation from its cache (`AssistantPrompt`): the rules of conduct (never
+  digress, extremely pedagogical, the intuitive form first, the course's words, short, in the
+  session's `lang`), the part of the course format it may write, the session (its goal, every step
+  as a line, each question with the learner's first answer or *not answered yet*), then the step on
+  screen in full. `SessionScreens` cuts a session into steps exactly as the player does
+  (`session-screens.ts`), so that the index the interface sends names the step the learner sees.
+  Then the last 8 exchanges of the conversation and the question.
+- **No spoiler**: a question not answered in this session reaches the model (`BlockTranscript`)
+  with its statement, its choices unmarked and the nudges already shown, never its answer, the
+  feedback of its choices nor its solution; the model is told to give only a nudge. In a mock exam
+  not finished, no question counts as answered.
+- **Its answer in the course format**: text with maths and code, walkthroughs, and at most one
+  practice question, an `::::mcq{#practice}`. `ReplyParser` reads it with `SessionBodyParser`;
+  on an error, the model gets the messages once to correct them; still broken, the answer is shown
+  as its text. The practice question is checked by the interface and kept nowhere: no attempt, no
+  points, no stars. After an answer to one (`PracticeAttempt`), the model names the confusion and
+  asks a new one when it was wrong, or asks one verification question when it was right.
+- **Limits**: `max_output_tokens` per answer, and `daily_token_limit` a day; the tokens of the day
+  are the only thing kept (`ProgressRepository.assistantTokens`), and once the limit is reached the
+  model is not asked. A step by step asks `strong_model` when there is one.
+
 ### `boussole-adapters`
 
 The implementations of the ports:
@@ -136,10 +163,13 @@ The implementations of the ports:
 | `ProgressRepository`, later `EventRepository` | `Sqlite…Repository`: plain JDBC; `SqliteDatabase` runs the migrations of `db/V*.sql` once each, counted by `PRAGMA user_version` |
 | `ReminderScheduler` (V2) | `SystemdReminderScheduler`, `LaunchdReminderScheduler`, `WindowsTaskReminderScheduler` |
 | `VideoCatalog` (of `boussole-format`) | `YoutubeOEmbedCatalog` |
+| `LanguageModel` | `OpenAiCompatibleModel`: the Chat Completions API of OpenAI (`POST {baseUrl}/chat/completions`, the key as `Authorization: Bearer`), which OpenRouter, OpenCode Zen, Ollama and LM Studio speak (`AssistantProvider`); the answer whole, within 60 s |
+| `AssistantSettingsRepository` | `AssistantSettingsFile`: the `assistant:` section of `config.yaml`, and the key in `assistant-key` beside it or in `BOUSSOLE_ASSISTANT_KEY` |
 | `OfficeDocuments` | `LibreOfficeDocuments`: the PDF of a Word or PowerPoint document, made by `soffice --headless` with a profile of its own, kept in `pdf/` of the data folder until the document changes; nothing when LibreOffice is not installed |
 
-`config/` reads and writes `config.yaml` (`BoussoleConfigFile`, which adds a folder without
-touching the rest of the file) and knows the per-user folders (`BoussolePaths`).
+`config/` reads and writes `config.yaml` (`BoussoleConfigFile`, which adds a folder or writes the
+`assistant:` section without touching the rest of the file) and knows the per-user folders
+(`BoussolePaths`).
 
 ### `boussole-server`
 
@@ -377,6 +407,9 @@ POST …/exercises/{id}/hints              the next hint, recorded
 GET  …/exercises/{id}/solution           after an attempt (at once for a free exercise)
 GET  …/files/{path}                      a file of the subject folder: PDFs, videos (range requests), images; a Word or PowerPoint document as its PDF (`ShowDocument`), 404 without LibreOffice; `?original` for the file itself
 GET  …/lang/{lang}/files/{path}          the same, in one version of the track (the language in the path keeps relative links)
+POST …/sessions/{session}/assistant?lang= the Aside: { screen, question, stepByStep, history, practiceAttempt } → blocks, rawText, practice, usage, limitReached
+GET  /api/assistant                      the settings of the Aside (hasKey, never the key), the tokens of the day, the providers
+PUT  /api/assistant/settings             { provider, baseUrl, model, strongModel, dailyLimit, apiKey: null keeps it, "" removes it }
 GET  /api/references/preview?url=        whether a web page a course cites may show beside the text
 GET  /api/stats                          points, culture rank, specialty of each field, streak, records, route
 GET  /api/ranks                          both ladders: every division, where it starts, its first level
@@ -392,12 +425,24 @@ GET  /api/server                         lets boussole open recognise a running 
 POST /api/server/stop                    boussole stop
 ```
 
+The Aside: `screen` counts the steps of the session from 0 as the player does (`sessionPlan()` of
+`session-screens.ts`: 0 is the goal, then the steps of each part, the last is the end); `history`
+gives each earlier answer as its `rawText`, the text the model wrote, its practice question
+included, so that the model sees the questions it asked; `practiceAttempt`
+(`{ statement, choices, correct, picked, verification }`) is the learner's answer to the last
+practice question, and the question may then be empty. Without a model, or without the key its
+provider needs, the server answers 409 `{ "error": "not_configured" }`; when the provider fails or
+takes more than 60 s, 502 `{ "error": "provider", "message" }`; once the daily limit is reached,
+200 with `limitReached: true` and no blocks, the model not asked.
+
 ---
 
 ## 7. Agent skills
 
-The application does not call any AI itself. Agents work on the files, the application reads
-them. The one exception is a convenience of `boussole` alone: on the Tracks screen, `r` starts
+Agents work on the files, the application reads them: Boussole writes no course with an AI
+itself. It calls a language model in two places only: the Aside, which answers a question inside a
+session with the model the learner chose (§2, `learn.assistant`), and a convenience of `boussole`
+alone: on the Tracks screen, `r` starts
 Claude Code (`claude --print`, or the program named by the `boussole.agent` system property) in
 the folder of a track whose plan is approved: to take in the documents that arrived, changed or
 went, those the learner ticks (`DocumentPick`; the others wait, named in the brief as left for
@@ -487,12 +532,28 @@ subjects:
 reminders:
   quiet_hours: "22:15-07:00"
   daily_cap: 3
+assistant:                     # the model of the Aside, the questions asked inside a session
+  provider: opencode-zen       # openrouter | opencode-zen | ollama | lmstudio | custom (default opencode-zen)
+  base_url: https://…/v1       # that of the provider when not set; required for custom
+  model: big-pickle            # none: the Aside is not configured
+  strong_model: …              # asked for a step by step; the model when not set
+  daily_token_limit: 100000    # tokens read and written a day, every track together; then the model is not asked
+  max_output_tokens: 1200      # the longest answer
 ```
+
+The settings of the Aside in the interface rewrite the `assistant:` section of `config.yaml`, and
+only it (comments inside the section are not kept): there is one place to read them.
+`max_output_tokens` is set in the file only. **The key is never in `config.yaml`**: the interface
+writes it in `assistant-key`, beside `config.yaml`, created readable by its owner only (600); the
+variable `BOUSSOLE_ASSISTANT_KEY`, when set, wins over the file. The browser never receives it,
+only whether there is one. The question, the step and the learner's answers in the session go to
+the provider chosen: a model on this computer (Ollama, LM Studio) keeps them on it.
 
 | What | Where |
 |---|---|
 | Configuration | `$XDG_CONFIG_HOME/boussole/config.yaml` |
-| Progress, plan, history, paired devices | `$XDG_DATA_HOME/boussole/state.db` |
+| The key of the Aside's provider | `$XDG_CONFIG_HOME/boussole/assistant-key` (600), or `BOUSSOLE_ASSISTANT_KEY` |
+| Progress, plan, history, paired devices, the tokens of the Aside each day | `$XDG_DATA_HOME/boussole/state.db` |
 | Network certificate | `$XDG_DATA_HOME/boussole/network/` (`network.p12` and its password, readable by its owner only) |
 | Courses | the subject folders listed in the configuration, never inside Boussole |
 | Agent runs started from `boussole` | `<subject>/.boussole/runs/` |

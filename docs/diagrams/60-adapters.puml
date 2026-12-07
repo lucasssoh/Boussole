@@ -5,7 +5,7 @@ skinparam nodesep 40
 skinparam ranksep 50
 hide empty members
 hide circle
-title boussole-adapters — files, SQLite, configuration, YouTube
+title boussole-adapters — files, SQLite, configuration, YouTube, language models
 
 package "content" {
   class FileContentRepository {
@@ -20,7 +20,7 @@ package "content" {
 }
 
 package "progress" {
-  class SqliteProgressRepository <<exercise_progress, attempt, session_finished>>
+  class SqliteProgressRepository <<exercise_progress, attempt, session_finished, assistant_usage>>
   class SqliteDeviceRepository <<device>>
   class SqliteDatabase {
     +{static} open(Path) : SqliteDatabase
@@ -32,6 +32,7 @@ package "config" {
   class BoussoleConfigFile {
     +read() : BoussoleConfig
     +addSubject(Path) : boolean
+    +setAssistant(AssistantConfig)
   }
   class BoussoleConfig <<record>> {
     language : Optional<String>
@@ -41,6 +42,11 @@ package "config" {
     tracksDir : Optional<Path>
     network : boolean
     networkPort : int
+    assistant : AssistantConfig
+  }
+  class AssistantConfig <<record: the assistant: section>> {
+    provider, baseUrl, model, strongModel
+    dailyTokenLimit, maxOutputTokens
   }
   class BoussolePaths <<record>> {
     config, data, state : Path
@@ -59,6 +65,21 @@ package "network" {
     +{static} ensure(folder, hosts)
     +shortFingerprint()
   }
+}
+
+package "assistant" {
+  class AssistantSettingsFile <<config.yaml, assistant-key (600), BOUSSOLE_ASSISTANT_KEY>> {
+    +endpoint() : AssistantEndpoint
+  }
+  class OpenAiCompatibleModel <<POST {baseUrl}/chat/completions, 60 s>>
+  enum AssistantProvider {
+    OPENROUTER
+    OPENCODE_ZEN
+    OLLAMA
+    LMSTUDIO
+    CUSTOM
+  }
+  class AssistantEndpoint <<record: baseUrl, key>>
 }
 
 package "video" {
@@ -83,6 +104,8 @@ interface DeviceRepository <<boussole-core port>>
 interface VideoCatalog <<boussole-format>>
 interface WebPages <<boussole-core port>>
 interface OfficeDocuments <<boussole-core port>>
+interface LanguageModel <<boussole-core port>>
+interface AssistantSettingsRepository <<boussole-core port>>
 class CourseLoader <<boussole-format>>
 
 ContentRepository <|.. FileContentRepository
@@ -98,11 +121,17 @@ SqliteDeviceRepository --> SqliteDatabase : database
 LocalCertificate ..> NetworkAddresses : names them all
 VideoCatalog <|.. YoutubeOEmbedCatalog
 BoussoleConfigFile ..> BoussoleConfig : reads
+LanguageModel <|.. OpenAiCompatibleModel
+AssistantSettingsRepository <|.. AssistantSettingsFile
+AssistantSettingsFile --> BoussoleConfigFile : the assistant: section
+AssistantSettingsFile ..> AssistantProvider : presets
+OpenAiCompatibleModel ..> AssistantEndpoint : read at each request
 BoussoleConfigFile ..> BoussolePaths : forCurrentUser()
 
 note bottom of SqliteDatabase
   Migrations in db/V*.sql, run once each,
   counted by PRAGMA user_version.
   Each attempt keeps its points and its stars (V4).
+  The tokens of the Aside, day by day (V6).
 end note
 @enduml

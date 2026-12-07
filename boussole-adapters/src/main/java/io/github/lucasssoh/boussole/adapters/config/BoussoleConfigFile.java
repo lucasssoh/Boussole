@@ -8,19 +8,23 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.OptionalLong;
 import org.snakeyaml.engine.v2.api.Load;
 import org.snakeyaml.engine.v2.api.LoadSettings;
 import org.snakeyaml.engine.v2.exceptions.MarkedYamlEngineException;
 import org.snakeyaml.engine.v2.exceptions.YamlEngineException;
 
 /**
- * Reads {@code config.yaml}, and adds or removes a subject folder or turns network access on or
- * off while keeping the rest of the file, comments included, as the learner wrote it.
+ * Reads {@code config.yaml}, and adds or removes a subject folder, turns network access on or off,
+ * or writes the {@code assistant:} section, while keeping the rest of the file, comments included,
+ * as the learner wrote it.
  */
 public final class BoussoleConfigFile {
 
     private static final String SUBJECTS = "subjects:";
     private static final String NETWORK = "network:";
+    private static final String ASSISTANT = "assistant:";
 
     private final Path file;
     private final Path home;
@@ -55,7 +59,62 @@ public final class BoussoleConfigFile {
                 Boolean.TRUE.equals(map.get("free_navigation")),
                 Optional.ofNullable(map.get("tracks_dir")).map(String::valueOf).map(this::expand),
                 Boolean.TRUE.equals(map.get("network")),
-                map.get("network_port") instanceof Integer port ? port : BoussoleConfig.DEFAULT_NETWORK_PORT);
+                map.get("network_port") instanceof Integer port ? port : BoussoleConfig.DEFAULT_NETWORK_PORT,
+                map.get("assistant") instanceof Map<?, ?> assistant ? assistant(assistant) : AssistantConfig.none());
+    }
+
+    private static AssistantConfig assistant(Map<?, ?> section) {
+        return new AssistantConfig(
+                text(section, "provider"),
+                text(section, "base_url"),
+                text(section, "model"),
+                text(section, "strong_model"),
+                section.get("daily_token_limit") instanceof Number limit ? OptionalLong.of(limit.longValue()) : OptionalLong.empty(),
+                section.get("max_output_tokens") instanceof Number most ? OptionalInt.of(most.intValue()) : OptionalInt.empty());
+    }
+
+    private static Optional<String> text(Map<?, ?> section, String key) {
+        return Optional.ofNullable(section.get(key)).map(String::valueOf).map(String::strip).filter(value -> !value.isEmpty());
+    }
+
+    /**
+     * Writes the {@code assistant:} section, in place of the one there is, else at the end. The
+     * rest of the file stays as it was; comments inside the section do not.
+     */
+    public void setAssistant(AssistantConfig assistant) {
+        List<String> lines = Files.exists(file) ? new ArrayList<>(text().lines().toList()) : new ArrayList<>();
+        List<String> section = new ArrayList<>();
+        section.add(ASSISTANT);
+        assistant.provider().ifPresent(value -> section.add("  provider: " + quoted(value)));
+        assistant.baseUrl().ifPresent(value -> section.add("  base_url: " + quoted(value)));
+        assistant.model().ifPresent(value -> section.add("  model: " + quoted(value)));
+        assistant.strongModel().ifPresent(value -> section.add("  strong_model: " + quoted(value)));
+        assistant.dailyTokenLimit().ifPresent(value -> section.add("  daily_token_limit: " + value));
+        assistant.maxOutputTokens().ifPresent(value -> section.add("  max_output_tokens: " + value));
+        int key = -1;
+        for (int index = 0; index < lines.size(); index++) {
+            if (lines.get(index).startsWith(ASSISTANT)) {
+                key = index;
+            }
+        }
+        if (key < 0) {
+            lines.addAll(section);
+        } else {
+            int last = key;
+            while (last + 1 < lines.size() && (lines.get(last + 1).isBlank() || Character.isWhitespace(lines.get(last + 1).charAt(0)))) {
+                last++;
+            }
+            while (last > key && lines.get(last).isBlank()) {
+                last--;
+            }
+            lines.subList(key, last + 1).clear();
+            lines.addAll(key, section);
+        }
+        write(String.join("\n", lines) + "\n");
+    }
+
+    private static String quoted(String value) {
+        return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
     }
 
     /** Adds the folder to the subjects, unless it is there already. Says whether it was added. */

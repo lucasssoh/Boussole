@@ -3,6 +3,7 @@ package io.github.lucasssoh.boussole.core.learn.progress;
 import io.github.lucasssoh.boussole.core.learn.check.Verdict;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import io.github.lucasssoh.boussole.core.learn.reward.AttemptRecord;
 import io.github.lucasssoh.boussole.core.learn.reward.SessionFinishedRecord;
 import java.util.List;
@@ -45,4 +46,10 @@ public interface ProgressRepository {
 
     /** The last attempt or finished session in a subject, if the learner has started it. */
     Optional<LastActivity> lastActivity(String subject);
+
+    /** The tokens the Aside spent on a day, read and written, every track together. */
+    long assistantTokens(LocalDate day);
+
+    /** Adds tokens the Aside spent on a day. Only this is kept of the Aside: neither questions nor answers. */
+    void addAssistantTokens(LocalDate day, long tokens);
 }

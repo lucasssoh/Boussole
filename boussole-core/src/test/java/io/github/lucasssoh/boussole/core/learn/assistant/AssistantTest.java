@@ -1,0 +1,335 @@
+package io.github.lucasssoh.boussole.core.learn.assistant;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import io.github.lucasssoh.boussole.core.learn.ContentRepository;
+import io.github.lucasssoh.boussole.core.learn.ExampleContentRepository;
+import io.github.lucasssoh.boussole.core.learn.InMemoryProgressRepository;
+import io.github.lucasssoh.boussole.core.learn.LearningRuleException;
+import io.github.lucasssoh.boussole.core.learn.SubmitAttempt;
+import io.github.lucasssoh.boussole.core.learn.check.ChoicesResponse;
+import io.github.lucasssoh.boussole.core.learn.progress.ExerciseKey;
+import io.github.lucasssoh.boussole.core.learn.reward.RewardedSubjects;
+import io.github.lucasssoh.boussole.format.model.block.ProseBlock;
+import io.github.lucasssoh.boussole.format.model.block.WalkthroughBlock;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.IntStream;
+import org.junit.jupiter.api.Test;
+
+/** The Aside on the example subject, with a model that answers what the test tells it. */
+class AssistantTest {
+
+    /** The steps of s11, as the player cuts them: 0 the goal, 4 the question s11-a1, 7 the MCQ s11-a2, 10 the end. */
+    private static final int MAC_BITS_STEP = 4;
+    private static final int MODELS_STEP = 7;
+
+    private final ContentRepository content = new ExampleContentRepository();
+    private final InMemoryProgressRepository progress = new InMemoryProgressRepository();
+    private final Clock clock = Clock.fixed(Instant.parse("2026-12-07T10:00:00Z"), ZoneOffset.UTC);
+    private final FakeSettings settings = new FakeSettings();
+    private final FakeModel model = new FakeModel();
+
+    private AskAssistant assistant() {
+        return new AskAssistant(content, progress, settings, model, clock);
+    }
+
+    private static AssistantQuestion question(int screen, String text) {
+        return new AssistantQuestion("reseaux", "s11", Optional.empty(), screen, text, false, List.of(), Optional.empty());
+    }
+
+    @Test
+    void the_steps_are_those_of_the_player() {
+        var opened = new io.github.lucasssoh.boussole.core.learn.OpenSession(content, progress).open("reseaux", "s11", Optional.empty());
+
+        List<SessionScreens.Kind> kinds = SessionScreens.of(opened.session().session(), opened.referenced()).stream()
+                .map(SessionScreens.Screen::kind).toList();
+
+        assertThat(kinds).containsExactly(SessionScreens.Kind.START, SessionScreens.Kind.QUESTION, SessionScreens.Kind.EXPLANATION,
+                SessionScreens.Kind.EXAMPLE, SessionScreens.Kind.QUESTION, SessionScreens.Kind.EXPLANATION, SessionScreens.Kind.EXAMPLE,
+                SessionScreens.Kind.QUESTION, SessionScreens.Kind.QUESTION, SessionScreens.Kind.QUESTION, SessionScreens.Kind.END);
+    }
+
+    @Test
+    void the_model_reads_the_rules_the_format_the_session_and_the_step_on_screen() {
+        model.answers("Une adresse MAC tient sur 6 octets.");
+
+        AssistantAnswer answer = assistant().ask(question(MAC_BITS_STEP, "pourquoi 6 octets ?"));
+
+        ModelRequest request = model.requests.getFirst();
+        assertThat(request.model()).isEqualTo("fast");
+        assertThat(request.maxOutputTokens()).isEqualTo(1200);
+        assertThat(request.system())
+                .contains("Never digress", "extremely pedagogical", "Answer in French (`fr`)", "::::walkthrough[", "::::mcq{#practice}")
+                .contains("Session: Rôle de la couche réseau", "Step 5: question s11-a1", "(on the learner's screen)",
+                        "Step 8: question s11-a2", "Combien de bits fait une adresse MAC ?")
+                .doesNotContain(":term[");
+        assertThat(request.system().indexOf("Never digress")).isLessThan(request.system().indexOf("# The session"));
+        assertThat(request.system().indexOf("# The session")).isLessThan(request.system().indexOf("# The step on the learner's screen"));
+        assertThat(request.system().length()).isLessThan(48_000);
+        assertThat(request.messages()).containsExactly(AssistantMessage.learner("pourquoi 6 octets ?"));
+        assertThat(answer.blocks()).singleElement().isInstanceOf(ProseBlock.class);
+        assertThat(answer.rawText()).isEqualTo("Une adresse MAC tient sur 6 octets.");
+    }
+
+    @Test
+    void a_question_not_answered_yet_reaches_the_model_without_its_solution() {
+        model.answers("Un coup de pouce.");
+
+        assistant().ask(question(MODELS_STEP, "c'est lequel ?"));
+
+        assertThat(model.requests.getFirst().system())
+                .contains("Question s11-a2 (MCQ, one right choice): NOT ANSWERED YET", "- Datagramme", "- Circuit virtuel")
+                .contains("[NOT ANSWERED YET]")
+                .doesNotContain("- [x] Circuit virtuel", "Non : en datagramme", "chaque routeur traversé garde", "L'adressage hiérarchique (agrégeable)",
+                        "Lequel des deux doit");
+    }
+
+    @Test
+    void a_question_answered_in_the_session_comes_with_its_solution_and_the_learner_outcome() {
+        new SubmitAttempt(content, progress, RewardedSubjects.all(), clock)
+                .submit(new ExerciseKey("reseaux", "s11-a2"), new ChoicesResponse(Set.of(0)), Optional.of("s11"), Optional.empty());
+        model.answers("Parce que le datagramme ne garde rien.");
+
+        assistant().ask(question(MODELS_STEP, "pourquoi pas datagramme ?"));
+
+        assertThat(model.requests.getFirst().system())
+                .contains("answered, at the first try wrong (0 of 3 stars)", "- [x] Circuit virtuel", "Non : en datagramme",
+                        "chaque routeur traversé garde", "Lequel des deux doit", "[answered: wrong, 0 of 3 stars]")
+                .doesNotContain("L'adressage hiérarchique (agrégeable)");
+    }
+
+    @Test
+    void an_answer_that_breaks_the_format_goes_back_once_with_the_problems() {
+        model.answers("## Le circuit\nDu texte.", "**Le circuit**\n\nDu texte.");
+
+        AssistantAnswer answer = assistant().ask(question(MODELS_STEP, "explique"));
+
+        assertThat(model.requests).hasSize(2);
+        List<AssistantMessage> retry = model.requests.get(1).messages();
+        assertThat(retry).hasSize(3);
+        assertThat(retry.get(1)).isEqualTo(AssistantMessage.assistant("## Le circuit\nDu texte."));
+        assertThat(retry.get(2).text()).contains("no heading in an answer, write the line in **bold** instead");
+        assertThat(answer.blocks()).singleElement().isInstanceOf(ProseBlock.class);
+        assertThat(answer.rawText()).isEqualTo("**Le circuit**\n\nDu texte.");
+        assertThat(answer.usage()).isEqualTo(new AssistantUsage(200, 20, 220, 100_000));
+        assertThat(progress.assistantTokens(LocalDate.of(2026, 12, 7))).isEqualTo(220);
+    }
+
+    @Test
+    void an_answer_still_broken_is_shown_as_its_text() {
+        model.answers(":::example[Non]\nx\n:::", ":::note\nToujours non\n:::");
+
+        AssistantAnswer answer = assistant().ask(question(MODELS_STEP, "explique"));
+
+        assertThat(model.requests).hasSize(2);
+        assertThat(model.requests.get(1).messages().getLast().text()).contains("`example`");
+        assertThat(answer.blocks()).singleElement().isEqualTo(answer.blocks().getFirst());
+        assertThat(((ProseBlock) answer.blocks().getFirst()).markdown()).isEqualTo(":::note\nToujours non\n:::");
+        assertThat(answer.practice()).isEmpty();
+    }
+
+    @Test
+    void a_walkthrough_and_a_practice_question_are_read() {
+        String text = """
+                Le circuit garde un état par communication.
+
+                ::::walkthrough[Un paquet sur un circuit]
+                :::stage[On établit le circuit]
+                Chaque routeur note une entrée.
+                :::
+
+                :::stage[On envoie]
+                Le paquet porte un identifiant court $c$.
+                :::
+                ::::
+
+                ::::mcq{#practice}
+                Qui garde un état ?
+
+                - [ ] Le datagramme
+                  > Non, il ne garde rien.
+                - [x] Le circuit virtuel
+
+                :::solution
+                Le circuit virtuel, une entrée par circuit.
+                :::
+                ::::
+                """;
+        model.answers(text);
+
+        AssistantAnswer answer = assistant().ask(question(MODELS_STEP, "montre"));
+
+        assertThat(model.requests).hasSize(1);
+        assertThat(answer.blocks()).hasSize(2);
+        assertThat(answer.blocks().get(1)).isInstanceOf(WalkthroughBlock.class);
+        assertThat(answer.practice()).contains(new PracticeQuestion("Qui garde un état ?", List.of("Le datagramme", "Le circuit virtuel"),
+                List.of(1), "Le circuit virtuel, une entrée par circuit."));
+        assertThat(answer.rawText()).contains("::::mcq{#practice}");
+        assertThat(progress.attemptHistory()).isEmpty();
+    }
+
+    @Test
+    void a_step_by_step_asks_the_strong_model() {
+        model.answers("Du texte.");
+
+        assistant().ask(new AssistantQuestion("reseaux", "s11", Optional.empty(), MODELS_STEP, "pas à pas ?", true, List.of(),
+                Optional.empty()));
+
+        assertThat(model.requests.getFirst().model()).isEqualTo("strong");
+        assertThat(model.requests.getFirst().messages().getLast().text()).contains("answer with one walkthrough");
+    }
+
+    @Test
+    void the_model_sees_the_last_eight_exchanges_only() {
+        List<AssistantMessage> history = new ArrayList<>();
+        IntStream.range(0, 10).forEach(index -> {
+            history.add(AssistantMessage.learner("question " + index));
+            history.add(AssistantMessage.assistant("answer " + index));
+        });
+        model.answers("Du texte.");
+
+        assistant().ask(new AssistantQuestion("reseaux", "s11", Optional.empty(), 2, "encore ?", false, history, Optional.empty()));
+
+        List<AssistantMessage> messages = model.requests.getFirst().messages();
+        assertThat(messages).hasSize(17);
+        assertThat(messages.getFirst()).isEqualTo(AssistantMessage.learner("question 2"));
+        assertThat(messages.getLast()).isEqualTo(AssistantMessage.learner("encore ?"));
+    }
+
+    @Test
+    void a_wrong_practice_answer_asks_for_the_confusion_and_a_new_question() {
+        PracticeAttempt attempt = new PracticeAttempt("Qui garde un état ?", List.of("Le datagramme", "Le circuit virtuel"), List.of(1),
+                List.of(0), false);
+        model.answers("Tu sembles avoir confondu les deux modèles.", """
+                Tu sembles avoir confondu le datagramme avec le circuit virtuel.
+
+                ::::mcq{#practice}
+                Que garde un routeur en datagramme ?
+
+                - [x] Rien sur la communication
+                - [ ] Une entrée par circuit
+                  > Non, c'est le circuit virtuel.
+
+                :::solution
+                Rien : chaque paquet porte l'adresse complète.
+                :::
+                ::::
+                """);
+
+        AssistantAnswer answer = assistant().ask(new AssistantQuestion("reseaux", "s11", Optional.empty(), MODELS_STEP, "", false,
+                List.of(), Optional.of(attempt)));
+
+        String asked = model.requests.getFirst().messages().getLast().text();
+        assertThat(asked).contains("it is wrong", "Picked: 1. Le datagramme", "Right: 2. Le circuit virtuel",
+                "Find the confusion", "« Tu sembles avoir confondu … avec … »", "NEW practice question");
+        assertThat(model.requests).hasSize(2);
+        assertThat(model.requests.get(1).messages().getLast().text()).contains("must end with a new practice question");
+        assertThat(answer.practice()).map(PracticeQuestion::statement).contains("Que garde un routeur en datagramme ?");
+    }
+
+    @Test
+    void a_right_practice_answer_with_a_check_asks_for_one_verification_question() {
+        PracticeAttempt attempt = new PracticeAttempt("Qui garde un état ?", List.of("Le datagramme", "Le circuit virtuel"), List.of(1),
+                List.of(1), true);
+        model.answers("Allons plus loin.\n\n::::mcq{#practice}\nQuestion ?\n\n- [x] Oui\n- [ ] Non\n  > Non.\n\n:::solution\nOui.\n:::\n::::");
+
+        assistant().ask(new AssistantQuestion("reseaux", "s11", Optional.empty(), MODELS_STEP, "", false, List.of(), Optional.of(attempt)));
+
+        assertThat(model.requests.getFirst().messages().getLast().text())
+                .contains("got your practice question right", "ONE verification question", "another angle")
+                .doesNotContain("Find the confusion");
+    }
+
+    @Test
+    void once_the_daily_limit_is_reached_the_model_is_not_asked() {
+        progress.addAssistantTokens(LocalDate.of(2026, 12, 7), 100_000);
+
+        AssistantAnswer answer = assistant().ask(question(MODELS_STEP, "encore ?"));
+
+        assertThat(answer.limitReached()).isTrue();
+        assertThat(answer.blocks()).isEmpty();
+        assertThat(answer.usage()).isEqualTo(new AssistantUsage(0, 0, 100_000, 100_000));
+        assertThat(model.requests).isEmpty();
+    }
+
+    @Test
+    void without_a_model_or_a_needed_key_the_aside_is_not_configured() {
+        settings.current = new AssistantSettings("openrouter", Optional.of("https://openrouter.ai/api/v1"), Optional.of("fast"),
+                Optional.empty(), 100_000, 1200, false, true);
+
+        assertThatThrownBy(() -> assistant().ask(question(MODELS_STEP, "?"))).isInstanceOf(AssistantNotConfiguredException.class);
+        assertThat(new ReadAssistant(progress, settings, clock).read().settings().configured()).isFalse();
+    }
+
+    @Test
+    void an_empty_question_is_refused_unless_it_carries_a_practice_answer() {
+        assertThatThrownBy(() -> assistant().ask(question(MODELS_STEP, " "))).isInstanceOf(LearningRuleException.class);
+        assertThat(model.requests).isEmpty();
+    }
+
+    @Test
+    void settings_are_kept_for_a_provider_of_the_list_only() {
+        ChangeAssistantSettings change = new ChangeAssistantSettings(progress, settings, clock);
+
+        assertThatThrownBy(() -> change.change(new AssistantSettingsChange("nowhere", Optional.empty(), Optional.of("m"), Optional.empty(),
+                1000, Optional.empty()))).isInstanceOf(LearningRuleException.class);
+        assertThatThrownBy(() -> change.change(new AssistantSettingsChange("custom", Optional.empty(), Optional.of("m"), Optional.empty(),
+                1000, Optional.empty()))).isInstanceOf(LearningRuleException.class);
+
+        AssistantStatus status = change.change(new AssistantSettingsChange("custom", Optional.of("http://localhost:8080/v1"),
+                Optional.of("m"), Optional.empty(), 5000, Optional.empty()));
+
+        assertThat(settings.saved).isNotNull();
+        assertThat(status.presets()).extracting(AssistantPreset::id).containsExactly("openrouter", "custom");
+    }
+
+    /** Answers the texts it is given, in order, each counting 100 tokens read and 10 written. */
+    private static final class FakeModel implements LanguageModel {
+
+        private final Deque<String> answers = new ArrayDeque<>();
+        private final List<ModelRequest> requests = new ArrayList<>();
+
+        void answers(String... texts) {
+            answers.addAll(List.of(texts));
+        }
+
+        @Override
+        public ModelReply reply(ModelRequest request) {
+            requests.add(request);
+            return new ModelReply(answers.removeFirst(), 100, 10);
+        }
+    }
+
+    private static final class FakeSettings implements AssistantSettingsRepository {
+
+        private AssistantSettings current = new AssistantSettings("custom", Optional.of("http://localhost:11434/v1"), Optional.of("fast"),
+                Optional.of("strong"), AssistantSettings.DEFAULT_DAILY_LIMIT, AssistantSettings.DEFAULT_MAX_OUTPUT_TOKENS, false, false);
+        private AssistantSettingsChange saved;
+
+        @Override
+        public AssistantSettings read() {
+            return current;
+        }
+
+        @Override
+        public void save(AssistantSettingsChange change) {
+            saved = change;
+        }
+
+        @Override
+        public List<AssistantPreset> presets() {
+            return List.of(new AssistantPreset("openrouter", Optional.of("https://openrouter.ai/api/v1"), true),
+                    new AssistantPreset("custom", Optional.empty(), false));
+        }
+    }
+}

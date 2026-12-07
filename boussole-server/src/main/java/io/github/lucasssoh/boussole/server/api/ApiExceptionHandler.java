@@ -2,6 +2,8 @@ package io.github.lucasssoh.boussole.server.api;
 
 import io.github.lucasssoh.boussole.core.learn.ContentNotFoundException;
 import io.github.lucasssoh.boussole.core.learn.LearningRuleException;
+import io.github.lucasssoh.boussole.core.learn.assistant.AssistantNotConfiguredException;
+import io.github.lucasssoh.boussole.core.learn.assistant.LanguageModelException;
 import io.github.lucasssoh.boussole.core.learn.check.ResponseMismatchException;
 import io.github.lucasssoh.boussole.core.device.PairingRefusedException;
 import org.springframework.http.HttpStatus;
@@ -31,6 +33,18 @@ class ApiExceptionHandler {
     @ExceptionHandler(ResponseMismatchException.class)
     ResponseEntity<ApiError> mismatch(ResponseMismatchException e) {
         return error(HttpStatus.BAD_REQUEST, e);
+    }
+
+    /** The Aside has no model to ask: the interface leads to its settings. */
+    @ExceptionHandler(AssistantNotConfiguredException.class)
+    ResponseEntity<ApiFailure> notConfigured(AssistantNotConfiguredException e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiFailure("not_configured", e.getMessage()));
+    }
+
+    /** The provider of the model failed: the interface says what it said. */
+    @ExceptionHandler(LanguageModelException.class)
+    ResponseEntity<ApiFailure> provider(LanguageModelException e) {
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(new ApiFailure("provider", e.getMessage()));
     }
 
     private static ResponseEntity<ApiError> error(HttpStatus status, RuntimeException e) {

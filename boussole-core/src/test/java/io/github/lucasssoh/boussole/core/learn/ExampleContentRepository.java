@@ -6,7 +6,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 /** The example subject of the repository, {@code reseaux}. */
-final class ExampleContentRepository implements ContentRepository {
+public final class ExampleContentRepository implements ContentRepository {
 
     private final Course reseaux = new SubjectInspector().inspect(Path.of("../examples/reseaux")).course().orElseThrow();
 
