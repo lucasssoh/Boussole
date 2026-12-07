@@ -12,10 +12,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * How the chapters of a course follow one another: a chapter waits for every chapter of the same
- * course that one of its sessions has a prerequisite in, so that a chapter is finished before the
- * chapters that need it. {@code after} gives, for each chapter in the order of the syllabus, the
- * chapters it waits for.
+ * How the chapters of a course follow one another: a chapter comes after every chapter of the same
+ * course that one of its sessions has a prerequisite in. This orders the map; what a learner waits
+ * for is the prerequisite sessions themselves, never a whole chapter. {@code after} gives, for each
+ * chapter in the order of the syllabus, the chapters it comes after.
  */
 public record ChapterLinks(Map<String, Set<String>> after) {
 

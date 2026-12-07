@@ -57,7 +57,7 @@ class ChapterOrderRuleTest {
 
         assertThat(report.withCode(DiagnosticCode.F044)).singleElement()
                 .satisfies(diagnostic -> assertThat(diagnostic.message()).isEqualTo("chapters wait for one another: `a` waits for `b`"
-                        + " waits for `a`; a chapter is finished before the chapters that need it, so move a session or a"
+                        + " waits for `a`; the map draws a chapter after the chapters it needs, so move a session or a"
                         + " prerequisite until the chapters follow one order"));
     }
 }

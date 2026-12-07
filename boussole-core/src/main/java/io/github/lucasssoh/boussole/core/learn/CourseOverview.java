@@ -19,7 +19,8 @@ import java.util.Set;
  * not finished whose prerequisites are; its score: points earned, missed, out of all it gives.
  * Chapters follow one another ({@link ChapterLinks}): {@code chapterLinks} gives, for each chapter,
  * the chapters it waits for once those another path gives are left out (what a map draws), and
- * {@code chapterWaitingFor} those of them it still waits for, not finished.
+ * {@code chapterWaitingFor} the chapters it still waits for: those holding the missing prerequisites
+ * of its first sessions, while none of them can begin.
  */
 public record CourseOverview(
         Course course,

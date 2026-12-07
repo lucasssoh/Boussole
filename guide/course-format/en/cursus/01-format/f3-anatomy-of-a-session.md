@@ -26,7 +26,7 @@ file.
 | `id` | yes | the same `id` as the session in the plan |
 | `objectives` | yes | one to five sentences, each starting with a verb |
 | `terms` | no | the identifiers of the :term[lexicon]{id=lexicon} used in the session |
-| `prerequisites` | no | the **full** identifiers of the sessions to finish before: only those really needed. In guided mode, the session waits for them; a session of another chapter makes the whole chapter wait. |
+| `prerequisites` | no | the **full** identifiers of the sessions to finish before: only those really needed. In guided mode, the session waits for them; a chapter opens as soon as one of its first sessions can begin. |
 | `sources` | no | the documents of `sources/`, with `#page=N` if needed |
 | `written_by` | no | who wrote the session: an AI `model` (its exact ID) and its `tool`, or a `name`; the `date`; the `role` (`wrote`, `revised`, `translated`). The learner sees it. |
 
@@ -55,9 +55,31 @@ sources:
 - `sources` points to page 32 of the book kept in `sources/`.
 :::
 
-A prerequisite taken from another chapter makes the **whole** chapter wait: a chapter is finished
-before the chapters that need it are opened. On the map of the track, the chapters follow one
-another this way, and two chapters waiting for each other are an error (`F044`).
+A prerequisite taken from another chapter makes **that session** wait, not the whole chapter
+before: a chapter opens as soon as one of its first sessions has its prerequisites finished. A
+review or a branch can thus be left for later without closing what follows. On the map of the
+track, the chapters follow these links, and two chapters that wait for each other are an error
+(`F044`).
+
+::::mcq{#f3-a5}
+Chapter 3 begins with a session whose prerequisite is `s12` of chapter 1. In guided mode, the
+learner has finished `s12` but not the review `r19` of chapter 1. Is chapter 3 open?
+
+- [x] Yes: its first session has its prerequisites
+- [ ] No: chapter 1 is not finished
+  > A chapter never waits for a whole chapter, only for the sessions it needs.
+- [ ] No: chapter 2 must be finished first
+  > Nothing links chapter 3 to chapter 2 here: the order of the plan makes nothing wait.
+
+:::hint
+What does the first session of chapter 3 really wait for?
+:::
+
+:::solution
+**Yes.** A chapter opens as soon as one of its first sessions has its prerequisites finished. The
+review `r19` can wait without closing what follows.
+:::
+::::
 
 ::::mcq{#f3-a1}
 The file `s2-first-commit.md` starts with `id: s1`. What does the validator say?

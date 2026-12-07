@@ -232,7 +232,7 @@ sources:
 |---|---|---|
 | `id` | yes | Must match the session's `id` in the syllabus. |
 | `objectives` | yes | One to five sentences starting with a verb. |
-| `prerequisites` | no | The same list as the session's `prerequisites` in the syllabus, when the plan gives them (`F045` otherwise). Full session IDs the learner should have finished before: only those really needed, not simply the previous session. In guided mode the session waits until they are finished; in free mode Boussole advises them. A prerequisite in another chapter of the track makes the **whole chapter** wait for that chapter: a chapter is finished before the chapters that need it, and the map of the track draws the chapters in that order (`F044` if two chapters wait for each other). *Resume* goes to a session whose prerequisites are finished and whose chapter waits for no other. |
+| `prerequisites` | no | The same list as the session's `prerequisites` in the syllabus, when the plan gives them (`F045` otherwise). Full session IDs the learner should have finished before: only those really needed, not simply the previous session. In guided mode the session waits until they are finished; in free mode Boussole advises them. A prerequisite in another chapter of the track makes that session wait, never the whole chapter: a chapter opens as soon as one of its first sessions (those with no prerequisite in their own chapter) has its prerequisites finished, so a review or a branch left aside does not close what follows. The map of the track draws each chapter after the chapters its sessions need (`F044` if two chapters wait for each other). *Resume* goes to the first session whose prerequisites are finished and whose chapter is open. |
 | `terms` | no | Lexicon IDs used in the session, shown as its vocabulary list. |
 | `landmarks` | no | IDs of `landmark` blocks written in other sessions of the track, kept in view beside the steps of this one (`F030` for an ID no `landmark` defines). A session keeps its own landmarks in view without listing them. |
 | `sources` | no | Files of `sources/`, optionally with `#page=N`. |
@@ -637,7 +637,7 @@ chapter.
 | `F041` | warning | A session written in another version of the track, not yet in this one (§9). |
 | `F042` | error | A `::ref` to a question of the same session or of a later one, in the order of the syllabus: a warmup or a review asks only about what was studied before. |
 | `F043` | error | A question with `hook=true` outside the warmup. |
-| `F044` | error | Chapters that wait for one another: a chapter waits for every chapter one of its sessions has a prerequisite in, so the chapters must follow one order. |
+| `F044` | error | Chapters that wait for one another: the map draws a chapter after every chapter one of its sessions has a prerequisite in, so the chapters must follow one order. |
 | `F045` | error | A written session whose `prerequisites` differ from those the syllabus plans for it: write the same list in both. |
 | `F046` | warning | A document new or changed after the track was `locked`: it is left out. Only the learner takes it in, by unlocking the track (`boussole lock . --off`). |
 | `F047` | error | A `rubric` in an MCQ or in an exercise Boussole checks itself: only a `free` exercise has one. |

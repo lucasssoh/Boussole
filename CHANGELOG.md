@@ -19,6 +19,7 @@ minor release may break things and says so.
 - **Maths in every title:** the caption of a graph, a video, a document, a web page or a project, and the title of the side panel, now show their maths like the titles of examples and algorithms already did; a `]` inside the maths of a title (`$[0, 1]$`) no longer cuts it short. Agents are now told to write maths in a title between dollars, never `a^n` left bare.
 
 ### Changed
+- **A chapter waits only for what it needs:** in guided mode, a chapter now opens as soon as one of its first sessions has its prerequisites finished, no longer once the whole chapter before is finished: a review or a side branch left for later no longer closes the rest of the track. The map still draws the chapters in the order their sessions need.
 - **Numbers on the map:** each session of the map of a track shows its number in the track before its title, and each chapter the numbers of its sessions (*1–7*), to find a session from a list or a file at a glance.
 - **The loading compass:** while a page loads, the compass now turns in the middle of the screen, and in the middle of the side panel when a document opens there.
 - **Keys in a step by step:** what took the key **Q** inside a step by step now takes **P**, since **Q** opens the Aside.

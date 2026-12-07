@@ -11,8 +11,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * F044: the chapters follow one order. A chapter waits for every chapter one of its sessions has a
- * prerequisite in ({@link ChapterLinks}); chapters that wait for one another could never open.
+ * F044: the chapters follow one order. A chapter comes after every chapter one of its sessions has a
+ * prerequisite in ({@link ChapterLinks}); chapters that come after one another could never be drawn
+ * in order, nor their first sessions begin.
  */
 public final class ChapterOrderRule implements ValidationRule {
 
@@ -25,7 +26,7 @@ public final class ChapterOrderRule implements ValidationRule {
                     .findFirst()
                     .orElseThrow();
             diagnostics.report(DiagnosticCode.F044, first.position(), "chapters wait for one another: "
-                    + quoted(loop) + "; a chapter is finished before the chapters that need it, so move a session"
+                    + quoted(loop) + "; the map draws a chapter after the chapters it needs, so move a session"
                     + " or a prerequisite until the chapters follow one order");
         });
     }

@@ -25,7 +25,7 @@ written_by:
 | `id` | oui | le même `id` que la séance dans le plan |
 | `objectives` | oui | de une à cinq phrases, chacune commence par un verbe |
 | `terms` | non | les identifiants du :term[lexique]{id=lexicon} employés dans la séance |
-| `prerequisites` | non | les identifiants **complets** des séances à terminer avant : seulement celles vraiment nécessaires. En mode guidé, la séance les attend ; une séance d'un autre chapitre fait attendre tout le chapitre. |
+| `prerequisites` | non | les identifiants **complets** des séances à terminer avant : seulement celles vraiment nécessaires. En mode guidé, la séance les attend ; un chapitre s'ouvre dès qu'une de ses premières séances peut commencer. |
 | `sources` | non | les documents de `sources/`, avec `#page=N` si besoin |
 | `written_by` | non | qui a écrit la séance : un `model` d'IA (son identifiant exact) et son `tool`, ou un `name` ; la `date` ; le `role` (`wrote`, `revised`, `translated`). L'apprenant le voit. |
 
@@ -54,9 +54,31 @@ sources:
 - `sources` pointe la page 32 du manuel rangé dans `sources/`.
 :::
 
-Un prérequis pris dans un autre chapitre fait attendre **tout** le chapitre : on termine un
-chapitre avant d'ouvrir ceux qui en ont besoin. Sur la carte du parcours, les chapitres
-s'enchaînent ainsi, et deux chapitres qui s'attendent l'un l'autre sont une erreur (`F044`).
+Un prérequis pris dans un autre chapitre fait attendre **cette séance**, pas tout le chapitre
+précédent : un chapitre s'ouvre dès qu'une de ses premières séances a ses prérequis terminés. On
+peut donc sauter une révision ou une branche sans fermer la suite. Sur la carte du parcours, les
+chapitres s'enchaînent selon ces liens, et deux chapitres qui s'attendent l'un l'autre sont une
+erreur (`F044`).
+
+::::mcq{#f3-a5}
+Le chapitre 3 commence par une séance qui a pour prérequis `s12` du chapitre 1. En mode guidé,
+l'apprenant a terminé `s12` mais pas la révision `r19` du chapitre 1. Le chapitre 3 est-il ouvert ?
+
+- [x] Oui : sa première séance a ses prérequis
+- [ ] Non : le chapitre 1 n'est pas terminé
+  > Un chapitre n'attend pas un chapitre entier, seulement les séances dont il a besoin.
+- [ ] Non : il faut d'abord finir le chapitre 2
+  > Rien ne relie le chapitre 3 au chapitre 2 ici : l'ordre du plan ne fait rien attendre.
+
+:::hint
+Qu'attend vraiment la première séance du chapitre 3 ?
+:::
+
+:::solution
+**Oui.** Un chapitre s'ouvre dès qu'une de ses premières séances a ses prérequis terminés. La
+révision `r19` peut attendre sans fermer la suite.
+:::
+::::
 
 ::::mcq{#f3-a1}
 Le fichier `s2-premier-commit.md` commence par `id: s1`. Que dit le validateur ?

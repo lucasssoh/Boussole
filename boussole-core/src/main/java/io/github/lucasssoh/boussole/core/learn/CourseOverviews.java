@@ -36,27 +36,36 @@ final class CourseOverviews {
         Optional<LastActivity> last = progress.lastActivity(subject);
         Map<String, List<SessionId>> waiting = waitingFor(course, finished);
         ChapterLinks links = ChapterLinks.of(course);
-        Map<String, List<String>> chapterWaiting = chapterWaitingFor(course, links, finished);
+        Map<String, List<String>> chapterWaiting = chapterWaitingFor(course, waiting);
         return new CourseOverview(course, languages, finished, sessionProgress(course, progress.exercises(subject), progress.firstAnswers(subject)),
                 last.map(LastActivity::at), waiting, links.direct(), chapterWaiting, TrackScores.of(course, progress.attemptHistory()),
                 resume(course, finished, waiting, chapterWaiting, last));
     }
 
     /**
-     * The chapters still waiting for others: a chapter is finished when every written session of it
-     * is, and one waits for each chapter it needs ({@link ChapterLinks}) not finished yet.
+     * The chapters still waiting for others. A chapter opens as soon as one of its first sessions
+     * (those with no prerequisite in their own chapter) has all its prerequisites finished: it waits
+     * for the sessions it really needs, never for a whole chapter. While none can begin, it waits
+     * for the chapters that hold the missing prerequisites of its first sessions.
      */
-    private static Map<String, List<String>> chapterWaitingFor(Course course, ChapterLinks links, Set<String> finished) {
-        Set<String> done = course.syllabus().chapters().stream()
-                .filter(chapter -> course.sessions().stream()
-                        .filter(session -> session.chapter().id().equals(chapter.id()))
-                        .allMatch(session -> finished.contains(session.entry().id())))
-                .map(chapter -> chapter.id())
-                .collect(Collectors.toSet());
+    private static Map<String, List<String>> chapterWaitingFor(Course course, Map<String, List<SessionId>> waitingSessions) {
+        String subject = course.subject().id();
         Map<String, List<String>> waiting = new HashMap<>();
         for (var chapter : course.syllabus().chapters()) {
-            List<String> missing = links.after(chapter.id()).stream()
-                    .filter(before -> !done.contains(before))
+            List<CourseSession> first = course.sessions().stream()
+                    .filter(session -> session.chapter().id().equals(chapter.id()))
+                    .filter(session -> session.session().header().prerequisites().stream()
+                            .flatMap(id -> fullId(id).stream())
+                            .noneMatch(id -> id.subject().equals(subject) && id.chapter().equals(chapter.id())))
+                    .toList();
+            if (first.isEmpty() || first.stream().anyMatch(session -> !waitingSessions.containsKey(session.entry().id()))) {
+                continue;
+            }
+            List<String> missing = first.stream()
+                    .flatMap(session -> waitingSessions.get(session.entry().id()).stream())
+                    .filter(id -> id.subject().equals(subject) && !id.chapter().equals(chapter.id()))
+                    .map(SessionId::chapter)
+                    .distinct()
                     .sorted()
                     .toList();
             if (!missing.isEmpty()) {

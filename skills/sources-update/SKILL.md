@@ -83,7 +83,7 @@ the ones to cite, and its figures are images to look at). Decide what it is, one
   plan would be nicer otherwise.
 - **Give every new session its `prerequisites`** (`cursus-plan` §2), in the syllabus and, once
   written, in its front matter: the sessions of earlier chapters whose notions it uses, not only
-  those of its own chapter. A new chapter with none at all waits for nothing: the Trail draws it
+  those of its own chapter. A new chapter with none at all comes after nothing: the Trail draws it
   on the first row, open at once, as if it came before the whole course. Leave a chapter without
   prerequisites only when it truly needs nothing earlier, and say so in your report.
 - Reviews and mock exams follow: a new chapter gets its review (`exam-build`); a mock exam is
