@@ -37,6 +37,8 @@ export const FR: Translations = {
     estimate: '≈ {{minutes}} min',
     timed: '{{minutes}} min chronométrées',
     notWritten: 'pas encore écrite',
+    sessionNumber: 'Séance',
+    sessionsRange: 'Séances',
     finished: 'terminée',
     lexicon: 'Lexique',
     resume: 'Reprendre',

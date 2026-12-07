@@ -6335,6 +6335,15 @@ app-settings-drawer {
   line-height: 1.25;
 }
 
+/* The number of the session in the track, before its title: small and quiet, a landmark to find it in a list or a file. */
+.map-number {
+  margin-right: 0.4em;
+  color: var(--muted);
+  font-size: 0.85em;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
 .map-meta {
   font-size: 0.75rem;
   font-weight: 800;

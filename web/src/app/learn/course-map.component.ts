@@ -29,6 +29,8 @@ interface MapNode {
   done?: number;
   total?: number;
   waitingFor?: string;
+  /** The number of the session in the track (« 15 »), or the numbers of the sessions of a chapter (« 1–7 »). */
+  number?: string;
 }
 
 interface MapLink {
@@ -98,7 +100,7 @@ const LEAVE_MS = 240;
             @if (openChapter()) {
               @if (node.state === 'unwritten') {
                 <span class="map-node unwritten" [style.--i]="node.floor" [style.left.px]="node.x - node.width / 2" [style.top.px]="node.y - node.height / 2" [style.width.px]="node.width" [style.height.px]="node.height">
-                  <span class="map-title"><app-rich-text [text]="node.title" /></span>
+                  <span class="map-title">@if (node.number) {<span class="map-number"><span class="visually-hidden">{{ 'course.sessionNumber' | transloco }} </span>{{ node.number }}</span>}<app-rich-text [text]="node.title" /></span>
                   <span class="map-meta">{{ 'course.notWritten' | transloco }}</span>
                 </span>
               } @else {
@@ -112,7 +114,7 @@ const LEAVE_MS = 240;
                       @default { <app-icon name="play" /> }
                     }
                   </span>
-                  <span class="map-title"><app-rich-text [text]="node.title" /></span>
+                  <span class="map-title">@if (node.number) {<span class="map-number"><span class="visually-hidden">{{ 'course.sessionNumber' | transloco }} </span>{{ node.number }}</span>}<app-rich-text [text]="node.title" /></span>
                   @if (node.kind !== 'lesson') {
                     <span class="map-meta">{{ 'kind.' + node.kind | transloco }}</span>
                   }
@@ -133,7 +135,7 @@ const LEAVE_MS = 240;
                     @default { <app-icon name="play" /> }
                   }
                 </span>
-                <span class="map-title"><app-rich-text [text]="node.title" /></span>
+                <span class="map-title">@if (node.number) {<span class="map-number"><span class="visually-hidden">{{ 'course.sessionsRange' | transloco }} </span>{{ node.number }}</span>}<app-rich-text [text]="node.title" /></span>
                 <span class="map-progress">
                   <span class="map-bar"><span [style.width.%]="(100 * (node.done ?? 0)) / (node.total || 1)"></span></span>
                   <span class="map-count">{{ node.done }} / {{ node.total }}</span>
@@ -232,6 +234,10 @@ export class CourseMapComponent {
     void this.router.navigate([], { relativeTo: this.route, queryParams: { chapter }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
+  /** Each session's number in the track, 1 for the first, in the order of its chapters: the number its file and its ID usually carry. */
+  private readonly sessionNumbers = computed(() =>
+    new Map(this.course().chapters.flatMap((chapter) => chapter.sessions).map((entry, index) => [entry.id, index + 1] as const)));
+
   private chaptersView(): MapView {
     const chapters = this.course().chapters;
     const ids = chapters.map((chapter) => chapter.id);
@@ -245,7 +251,9 @@ export class CourseMapComponent {
       const waiting = chapter.waitingFor.length > 0;
       const state: NodeState = written.length === 0 ? 'unwritten' : done === written.length ? 'done'
         : waiting && !this.settings.freeNavigation() ? 'locked' : holds ? 'next' : 'open';
-      return { tint: this.tintOf(id), title: chapter.title, state, done, total: written.length,
+      const numbers = chapter.sessions.map((entry) => this.sessionNumbers().get(entry.id)).filter((found) => found !== undefined);
+      const number = numbers.length === 0 ? undefined : numbers.length === 1 ? String(numbers[0]) : `${numbers[0]}–${numbers[numbers.length - 1]}`;
+      return { tint: this.tintOf(id), title: chapter.title, number, state, done, total: written.length,
         waitingFor: waiting ? chapter.waitingFor.map((wait) => titles.get(wait.id) ?? wait.title).join(', ') : undefined };
     }, (id) => this.chapterDone(chapters.find((found) => found.id === id)!), (id) => this.tintOf(id));
   }
@@ -257,7 +265,7 @@ export class CourseMapComponent {
     return this.place(ids, reduceLinks(ids, links), this.compact() ? COMPACT_SESSION : SESSION, (id) => {
       const entry = chapter.sessions.find((found) => found.id === id)!;
       const waits = [...chapterWaits, ...entry.waitingFor.map((prerequisite) => prerequisite.title)];
-      return { tint: this.tintOf(chapter.id), title: entry.title, state: this.sessionState(entry, waits.length > 0), kind: entry.kind,
+      return { tint: this.tintOf(chapter.id), title: entry.title, number: String(this.sessionNumbers().get(entry.id) ?? ''), state: this.sessionState(entry, waits.length > 0), kind: entry.kind,
         waitingFor: !entry.finished && waits.length > 0 ? waits.join(', ') : undefined };
     }, (id) => chapter.sessions.find((found) => found.id === id)?.finished ?? false, () => this.tintOf(chapter.id));
   }
@@ -296,7 +304,8 @@ export class CourseMapComponent {
     const floorWeight = layout.floors.map((slots) => slots.reduce((sum, slot) => sum + weight(slot), 0));
     // each block as high as its whole title needs; each floor as high as its highest block
     const described = new Map(ids.map((id) => [id, describe(id)]));
-    const heightOf = new Map(ids.map((id) => [id, this.blockHeight(described.get(id)!.title, blockWidth, size.height)]));
+    // The number goes in front of the title, on its first line: measured with it.
+    const heightOf = new Map(ids.map((id) => [id, this.blockHeight(`${described.get(id)!.number ?? ''} ${described.get(id)!.title}`.trim(), blockWidth, size.height)]));
     const floorHeight = layout.floors.map((slots) => Math.max(size.height, ...slots.filter((slot) => 'node' in slot).map((slot) => heightOf.get((slot as { node: string }).node)!)));
     const gap = size.step - size.height;
     const floorTop = floorHeight.map((_, k) => TOP + floorHeight.slice(0, k).reduce((sum, h) => sum + h + gap, 0));

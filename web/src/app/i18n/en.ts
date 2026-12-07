@@ -35,6 +35,8 @@ export const EN = {
     estimate: '≈ {{minutes}} min',
     timed: '{{minutes}} min, timed',
     notWritten: 'not written yet',
+    sessionNumber: 'Session',
+    sessionsRange: 'Sessions',
     finished: 'finished',
     lexicon: 'Lexicon',
     resume: 'Resume',
