@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, u
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AssistantPreset, AssistantSettingsUpdate } from './api';
 import { AssistantService } from './assistant.service';
+import { formatTokens, usageShare } from './assistant';
+import { LanguageService } from './language.service';
 
 /** The presets that run on this computer: nothing leaves it, so they need no notice about data. */
 const LOCAL_PRESETS: readonly string[] = ['ollama', 'lmstudio'];
@@ -73,6 +75,13 @@ const EXAMPLE_MODELS: Readonly<Record<string, string>> = {
           <input type="number" min="0" step="1000" inputmode="numeric" [value]="dailyLimit()" (input)="dailyLimit.set(+$any($event.target).value); touch()" />
           <small>{{ 'assistant.dailyLimitHelp' | transloco }}</small>
         </label>
+        @if (aside.dailyLimit() > 0) {
+          <div class="aside-today">
+            <span class="aside-usage">{{ 'assistant.usage' | transloco: { used: tokens(aside.usedToday()), limit: tokens(aside.dailyLimit()) } }}</span>
+            <span class="aside-gauge" role="progressbar" [attr.aria-valuemin]="0" [attr.aria-valuemax]="aside.dailyLimit()" [attr.aria-valuenow]="aside.usedToday()"
+                  [attr.aria-label]="'assistant.gauge' | transloco"><span [style.width.%]="share() * 100"></span></span>
+          </div>
+        }
 
         <label class="aside-loop"><input type="checkbox" [checked]="aside.keepAtIt()" (change)="aside.keepAtIt.set(!aside.keepAtIt())" /> {{ 'assistant.keepAtIt' | transloco }}</label>
 
@@ -98,6 +107,8 @@ const EXAMPLE_MODELS: Readonly<Record<string, string>> = {
 })
 export class AssistantSettingsComponent {
   protected readonly aside = inject(AssistantService);
+  private readonly language = inject(LanguageService);
+  protected readonly share = computed(() => usageShare(this.aside.usedToday(), this.aside.dailyLimit()));
 
   protected readonly provider = signal('');
   protected readonly baseUrl = signal('');
@@ -141,6 +152,10 @@ export class AssistantSettingsComponent {
     this.apiKey.set('');
     this.removeKey.set(false);
     this.touch();
+  }
+
+  protected tokens(count: number): string {
+    return formatTokens(count, this.language.current());
   }
 
   protected async save(): Promise<void> {

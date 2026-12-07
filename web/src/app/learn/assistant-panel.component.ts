@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AssistantService } from '../core/assistant.service';
-import { formatTokens, usageShare } from '../core/assistant';
 import { waitCounts } from '../core/assistant-stream';
 import { LanguageService } from '../core/language.service';
 import { AssistantSettingsComponent } from '../core/assistant-settings.component';
@@ -90,13 +89,7 @@ import { LearnFacade } from './learn.facade';
     }
     @if (aside.configured() && !aside.settingsShown()) {
       <div class="aside-meter">
-        <label class="aside-loop"><input type="checkbox" [checked]="aside.keepAtIt()" (change)="aside.keepAtIt.set(!aside.keepAtIt())" /> {{ 'assistant.keepAtIt' | transloco }}</label>
         <span class="aside-model">{{ model() }} <span class="aside-provider">{{ providerName() }}</span></span>
-        @if (aside.dailyLimit() > 0) {
-          <span class="aside-usage">{{ 'assistant.usage' | transloco: { used: tokens(aside.usedToday()), limit: tokens(aside.dailyLimit()) } }}</span>
-          <span class="aside-gauge" role="progressbar" [attr.aria-valuemin]="0" [attr.aria-valuemax]="aside.dailyLimit()" [attr.aria-valuenow]="aside.usedToday()"
-                [attr.aria-label]="'assistant.gauge' | transloco"><span [style.width.%]="share() * 100"></span></span>
-        }
       </div>
     }
   `,
@@ -131,7 +124,6 @@ export class AssistantPanelComponent {
     const name = this.transloco.translate(key);
     return name === key ? provider : name;
   });
-  protected readonly share = computed(() => usageShare(this.aside.usedToday(), this.aside.dailyLimit()));
 
   /** The clock of the waiting line, ticking each second while a question is with the model. */
   private readonly now = signal(Date.now());
@@ -180,9 +172,6 @@ export class AssistantPanelComponent {
     });
   }
 
-  protected tokens(count: number): string {
-    return formatTokens(count, this.language.current());
-  }
 
   /** Enter sends; Shift+Enter, and Enter while a word is being composed, go on to the next line. */
   protected onEnter(event: Event): void {

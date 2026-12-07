@@ -6998,7 +6998,16 @@ app-pin-button {
   font-variant-numeric: tabular-nums;
 }
 
+.aside-today {
+  display: grid;
+  gap: 0.3rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
 .aside-gauge {
+  display: block;
   flex-basis: 100%;
   height: 4px;
   border-radius: 999px;
