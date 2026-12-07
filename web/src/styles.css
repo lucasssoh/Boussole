@@ -6931,7 +6931,8 @@ app-pin-button {
   margin: 0 0 0.5rem;
 }
 
-.aside-limit {
+.aside-limit,
+.aside-problem.calm {
   border-color: var(--line);
   background: var(--surface-2);
 }
