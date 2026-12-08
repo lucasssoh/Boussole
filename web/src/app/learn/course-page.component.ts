@@ -112,7 +112,7 @@ import { TrackLanguagesComponent } from './track-languages.component';
 export class CoursePageComponent {
   readonly subject = input.required<string>();
   protected readonly learn = inject(LearnFacade);
-  protected readonly color = computed(() => subjectColor(this.subject()));
+  protected readonly color = computed(() => subjectColor(this.subject(), this.learn.subjectIds()));
   private readonly language = inject(LanguageService);
 
   protected points(points: number): string {
@@ -134,6 +134,7 @@ export class CoursePageComponent {
   }
 
   constructor() {
+    this.learn.knowSubjects();
     effect(() => void this.learn.openCourse(this.subject()).catch(() => undefined));
   }
 }

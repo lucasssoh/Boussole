@@ -12,6 +12,7 @@ minor release may break things and says so.
 - **Asking the Aside:** when you send a question, it rises to the top of the conversation and the answer starts just below it, its first lines in view however long it gets.
 
 ### Fixed
+- **A colour for each track:** two of your tracks no longer wear the same colour, as long as Boussole has a colour left (it has eight).
 - **Labels of a graph in full:** a long label on an arrow, such as *TCP, JSON/ligne*, is no longer cut short under the boxes beside it: the boxes move apart to make room for it.
 - **« The model wrote no text »:** a model that thinks before it answers, such as Nemotron, could spend all its tokens thinking and answer nothing. An answer now has room for 4 000 tokens, thinking included, and a model that still writes nothing is asked once more, told to think briefly.
 - **Wide tables in the Aside:** a table or a formula wider than the panel no longer makes the whole conversation scroll sideways. A table narrows first, its cells wrapping at the width of the panel; only what still cannot fit, a long formula or a table too wide, scrolls by itself.

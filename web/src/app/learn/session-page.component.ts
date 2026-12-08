@@ -342,7 +342,7 @@ export class SessionPageComponent {
     const language = this.language.current();
     return opened ? authorshipLine(opened.writtenBy, (key, values) => this.transloco.translate(key, values, language), language) : '';
   });
-  protected readonly color = computed(() => subjectColor(this.subject()));
+  protected readonly color = computed(() => subjectColor(this.subject(), this.learn.subjectIds()));
   /** The colour of the chapter of this session, the one it wears on the map of the track. */
   protected readonly chapterTint = computed(() => {
     const chapters = this.learn.course()?.chapters ?? [];
@@ -438,6 +438,7 @@ export class SessionPageComponent {
   protected readonly remaining = computed(() => clock(this.run.remainingSeconds() ?? 0));
 
   constructor() {
+    this.learn.knowSubjects();
     effect(() => {
       // The landmarks of the track open beside the steps, on a screen wide enough for both, unless
       // the learner closed them in this track.

@@ -126,7 +126,9 @@ export class SubjectListComponent {
     return [...subjects].sort((a, b) => (b.lastStudied ?? '').localeCompare(a.lastStudied ?? ''))[0];
   });
 
-  protected readonly color = subjectColor;
+  protected color(id: string): string {
+    return subjectColor(id, this.learn.subjectIds());
+  }
 
   /** The chapter of the session to resume, whose sessions show under it. */
   protected readonly resumeChapter = computed(() => {

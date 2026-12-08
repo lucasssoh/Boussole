@@ -36,6 +36,8 @@ export class LearnFacade {
   readonly landmarksClosed = signal(false);
 
   readonly lexicon = computed(() => this.course()?.lexicon ?? []);
+  /** The IDs of the learner's subjects, so that two of them never wear the same colour. */
+  readonly subjectIds = computed(() => (this.subjects() ?? []).map((subject) => subject.id));
 
   constructor() {
     effect(() => {
@@ -55,6 +57,13 @@ export class LearnFacade {
 
   async loadSubjects(): Promise<void> {
     this.subjects.set(await this.reach(this.api.subjects(this.interfaceLanguage.current())));
+  }
+
+  /** The subjects, once: a page opened directly needs them for the colours. */
+  knowSubjects(): void {
+    if (this.subjects() === null) {
+      void this.loadSubjects().catch(() => undefined);
+    }
   }
 
   async openCourse(subject: string): Promise<void> {
