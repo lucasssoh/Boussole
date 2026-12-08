@@ -4,6 +4,7 @@ chapters:
     title: La couche réseau
     dir: 01-couche-reseau
     sources: [Reseaux_Cours_Intro_2026.pdf]
+    exam: key
     sessions:
       - id: s11
         title: Rôle de la couche réseau

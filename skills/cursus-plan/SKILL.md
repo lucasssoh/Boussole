@@ -62,6 +62,13 @@ write sessions here: the learner approves the plan first.
   chapter makes the whole chapter wait for that chapter: order the chapters so that each needs
   only earlier ones (`F044` otherwise), and keep what a chapter needs from another as small as
   the notions allow.
+- **Say what the exam asks** (`exam`, `.boussole/FORMAT.md` §3), from the past exams and what
+  the teacher said: `exam: key` on a chapter or a session the exam cannot do without, `exam:
+  none` on what it does not examine (a chapter the teacher left out, a *beyond the course*
+  part), nothing on the rest (`useful`). A session takes the value of its chapter unless it has
+  its own. When time runs short before the exam, Boussole keeps the key sessions and what they
+  need, so mark as key only what the exam really asks: a track all key tells nothing. With no
+  past exam and no word from the teacher, leave it out.
 - **Note the usual mistakes** the documents point out (warnings of the teacher, corrections of
   tutorial sheets, comments on past exams): they become the wrong choices of the MCQs.
 - A project brief gets its own chapter, cut into sessions by the steps of the project.
@@ -85,6 +92,7 @@ chapters:
         file: 11-role-couche-reseau.md
       - id: s12
         title: RIB, FIB et plus long préfixe
+        exam: key
         duration: 60
         goal: Lire une table de routage et choisir la bonne route.
         file: 12-rib-fib-lpm.md
@@ -112,7 +120,7 @@ Then run `boussole validate .` and fix every error (see the `cursus-fix` skill).
 ## 4. Stop and present
 
 Give the track's `level` and `domain` first, then show the learner a table: chapter, session, estimated duration, goal, the pages of the sources each
-session draws on, and the sessions it needs first. Give the total number of sessions and hours. Point out what you were unsure
+session draws on, the sessions it needs first, and what the exam asks of it (`exam`). Give the total number of sessions and hours. Point out what you were unsure
 of: notions you added because a prerequisite seemed missing, parts of the documents you left
 out and why.
 

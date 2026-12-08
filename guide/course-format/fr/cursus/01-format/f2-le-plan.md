@@ -3,6 +3,7 @@ id: f2
 objectives:
   - Écrire un plan avec ses chapitres et ses séances.
   - Choisir le type, la durée et l'objectif d'une séance, et le statut du plan.
+  - Dire ce que l'examen demande d'un chapitre ou d'une séance.
 terms: [syllabus, chapter, session, identifier, quick-review, mock-exam]
 written_by:
   - model: claude-opus-5-5
@@ -36,6 +37,7 @@ c -> r9
 | `title` | oui | titre affiché |
 | `dir` | oui | dossier du chapitre, sous `cursus/` |
 | `sources` | non | les documents de `sources/` dont il est tiré |
+| `exam` | non | ce que l'examen en demande (notion suivante) |
 
 | Champ de la séance | Obligatoire | Sens |
 |---|---|---|
@@ -46,6 +48,7 @@ c -> r9
 | `file` | oui | le fichier de la séance, dans le dossier du chapitre |
 | `kind` | non | le type de séance (notion suivante) |
 | `prerequisites` | non | les séances dont elle a besoin avant, par identifiant complet (notion suivante) |
+| `exam` | non | ce que l'examen en demande, quand ce n'est pas comme son chapitre (notion suivante) |
 
 :::example[Le plan des bases de Git]
 ```yaml
@@ -218,6 +221,50 @@ Que se passe-t-il quand le plan et le fichier de la séance disent deux choses d
 :::solution
 **`F045`** : l'en-tête de `s2` doit dire `prerequisites: [git-bases.premiers-pas.s1]`, comme le
 plan, ou bien les deux changent ensemble.
+:::
+::::
+
+**Que demande l'examen ?** Le champ `exam`, sur un chapitre ou une séance, le dit :
+
+| `exam` | Le chapitre ou la séance |
+|---|---|
+| `key` | l'examen ne peut pas s'en passer |
+| `useful` (par défaut) | il aide pour l'examen |
+| `none` | l'examen ne le demande pas |
+
+Une séance prend la valeur de son chapitre, sauf si elle a la sienne. Quand le temps manque avant
+un examen, Boussole garde d'abord les séances `key`, avec toutes les séances dont elles ont besoin,
+et laisse les `none` pour après l'examen. L'agent le remplit d'après les annales ; tu peux le
+changer dans Boussole.
+
+```yaml
+  - id: pour-aller-plus-loin
+    title: Réécrire l'historique
+    dir: 03-pour-aller-plus-loin
+    exam: none
+    sessions:
+      - id: s31
+        title: Le rebase interactif
+        exam: key
+```
+
+::::mcq{#f2-a5}
+Dans ce plan, le chapitre `pour-aller-plus-loin` est `exam: none` et sa séance `s31` est
+`exam: key`. Le temps manque avant l'examen. Laquelle Boussole garde-t-il ?
+
+- [x] `s31` : la séance dit `key`, et sa valeur l'emporte sur celle de son chapitre
+- [ ] Aucune : le chapitre n'est pas à l'examen, donc aucune de ses séances
+  > Une séance prend la valeur de son chapitre seulement quand elle n'a pas la sienne.
+- [ ] Toutes les séances du chapitre : une séance `key` suffit
+  > La valeur de `s31` est la sienne : les autres séances du chapitre restent `none`.
+
+:::hint
+Qui l'emporte : le champ du chapitre ou celui de la séance ?
+:::
+
+:::solution
+**`s31`** : son `exam: key` l'emporte sur le `exam: none` de son chapitre. Les autres séances du
+chapitre prennent `none` et attendent l'après-examen.
 :::
 ::::
 

@@ -143,6 +143,7 @@ chapters:
     title: La couche réseau
     dir: 01-couche-reseau
     sources: [Reseaux_Cours_Intro_2026.pdf, Reseaux_TD.pdf]
+    exam: key                   # key | useful (default) | none
     sessions:
       - id: s11
         title: Rôle de la couche réseau
@@ -152,6 +153,7 @@ chapters:
       - id: r19
         title: Révision — la couche réseau
         kind: review
+        exam: useful
         duration: 20
         goal: Retrouver l'essentiel de la couche réseau sans notes, en temps limité.
         file: 19-revision.md
@@ -170,17 +172,26 @@ chapters:
 | `chapters[].title` | yes | Display title. |
 | `chapters[].dir` | yes | Folder under `cursus/`. |
 | `chapters[].sources` | no | Files of `sources/` this chapter is built from. |
+| `chapters[].exam` | no | What the chapter weighs for the exam: `key` (the exam needs it), `useful` (the default) or `none` (not examined). Its sessions take it, unless they say otherwise. |
 | `sessions[].id` | yes | Slug, unique in the chapter. |
 | `sessions[].title` | yes | Display title. The session file has no `#` title of its own. |
 | `sessions[].kind` | no | `lesson` (default), `review` or `exam`. Reviews and exams are **timed** (§5.3). |
 | `sessions[].duration` | yes | For a lesson, estimated minutes of work at a normal pace, 15 to 120: an estimate of the content, not a time limit, since a lesson ends with its closing. For a review (5 to 120) or an exam (5 to 240), the time allowed. |
 | `sessions[].goal` | yes | One sentence: what the learner can do at the end. |
 | `sessions[].file` | yes | File in the chapter folder. It may not exist yet while the course is being written. |
+| `sessions[].exam` | no | What the session weighs for the exam, as `chapters[].exam`; it wins over its chapter's. |
 | `sessions[].prerequisites` | no | Full session IDs it needs first, as the plan decided them. Before the file is written, they order the chapters (`F044`) and tell the agent that writes the session; once it is written, its front matter lists the same ones (`F045` otherwise). |
 
 The **final mock exam** is the last session of the plan when it is an `exam`. It covers the whole
 track, so it is written only once the track is `locked`; until then it waits, unwritten. Unlocking
 is allowed, but a document taken in after it means building it again.
+
+**What the exam asks** (`exam`) tells Boussole what to keep when time runs short before an
+exam: the `key` sessions first, with every session they need through their
+`prerequisites`, then the `useful` ones; `none` is left for after the exam. The agent that plans
+the track fills it in from the past exams and what the teacher said. The learner may change it in
+Boussole, which keeps the change with the progress and never writes it in the file. Any other
+value is `F001`.
 
 The full ID of a session is `<subject>.<chapter>.<session>`, for example
 `reseaux.couche-reseau.s11`. The order in the file is the order of the course.

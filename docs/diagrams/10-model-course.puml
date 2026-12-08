@@ -57,11 +57,20 @@ enum SyllabusStatus {
 class SyllabusChapter <<record>> {
   id, title, dir : String
   sources : List<SourceReference>
+  exam : ExamImportance
 }
 class SyllabusSession <<record>> {
   id, title, goal, file : String
   duration : int
   prerequisites : List<String>
+  exam : ExamImportance <<its own, else its chapter's>>
+}
+enum ExamImportance {
+  KEY
+  USEFUL
+  NONE
+  +word() : String
+  +{static} of(word) : Optional<ExamImportance>
 }
 enum SessionKind {
   LESSON
@@ -165,6 +174,8 @@ CourseSyllabus *-- "*" SyllabusChapter : chapters
 CourseSyllabus --> SyllabusStatus : status
 SyllabusChapter *-- "*" SyllabusSession : sessions
 SyllabusSession --> SessionKind : kind
+SyllabusChapter --> ExamImportance : exam
+SyllabusSession --> ExamImportance : exam
 CourseLexicon *-- "*" LexiconTerm : terms
 CourseSession --> SessionId : id
 CourseSession --> SyllabusChapter : chapter

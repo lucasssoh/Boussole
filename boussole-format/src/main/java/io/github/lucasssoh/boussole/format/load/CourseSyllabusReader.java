@@ -2,6 +2,7 @@ package io.github.lucasssoh.boussole.format.load;
 
 import io.github.lucasssoh.boussole.format.diagnostic.DiagnosticCode;
 import io.github.lucasssoh.boussole.format.diagnostic.DiagnosticCollector;
+import io.github.lucasssoh.boussole.format.model.ExamImportance;
 import io.github.lucasssoh.boussole.format.model.SyllabusChapter;
 import io.github.lucasssoh.boussole.format.model.SyllabusSession;
 import io.github.lucasssoh.boussole.format.model.SessionKind;
@@ -55,13 +56,26 @@ final class CourseSyllabusReader {
     }
 
     private static SyllabusChapter chapter(YamlMap map, DiagnosticCollector diagnostics) {
+        ExamImportance exam = exam(map, diagnostics).orElse(ExamImportance.USEFUL);
         return new SyllabusChapter(
                 map.requiredText("id"),
                 map.requiredText("title"),
                 map.requiredText("dir"),
                 SourceReferenceReader.read(map, "sources", diagnostics),
-                map.maps("sessions").stream().map(session -> session(session, diagnostics)).toList(),
+                exam,
+                map.maps("sessions").stream().map(session -> session(session, exam, diagnostics)).toList(),
                 map.positionOf("id"));
+    }
+
+    /** What a chapter or a session weighs for the exam, when it says it. */
+    private static Optional<ExamImportance> exam(YamlMap map, DiagnosticCollector diagnostics) {
+        Optional<String> word = map.text("exam").map(String::strip).filter(text -> !text.isEmpty());
+        Optional<ExamImportance> exam = word.flatMap(ExamImportance::of);
+        if (word.isPresent() && exam.isEmpty()) {
+            diagnostics.report(DiagnosticCode.F001, map.positionOf("exam"),
+                    "`exam` is key (the exam needs it), useful or none (not examined), not `" + word.get() + "`");
+        }
+        return exam;
     }
 
     private static SessionKind kind(YamlMap map, DiagnosticCollector diagnostics) {
@@ -77,7 +91,7 @@ final class CourseSyllabusReader {
         };
     }
 
-    private static SyllabusSession session(YamlMap map, DiagnosticCollector diagnostics) {
+    private static SyllabusSession session(YamlMap map, ExamImportance chapterExam, DiagnosticCollector diagnostics) {
         if (!map.has("duration")) {
             diagnostics.report(DiagnosticCode.F001, map.position(), "`duration` is required, in minutes");
         }
@@ -96,6 +110,7 @@ final class CourseSyllabusReader {
                 map.requiredText("goal"),
                 map.requiredText("file"),
                 map.texts("prerequisites"),
+                exam(map, diagnostics).orElse(chapterExam),
                 map.positionOf("id"));
     }
 }

@@ -6,6 +6,9 @@ minor release may break things and says so.
 
 ## Unreleased
 
+### Added
+- **What the exam asks, in the plan:** a chapter or a session of `syllabus.yaml` can now say `exam: key` (the exam cannot do without it), `useful` (the default) or `none` (the exam does not ask it). A session takes the value of its chapter unless it has its own; any other value is reported (`F001`). Agents that plan a track now fill it in from the past exams, and the track *Writing a track by hand* teaches it.
+
 ### Changed
 - **A panel as wide as you need:** drag the grip on the left edge of the right panel (documents, landmarks, the Aside) to widen or narrow it; the arrows do it too once the grip has the focus, and a double click gives back its usual width. Boussole keeps the width in this browser, and the step always keeps room enough beside it.
 - **The Aside as a bubble:** the Aside floats beside the step, away from the edges of the window, with rounded corners and no line. Your question goes on one line, with *Step by step* and the send button beside it; the button stays grey while the field is empty. The model that answers shows in a short name under the field, its full name on hover. On a phone, the bubble comes up from below.

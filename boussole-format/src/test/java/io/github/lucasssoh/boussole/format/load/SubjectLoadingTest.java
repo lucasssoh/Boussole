@@ -8,7 +8,10 @@ import io.github.lucasssoh.boussole.format.SubjectInspector;
 import io.github.lucasssoh.boussole.format.diagnostic.DiagnosticCode;
 import io.github.lucasssoh.boussole.format.diagnostic.Diagnostic;
 import io.github.lucasssoh.boussole.format.fixture.SubjectFixture;
+import io.github.lucasssoh.boussole.format.model.ExamImportance;
 import io.github.lucasssoh.boussole.format.model.LearnerProfile;
+import io.github.lucasssoh.boussole.format.model.SyllabusChapter;
+import io.github.lucasssoh.boussole.format.model.SyllabusSession;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -87,6 +90,68 @@ class SubjectLoadingTest {
                 "`goal` is required",
                 "`kind` is lesson, review or exam, not `quiz`",
                 "`duration` of a lesson is between 15 and 120 minutes, not 300");
+    }
+
+    @Test
+    void whatEachSessionWeighsForTheExamComesFromItsChapterUnlessItSays() {
+        InspectionReport report = SubjectFixture.in(dir).syllabusYaml("""
+                status: approved
+                chapters:
+                  - id: ch
+                    title: Chapitre
+                    dir: 01-ch
+                    exam: key
+                    sessions:
+                      - id: s1
+                        title: Séance
+                        duration: 60
+                        goal: Savoir.
+                        file: s1.md
+                      - id: s2
+                        title: Séance
+                        exam: none
+                        duration: 60
+                        goal: Savoir.
+                        file: s2.md
+                  - id: autre
+                    title: Autre
+                    dir: 02-autre
+                    sessions:
+                      - id: s3
+                        title: Séance
+                        duration: 60
+                        goal: Savoir.
+                        file: s3.md
+                """).inspect();
+
+        var chapters = report.course().orElseThrow().syllabus().chapters();
+        assertThat(chapters).extracting(SyllabusChapter::exam).containsExactly(ExamImportance.KEY, ExamImportance.USEFUL);
+        assertThat(chapters.getFirst().sessions()).extracting(SyllabusSession::exam).containsExactly(ExamImportance.KEY, ExamImportance.NONE);
+        assertThat(chapters.getLast().sessions().getFirst().exam()).isEqualTo(ExamImportance.USEFUL);
+        assertThat(report.withCode(DiagnosticCode.F001)).isEmpty();
+    }
+
+    @Test
+    void anImportanceForTheExamIsOneOfThree() {
+        InspectionReport report = SubjectFixture.in(dir).syllabusYaml("""
+                status: approved
+                chapters:
+                  - id: ch
+                    title: Chapitre
+                    dir: 01-ch
+                    exam: essential
+                    sessions:
+                      - id: s1
+                        title: Séance
+                        exam: yes
+                        duration: 60
+                        goal: Savoir.
+                        file: s1.md
+                """).inspect();
+
+        assertThat(report.withCode(DiagnosticCode.F001)).extracting(Diagnostic::message).containsExactly(
+                "`exam` is key (the exam needs it), useful or none (not examined), not `essential`",
+                "`exam` is key (the exam needs it), useful or none (not examined), not `yes`");
     }
 
     @Test

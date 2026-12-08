@@ -11,7 +11,7 @@ chapters:
         file: f1-le-dossier.md
       - id: f2
         title: "Le plan : syllabus.yaml"
-        duration: 15
+        duration: 20
         goal: Écrire le plan d'un parcours, avec ses chapitres, ses séances, leurs durées et leurs objectifs.
         file: f2-le-plan.md
       - id: f3

@@ -3,6 +3,7 @@ id: f2
 objectives:
   - Write a plan with its chapters and sessions.
   - Choose the kind, duration and goal of a session, and the status of the plan.
+  - Say what the exam asks of a chapter or a session.
 terms: [syllabus, chapter, session, identifier, quick-review, mock-exam]
 written_by:
   - model: claude-opus-5-5
@@ -36,6 +37,7 @@ c -> r9
 | `title` | yes | title shown |
 | `dir` | yes | folder of the chapter, under `cursus/` |
 | `sources` | no | the documents of `sources/` it is built from |
+| `exam` | no | what the exam asks of it (next notion) |
 
 | Session field | Required | Meaning |
 |---|---|---|
@@ -46,6 +48,7 @@ c -> r9
 | `file` | yes | the session file, in the folder of the chapter |
 | `kind` | no | the kind of session (next notion) |
 | `prerequisites` | no | the sessions it needs first, by full identifier (next notion) |
+| `exam` | no | what the exam asks of it, when it differs from its chapter (next notion) |
 
 :::example[The plan of Git basics]
 ```yaml
@@ -216,6 +219,49 @@ What happens when the plan and the session file say two different things?
 :::solution
 **`F045`**: the front matter of `s2` must say `prerequisites: [git-basics.first-steps.s1]`, as the
 plan does, or both change together.
+:::
+::::
+
+**What does the exam ask?** The field `exam`, on a chapter or a session, says it:
+
+| `exam` | The chapter or the session |
+|---|---|
+| `key` | the exam cannot do without it |
+| `useful` (default) | it helps for the exam |
+| `none` | the exam does not ask it |
+
+A session takes the value of its chapter, unless it has its own. When time runs short before an
+exam, Boussole keeps the `key` sessions first, with every session they need, and leaves `none`
+for after the exam. The agent fills it in from the past exams; you can change it in Boussole.
+
+```yaml
+  - id: going-further
+    title: Rewriting history
+    dir: 03-going-further
+    exam: none
+    sessions:
+      - id: s31
+        title: Interactive rebase
+        exam: key
+```
+
+::::mcq{#f2-a5}
+In this plan, the chapter `going-further` is `exam: none` and its session `s31` is `exam: key`.
+Time runs short before the exam. Which of them does Boussole keep?
+
+- [x] `s31`: the session says `key`, and its value wins over its chapter's
+- [ ] Neither: the chapter is not examined, so none of its sessions is
+  > A session takes the value of its chapter only when it has none of its own.
+- [ ] All the sessions of the chapter: one `key` session is enough
+  > The value of `s31` is its own: the other sessions of the chapter stay `none`.
+
+:::hint
+Which wins: the field of the chapter or that of the session?
+:::
+
+:::solution
+**`s31`**: its `exam: key` wins over the `exam: none` of its chapter. The other sessions of the
+chapter take `none` and wait until after the exam.
 :::
 ::::
 

@@ -11,7 +11,7 @@ chapters:
         file: f1-the-folder.md
       - id: f2
         title: "The plan: syllabus.yaml"
-        duration: 15
+        duration: 20
         goal: Write the plan of a track, with its chapters, its sessions, their durations and their goals.
         file: f2-the-plan.md
       - id: f3
