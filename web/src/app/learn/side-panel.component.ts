@@ -28,7 +28,7 @@ import { LandmarksPanelComponent } from './landmarks-panel.component';
   selector: 'app-side-panel',
   imports: [AssistantPanelComponent, IconComponent, LandmarksPanelComponent, LoadingComponent, MarkdownDocumentComponent, NgTemplateOutlet, RichTextComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'side-panel', '(document:keydown.escape)': 'onEscape()' },
+  host: { class: 'side-panel', '[class.floating]': "shown()?.kind === 'assistant'", '(document:keydown.escape)': 'onEscape()' },
   template: `
     <!-- The grip on the panel's edge: drag it, or use the arrows once it has the focus; a double click gives back the width of the page. -->
     <div class="panel-grip" role="separator" tabindex="0" aria-orientation="vertical"
@@ -45,7 +45,8 @@ import { LandmarksPanelComponent } from './landmarks-panel.component';
         </div>
         <app-landmarks-panel />
       } @else if (panel.kind === 'assistant') {
-        <div class="panel-bar">
+        <!-- The Aside floats as a bubble of its own: a bar without a line, its buttons as icons. -->
+        <div class="panel-bar bubble-bar">
           @if (aside.settingsShown() && aside.configured()) {
             <button type="button" class="quiet panel-back" [attr.aria-label]="'assistant.back' | transloco" [title]="'assistant.back' | transloco"
                     (click)="aside.settingsShown.set(false)"><app-icon name="arrow-left" /></button>
@@ -58,7 +59,8 @@ import { LandmarksPanelComponent } from './landmarks-panel.component';
                       (click)="aside.settingsShown.set(true)"><app-icon name="gear" /></button>
             }
           }
-          <button type="button" class="quiet" (click)="learn.panel.set(null)">{{ 'panel.close' | transloco }} <app-icon name="close" /></button>
+          <button type="button" class="quiet bubble-close" [attr.aria-label]="'panel.close' | transloco" [title]="'panel.close' | transloco"
+                  (click)="learn.panel.set(null)"><app-icon name="close" /></button>
         </div>
         <app-assistant-panel [screen]="screen()" />
       } @else if (panel.kind === 'documents') {

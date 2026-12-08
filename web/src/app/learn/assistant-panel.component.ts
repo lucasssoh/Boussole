@@ -11,6 +11,7 @@ import { BlockListComponent } from './blocks/block-list.component';
 import { LearnFacade } from './learn.facade';
 import { learnerAnswers, questionsOf } from './question/readable-answer';
 import { SessionRun } from './session-run';
+import { shortModelName } from './model-name';
 
 /**
  * The Aside: a conversation with a language model about the step on screen, in the side panel.
@@ -121,7 +122,7 @@ import { SessionRun } from './session-run';
         <div class="aside-field">
           <textarea
             #field
-            rows="2"
+            rows="1"
             [placeholder]="'assistant.placeholder' | transloco"
             [attr.aria-label]="'assistant.placeholder' | transloco"
             [disabled]="aside.limitReached()"
@@ -134,19 +135,16 @@ import { SessionRun } from './session-run';
             (keydown.escape)="onEscape()"
           ></textarea>
           <div class="aside-tools">
-            <button type="button" class="quiet aside-steps" [class.on]="stepByStep()" [attr.aria-pressed]="stepByStep()" [disabled]="aside.limitReached()"
+            <button type="button" class="aside-steps" [class.on]="stepByStep()" [attr.aria-pressed]="stepByStep()" [disabled]="aside.limitReached()"
                     (click)="stepByStep.set(!stepByStep())">{{ 'assistant.stepByStep' | transloco }}</button>
-            <button type="submit" class="primary aside-send" [disabled]="!canSend()" [attr.aria-label]="'assistant.send' | transloco" [title]="'assistant.send' | transloco">
+            <button type="submit" class="aside-send" [disabled]="!canSend()" [attr.aria-label]="'assistant.send' | transloco" [title]="'assistant.send' | transloco">
               <app-icon name="arrow-up" />
             </button>
           </div>
         </div>
+        <!-- Who answers, in a short name: the full one shows on hover. -->
+        <p class="aside-model" [title]="model() + ', ' + providerName()">{{ shortModel() }} · {{ providerName() }}</p>
       </form>
-    }
-    @if (aside.configured() && !aside.settingsShown()) {
-      <div class="aside-meter">
-        <span class="aside-model">{{ model() }} <span class="aside-provider">{{ providerName() }}</span></span>
-      </div>
     }
   `,
 })
@@ -189,6 +187,7 @@ export class AssistantPanelComponent {
     const settings = this.aside.settings();
     return (this.stepByStep() ? settings?.strongModel : null) ?? settings?.model ?? '';
   });
+  protected readonly shortModel = computed(() => shortModelName(this.model()));
   protected readonly providerName = computed(() => {
     const provider = this.aside.settings()?.provider ?? '';
     const key = `assistant.presets.${provider}.name`;

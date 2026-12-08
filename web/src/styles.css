@@ -113,6 +113,9 @@
   --key-hint-bg: #ffffff;
   --key-hint-ink: #1e2b3a;
   --key-hint-edge: #8a9aa8;
+  /* A bubble that floats over the page, such as the Aside. */
+  --bubble-bg: #ffffff;
+  --bubble-shadow: 0 18px 50px rgb(30 43 58 / 0.16), 0 2px 6px rgb(30 43 58 / 0.08);
 }
 
 /*
@@ -207,6 +210,8 @@
   --key-hint-bg: #1f252c;
   --key-hint-ink: #e6ebef;
   --key-hint-edge: #5b6570;
+  --bubble-bg: #15191e;
+  --bubble-shadow: 0 18px 50px rgb(0 0 0 / 0.55), 0 0 0 1px #262b32;
 }
 
 * {
@@ -2944,6 +2949,26 @@ a.session-card:active {
   background: var(--surface);
 }
 
+/*
+ * The Aside floats in the panel's column as a bubble of its own: away from every edge, rounded,
+ * with a soft shadow and no line. The step beside it keeps its room.
+ */
+.side-panel.floating {
+  --bubble-gap: 16px;
+  top: calc(var(--below-bars) + 14px);
+  width: calc(var(--panel-width) - var(--bubble-gap));
+  height: calc(100vh - var(--below-bars) - 14px - var(--bubble-gap));
+  margin-top: 14px;
+  border-left: 0;
+  border-radius: 26px;
+  background: var(--bubble-bg);
+  box-shadow: var(--bubble-shadow);
+}
+
+.side-panel.floating .panel-grip {
+  left: -12px;
+}
+
 /* What the panel shows, under its bar; a sign turns over it while the page loads. */
 .panel-body {
   position: relative;
@@ -3019,6 +3044,38 @@ a.session-card:active {
   padding: 0.4rem 0.75rem;
   border-bottom: 2px solid var(--line);
   font-size: 0.9rem;
+}
+
+/* The bar of the bubble: no line under it, its buttons as rounded squares of the same size. */
+.panel-bar.bubble-bar {
+  gap: 0.5rem;
+  padding: 0.7rem 0.7rem 0.55rem 1.15rem;
+  border-bottom: 0;
+  font-size: 1rem;
+}
+
+.bubble-bar .panel-title {
+  font-weight: 900;
+}
+
+.bubble-bar button.quiet {
+  flex: 0 0 auto;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0;
+  border-radius: 12px;
+  color: var(--muted);
+}
+
+.bubble-bar button.quiet:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.bubble-bar button.panel-back {
+  color: var(--subject-ink);
 }
 
 .panel-title {
@@ -3336,6 +3393,18 @@ a.session-card:active {
 
   .side-panel.leaving {
     animation: panel-out-below 0.2s ease-in forwards;
+  }
+
+  /* On a phone the bubble comes up from below, still away from the edges. */
+  .side-panel.floating {
+    inset: auto 8px 8px 8px;
+    width: auto;
+    height: 78vh;
+    height: 78dvh;
+    margin: 0;
+    border-top: 0;
+    border-radius: 26px;
+    box-shadow: var(--bubble-shadow);
   }
 
   .session {
@@ -6881,9 +6950,11 @@ app-pin-button {
   align-self: flex-end;
   max-width: 85%;
   margin: 0;
-  padding: 0.5rem 0.8rem;
-  border-radius: 14px 14px 4px 14px;
-  background: color-mix(in srgb, var(--brand) 14%, var(--surface));
+  padding: 0.6rem 0.95rem;
+  border-radius: 20px 20px 6px 20px;
+  background: var(--subject-soft);
+  font-weight: 600;
+  line-height: 1.45;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -7042,33 +7113,34 @@ app-pin-button {
 
 .aside-form {
   display: grid;
-  gap: 0.4rem;
-  padding: 0.5rem 1rem 0.6rem;
+  gap: 0.3rem;
+  padding: 0.4rem 0.85rem 0.55rem;
 }
 
-/* One box, as in chat interfaces: the text above, the step by step switch and the send button on
-   one line below it. The box takes the focus of its field. */
+/* One line, as in chat interfaces: the text, the step by step switch and the send button, centred
+   on each other. The box grows with the text and takes the focus of its field. */
 .aside-field {
-  display: grid;
-  gap: 0.3rem;
-  padding: 0.55rem 0.55rem 0.5rem 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.4rem 0.4rem 1rem;
   border: 2px solid var(--line);
-  border-radius: 18px;
-  background: var(--surface);
-  box-shadow: 0 2px 0 var(--line);
+  border-radius: 20px;
+  background: transparent;
   transition: border-color 0.15s;
 }
 
 .aside-field:focus-within {
-  border-color: var(--subject, var(--brand));
+  border-color: var(--subject-ink);
 }
 
 .aside-field textarea,
 .aside-field textarea:focus-visible {
+  flex: 1;
   min-width: 0;
-  min-height: 2.6rem;
-  max-height: 9rem;
-  padding: 0.15rem 0;
+  min-height: 1.6rem;
+  max-height: 8rem;
+  padding: 0.35rem 0;
   border: 0;
   border-radius: 0;
   background: none;
@@ -7085,67 +7157,69 @@ app-pin-button {
 }
 
 .aside-tools {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
-.aside-send {
+/* The send button: a rounded square in relief, grey while there is nothing to send. */
+button.aside-send {
   flex: 0 0 auto;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  min-height: 36px;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
   padding: 0;
-  border-radius: 50%;
+  border: 0;
+  border-radius: 12px;
+  background: var(--subject);
+  box-shadow: 0 3px 0 var(--subject-deep);
+  color: var(--on-subject);
 }
 
-.aside-steps {
-  min-height: 0;
-  padding: 0.15rem 0.6rem;
-  border: 2px solid var(--line);
-  border-radius: 999px;
+button.aside-send:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--subject-deep);
+}
+
+button.aside-send:disabled {
+  opacity: 1;
+  transform: none;
+  box-shadow: none;
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+button.aside-steps {
+  min-height: 32px;
+  padding: 0.1rem 0.65rem;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface-2);
+  box-shadow: none;
   color: var(--muted);
   font-size: 0.8rem;
+  white-space: nowrap;
 }
 
-.aside-steps.on {
-  border-color: var(--brand);
-  color: var(--brand);
+button.aside-steps.on {
+  background: var(--subject-soft);
+  color: var(--subject-ink);
 }
 
-/* Inside the box, the switch stands on its own ground, so it reads as a button and not as a label. */
-.aside-field .aside-steps {
-  background: var(--surface-2);
-}
-
-.aside-field .aside-steps.on {
-  background: none;
-}
-
-.aside-meter {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.2rem 0.75rem;
-  padding: 0.3rem 1rem 0.7rem;
-  color: var(--muted);
-  font-size: 0.78rem;
-}
-
+/* Who answers: small and grey under the field, the full name on hover. */
 .aside-model {
-  font-weight: 800;
-  color: var(--text);
-  overflow-wrap: anywhere;
-}
-
-.aside-provider {
-  margin-left: 0.3rem;
+  margin: 0;
+  overflow: hidden;
   color: var(--muted);
+  font-size: 0.72rem;
   font-weight: 600;
+  opacity: 0.75;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .aside-usage {
@@ -7178,9 +7252,8 @@ app-pin-button {
 /* A practice question: the practice colours, small, and nothing about it counts. */
 .aside-practice {
   display: block;
-  padding: 0.8rem 0.9rem;
-  border-left: 4px solid var(--practice-sign);
-  border-radius: var(--radius);
+  padding: 0.95rem 1rem;
+  border-radius: 18px;
   background: var(--practice-zone);
 }
 

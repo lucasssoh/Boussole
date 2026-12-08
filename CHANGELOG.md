@@ -8,7 +8,8 @@ minor release may break things and says so.
 
 ### Changed
 - **A panel as wide as you need:** drag the grip on the left edge of the right panel (documents, landmarks, the Aside) to widen or narrow it; the arrows do it too once the grip has the focus, and a double click gives back its usual width. Boussole keeps the width in this browser, and the step always keeps room enough beside it.
-- **Asking the Aside:** you write in one box, with *Step by step* and the send button on one line beneath your text. When you send a question, it rises to the top of the conversation and the answer starts just below it, its first lines in view however long it gets.
+- **The Aside as a bubble:** the Aside floats beside the step, away from the edges of the window, with rounded corners and no line. Your question goes on one line, with *Step by step* and the send button beside it; the button stays grey while the field is empty. The model that answers shows in a short name under the field, its full name on hover. On a phone, the bubble comes up from below.
+- **Asking the Aside:** when you send a question, it rises to the top of the conversation and the answer starts just below it, its first lines in view however long it gets.
 
 ### Fixed
 - **Labels of a graph in full:** a long label on an arrow, such as *TCP, JSON/ligne*, is no longer cut short under the boxes beside it: the boxes move apart to make room for it.
