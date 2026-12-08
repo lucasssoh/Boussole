@@ -152,7 +152,7 @@ harness, and the harness makes the precision more than the model does:
   as its text. The practice question is checked by the interface and kept nowhere: no attempt, no
   points, no stars. After an answer to one (`PracticeAttempt`), the model names the confusion and
   asks a new one when it was wrong, or asks one verification question when it was right.
-- **Limits**: `max_output_tokens` per answer, and `daily_token_limit` a day; the tokens of the day
+- **Limits**: `max_output_tokens` per answer (a model that reasons spends it on its reasoning too: when it wrote only reasoning, `OpenAiCompatibleModel` asks once more with `"reasoning": {"effort": "low"}`), and `daily_token_limit` a day; the tokens of the day
   are the only thing kept (`ProgressRepository.assistantTokens`), and once the limit is reached the
   model is not asked. A step by step asks `strong_model` when there is one.
 - **What it is doing, told as it does it**: `ask(question, AssistantProgress)` tells the phases it
@@ -564,7 +564,7 @@ assistant:                     # the model of the Aside, the questions asked ins
   model: big-pickle            # none: the Aside is not configured
   strong_model: …              # asked for a step by step; the model when not set
   daily_token_limit: 100000    # tokens read and written a day, every track together; then the model is not asked
-  max_output_tokens: 1200      # the longest answer
+  max_output_tokens: 4000      # the longest answer, the reasoning of a model that reasons included
 ```
 
 The settings of the Aside in the interface rewrite the `assistant:` section of `config.yaml`, and

@@ -67,13 +67,43 @@ public final class OpenAiCompatibleModel implements LanguageModel {
         });
     }
 
+    /**
+     * A model that reasons before it answers may spend all its tokens on its reasoning and write
+     * nothing: it is asked once more, told to reason briefly ({@code "reasoning": {"effort": "low"}},
+     * which providers that do not know it ignore).
+     */
     @Override
     public ModelReply reply(ModelRequest request, LongConsumer written) {
+        try {
+            return reply(request, written, false);
+        } catch (OnlyThought thought) {
+            long spent = thought.spent;
+            try {
+                return reply(request, more -> written.accept(spent + more), true);
+            } catch (OnlyThought again) {
+                throw new LanguageModelException("the model spent all its tokens thinking and wrote no answer: ask again in fewer words, "
+                        + "or raise max_output_tokens in config.yaml");
+            }
+        }
+    }
+
+    /** The model reasoned and wrote no answer: with the tokens it spent. */
+    private static final class OnlyThought extends RuntimeException {
+
+        private final long spent;
+
+        OnlyThought(long spent) {
+            super(null, null, false, false);
+            this.spent = spent;
+        }
+    }
+
+    private ModelReply reply(ModelRequest request, LongConsumer written, boolean briefly) {
         AssistantEndpoint target = endpoint.get();
-        HttpResponse<InputStream> response = send(target, body(request, true));
+        HttpResponse<InputStream> response = send(target, body(request, true, briefly));
         if (response.statusCode() == 400 || response.statusCode() == 422) {
             close(response.body());
-            response = send(target, body(request, false));
+            response = send(target, body(request, false, false));
         }
         try (InputStream in = response.body()) {
             if (response.statusCode() / 100 == 2 && streamed(response)) {
@@ -144,6 +174,11 @@ public final class OpenAiCompatibleModel implements LanguageModel {
             throw new LanguageModelException("the answer was cut: " + shortened(String.valueOf(e.getMessage())), e);
         }
         if (reply.text.toString().isBlank()) {
+            if (reply.reasoningCharacters > 0 || reply.cutForLength) {
+                long spent = reply.outputTokens.orElse(estimate(reply.writtenCharacters));
+                written.accept(spent);
+                throw new OnlyThought(spent);
+            }
             throw new LanguageModelException("the model wrote no text");
         }
         long output = reply.outputTokens.orElse(estimate(reply.writtenCharacters));
@@ -156,6 +191,9 @@ public final class OpenAiCompatibleModel implements LanguageModel {
 
         private final StringBuilder text = new StringBuilder();
         private long writtenCharacters;
+        private long reasoningCharacters;
+        /** The provider stopped the answer at the limit of tokens ({@code finish_reason: length}). */
+        private boolean cutForLength;
         private OptionalLong inputTokens = OptionalLong.empty();
         private OptionalLong outputTokens = OptionalLong.empty();
 
@@ -182,6 +220,10 @@ public final class OpenAiCompatibleModel implements LanguageModel {
             // Reasoning comes before the answer with some models: not shown, but written, and counted.
             int reasoning = textOf(delta.path("reasoning")).length() + textOf(delta.path("reasoning_content")).length();
             text.append(content);
+            reasoningCharacters += reasoning;
+            if ("length".equals(chunk.path("choices").path(0).path("finish_reason").asText(""))) {
+                cutForLength = true;
+            }
             if (content.length() + reasoning > 0) {
                 writtenCharacters += content.length() + reasoning;
                 // The usage comes at the end only: until then, the tokens written are estimated.
@@ -277,8 +319,11 @@ public final class OpenAiCompatibleModel implements LanguageModel {
         }
     }
 
-    private static ObjectNode body(ModelRequest request, boolean stream) {
+    private static ObjectNode body(ModelRequest request, boolean stream, boolean briefly) {
         ObjectNode body = JSON.createObjectNode().put("model", request.model()).put("max_tokens", request.maxOutputTokens());
+        if (briefly) {
+            body.putObject("reasoning").put("effort", "low");
+        }
         if (stream) {
             body.put("stream", true);
             body.putObject("stream_options").put("include_usage", true);

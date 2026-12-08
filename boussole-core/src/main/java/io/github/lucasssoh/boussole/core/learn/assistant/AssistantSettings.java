@@ -18,7 +18,7 @@ public record AssistantSettings(
         boolean needsKey) {
 
     public static final long DEFAULT_DAILY_LIMIT = 100_000;
-    public static final int DEFAULT_MAX_OUTPUT_TOKENS = 1200;
+    public static final int DEFAULT_MAX_OUTPUT_TOKENS = 4000;
 
     /** Whether there is a model to ask, at an address, with a key when its provider needs one. */
     public boolean configured() {

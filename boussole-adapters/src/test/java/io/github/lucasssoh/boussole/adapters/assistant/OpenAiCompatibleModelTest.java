@@ -145,6 +145,29 @@ class OpenAiCompatibleModelTest {
     }
 
     @Test
+    void a_model_that_only_reasoned_is_asked_again_to_reason_briefly_and_both_counts_add_up() throws Exception {
+        String thinking = "data: {\"choices\":[{\"delta\":{\"reasoning\":\"Let me think about it at length.\"},\"finish_reason\":\"length\"}],"
+                + "\"usage\":{\"prompt_tokens\":900,\"completion_tokens\":1200}}\n\ndata: [DONE]\n\n";
+        String answering = chunk("Short.") + "data: {\"choices\":[],\"usage\":{\"prompt_tokens\":900,\"completion_tokens\":40}}\n\ndata: [DONE]\n\n";
+        String url = start(exchange -> {
+            byte[] bytes = (bodies.size() == 1 ? thinking : answering).getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "text/event-stream; charset=utf-8");
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (OutputStream out = exchange.getResponseBody()) {
+                out.write(bytes);
+            }
+        });
+        List<Long> told = new ArrayList<>();
+
+        ModelReply reply = new OpenAiCompatibleModel(() -> new AssistantEndpoint(url, Optional.empty())).reply(REQUEST, told::add);
+
+        assertThat(reply.text()).isEqualTo("Short.");
+        assertThat(told.getLast()).isEqualTo(1240L);
+        assertThat(new ObjectMapper().readTree(bodies.getFirst()).has("reasoning")).isFalse();
+        assertThat(new ObjectMapper().readTree(bodies.getLast()).path("reasoning").path("effort").asText()).isEqualTo("low");
+    }
+
+    @Test
     void a_streamed_answer_without_usage_is_counted_by_its_characters() throws Exception {
         String url = startStreaming(Duration.ZERO, ": OPENROUTER PROCESSING\n\n", chunk("Twelve chars"), chunk(" more."), "data: [DONE]\n\n");
         List<Long> told = new ArrayList<>();

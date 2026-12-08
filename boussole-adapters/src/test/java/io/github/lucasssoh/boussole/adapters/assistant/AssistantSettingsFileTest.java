@@ -31,7 +31,7 @@ class AssistantSettingsFileTest {
         AssistantSettings read = settings().read();
 
         assertThat(read).isEqualTo(new AssistantSettings("opencode-zen", Optional.of("https://opencode.ai/zen/v1"), Optional.empty(),
-                Optional.empty(), 100_000, 1200, false, true));
+                Optional.empty(), 100_000, 4000, false, true));
         assertThat(read.configured()).isFalse();
         assertThat(settings().presets()).extracting(AssistantPreset::id)
                 .containsExactly("openrouter", "opencode-zen", "ollama", "lmstudio", "custom");

@@ -67,7 +67,7 @@ class AssistantTest {
 
         ModelRequest request = model.requests.getFirst();
         assertThat(request.model()).isEqualTo("fast");
-        assertThat(request.maxOutputTokens()).isEqualTo(1200);
+        assertThat(request.maxOutputTokens()).isEqualTo(AssistantSettings.DEFAULT_MAX_OUTPUT_TOKENS);
         assertThat(request.system())
                 .contains("Never digress", "extremely pedagogical", "Answer in French (`fr`)", "::::walkthrough[", "::::mcq{#practice}")
                 .contains("Session: Rôle de la couche réseau", "Step 5: question s11-a1", "(on the learner's screen)",

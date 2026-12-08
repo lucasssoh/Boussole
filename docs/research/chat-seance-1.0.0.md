@@ -33,7 +33,7 @@ Le nom : *Aparté* en français, *Aside* en anglais.
     Une réponse qui oublie le QCM attendu repasse par la correction.
   - Historique : les 8 derniers échanges ; chaque réponse revient comme le texte brut du modèle,
     son QCM compris.
-  - Limites : `max_output_tokens` (1 200) par réponse, `daily_token_limit` (100 000) par jour,
+  - Limites : `max_output_tokens` (4 000, raisonnement compris) par réponse, `daily_token_limit` (100 000) par jour,
     tous les parcours ensemble ; une fois atteinte, le modèle n'est pas appelé. Seuls les tokens
     du jour sont gardés (table `assistant_usage`, migration V6) : ni questions, ni réponses, ni
     QCM. Un pas à pas demande `strong_model` quand il est réglé.

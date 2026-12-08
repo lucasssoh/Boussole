@@ -11,6 +11,7 @@ minor release may break things and says so.
 - **Asking the Aside:** you write in one box, with *Step by step* and the send button on one line beneath your text. When you send a question, it rises to the top of the conversation and the answer starts just below it, its first lines in view however long it gets.
 
 ### Fixed
+- **« The model wrote no text »:** a model that thinks before it answers, such as Nemotron, could spend all its tokens thinking and answer nothing. An answer now has room for 4 000 tokens, thinking included, and a model that still writes nothing is asked once more, told to think briefly.
 - **Wide tables in the Aside:** a table or a formula wider than the panel no longer makes the whole conversation scroll sideways. A table narrows first, its cells wrapping at the width of the panel; only what still cannot fit, a long formula or a table too wide, scrolls by itself.
 - **Formulas followed by text:** a formula on its own display line followed by text on the same line (`$$…$$ et comme…`) no longer turns the rest of the paragraph into red code: the text goes on below the formula. This was most visible in the answers of the Aside.
 - **Blanks named as you see them:** the Aside now speaks of « blank 4 » (« le trou 4 »), never of `[[4]]`, the mark the course file uses for a blank; and it never gives the value of a blank you have not filled yet, even one it works out itself.
