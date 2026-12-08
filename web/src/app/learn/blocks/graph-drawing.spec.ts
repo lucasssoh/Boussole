@@ -33,4 +33,14 @@ describe('drawGraph', () => {
 
     expect(b.cx - b.width / 2 - (a.cx + a.width / 2)).toBeGreaterThanOrEqual(40);
   });
+
+  it('widens the gap for a long edge label, so that it never runs under the nodes beside it', () => {
+    const labelled = { from: 'a', to: 'b', directed: true, label: 'TCP, JSON/ligne', emphasized: false };
+    const graph: GraphBlockView = { type: 'graph', label: '', nodes: [node('a', 0, 0), node('b', 1, 0)], edges: [labelled], width: 1, height: 0 };
+
+    const { nodes: [a, b], edges: [line] } = drawGraph(graph);
+
+    expect(line.labelX - line.labelWidth / 2).toBeGreaterThan(a.cx + a.width / 2);
+    expect(line.labelX + line.labelWidth / 2).toBeLessThan(b.cx - b.width / 2);
+  });
 });

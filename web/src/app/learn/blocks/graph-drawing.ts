@@ -8,6 +8,8 @@ const NODE_HEIGHT = 40;
 const PADDING = 28;
 /** Roughly the width of a character of a node's text, in pixels. */
 const CHARACTER = 8.5;
+/** Room left on each side of an edge label, between it and the nodes. */
+const LABEL_MARGIN = 14;
 
 export interface DrawnNode {
   node: GraphNodeView;
@@ -40,8 +42,10 @@ export function drawGraph(graph: GraphBlockView): GraphDrawing {
   const widest = Math.max(NODE_HEIGHT, ...graph.nodes.map((node) => nodeWidth(node)));
   const left = PADDING + widest / 2;
   const top = PADDING + NODE_HEIGHT / 2;
-  // A column is as wide as the widest node and a gap, so that long names never touch.
-  const column = Math.max(UNIT, widest + GAP);
+  // A column is as wide as the widest node and a gap, so that long names never touch; the gap
+  // grows with the widest edge label, so that a label never runs under the nodes beside it.
+  const widestLabel = Math.max(0, ...graph.edges.map((edge) => labelWidth(edge)));
+  const column = Math.max(UNIT, widest + Math.max(GAP, widestLabel + 2 * LABEL_MARGIN));
   const nodes = graph.nodes.map((node) => ({ node, cx: left + node.x * column, cy: top + node.y * UNIT, width: nodeWidth(node) }));
   const byId = new Map(nodes.map((drawn) => [drawn.node.id, drawn]));
   const pairs = new Set(graph.edges.map((edge) => `${edge.from}\u0000${edge.to}`));
@@ -57,6 +61,10 @@ export function drawGraph(graph: GraphBlockView): GraphDrawing {
     nodes,
     edges,
   };
+}
+
+function labelWidth(edge: GraphEdgeView): number {
+  return edge.label ? edge.label.length * 7.5 + 12 : 0;
 }
 
 function nodeWidth(node: GraphNodeView): number {
@@ -80,7 +88,7 @@ function drawEdge(edge: GraphEdgeView, from: DrawnNode, to: DrawnNode, bend: num
   // The middle of the drawn line: a straight line's, or the point of the curve at its half.
   const labelX = bend === 0 ? (start.x + end.x) / 2 : (start.x + 2 * controlX + end.x) / 4;
   const labelY = bend === 0 ? (start.y + end.y) / 2 : (start.y + 2 * controlY + end.y) / 4;
-  return { edge, path, labelX, labelY, labelWidth: (edge.label?.length ?? 0) * 7.5 + 12 };
+  return { edge, path, labelX, labelY, labelWidth: labelWidth(edge) };
 }
 
 /** Where a line leaving the centre of a node towards (dx, dy) crosses its border, a little outside. */
