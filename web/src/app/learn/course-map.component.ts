@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, input, signal } from '@angular/core';
+import { numberRange, sessionNumbers } from './session-numbers';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
@@ -29,7 +30,7 @@ interface MapNode {
   done?: number;
   total?: number;
   waitingFor?: string;
-  /** The number of the session in the track (« 15 »), or the numbers of the sessions of a chapter (« 1–7 »). */
+  /** The number of the session (« 61 » for s61), or the numbers of the first and last sessions of a chapter (« 61–69 »). */
   number?: string;
 }
 
@@ -234,9 +235,8 @@ export class CourseMapComponent {
     void this.router.navigate([], { relativeTo: this.route, queryParams: { chapter }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
-  /** Each session's number in the track, 1 for the first, in the order of its chapters: the number its file and its ID usually carry. */
-  private readonly sessionNumbers = computed(() =>
-    new Map(this.course().chapters.flatMap((chapter) => chapter.sessions).map((entry, index) => [entry.id, index + 1] as const)));
+  /** Each session's number: that of its ID (s61 → 61), the one its file carries; its place in the track when the ID has none. */
+  private readonly sessionNumbers = computed(() => sessionNumbers(this.course().chapters.flatMap((chapter) => chapter.sessions).map((entry) => entry.id)));
 
   private chaptersView(): MapView {
     const chapters = this.course().chapters;
@@ -252,7 +252,7 @@ export class CourseMapComponent {
       const state: NodeState = written.length === 0 ? 'unwritten' : done === written.length ? 'done'
         : waiting && !this.settings.freeNavigation() ? 'locked' : holds ? 'next' : 'open';
       const numbers = chapter.sessions.map((entry) => this.sessionNumbers().get(entry.id)).filter((found) => found !== undefined);
-      const number = numbers.length === 0 ? undefined : numbers.length === 1 ? String(numbers[0]) : `${numbers[0]}–${numbers[numbers.length - 1]}`;
+      const number = numberRange(numbers);
       return { tint: this.tintOf(id), title: chapter.title, number, state, done, total: written.length,
         waitingFor: waiting ? chapter.waitingFor.map((wait) => titles.get(wait.id) ?? wait.title).join(', ') : undefined };
     }, (id) => this.chapterDone(chapters.find((found) => found.id === id)!), (id) => this.tintOf(id));
