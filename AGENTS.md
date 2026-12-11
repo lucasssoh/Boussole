@@ -142,6 +142,7 @@ words (no abbreviations).
 | `boussole validate` | validator / validateur |
 | `cursus/sources.yaml` | document tracking / suivi des documents |
 | `assistant`, the chat with a model inside a session | the Aside / l'Aparté |
+| `cap`, the plan of the sessions until the exams | the Heading / le Cap |
 
 ## Checking your work
 

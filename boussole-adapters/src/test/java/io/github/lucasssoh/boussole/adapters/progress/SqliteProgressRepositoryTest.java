@@ -66,7 +66,7 @@ class SqliteProgressRepositoryTest {
         assertThat(repository().attemptHistory()).extracting(AttemptRecord::verdict).containsExactly(Verdict.WRONG, Verdict.CORRECT);
         assertThat(repository().attemptHistory()).extracting(AttemptRecord::points).containsExactly(0.0, 1.5);
         assertThat(repository().attemptHistory()).extracting(AttemptRecord::session).containsExactly(Optional.empty(), Optional.of("s34"));
-        assertThat(repository().sessionsFinished()).containsExactly(new SessionFinishedRecord("oc", "s34", NOW.plusSeconds(60), 1));
+        assertThat(repository().sessionsFinished()).containsExactly(new SessionFinishedRecord("oc", "s34", NOW.plusSeconds(60), Duration.ofMinutes(40), 1));
     }
 
     @Test

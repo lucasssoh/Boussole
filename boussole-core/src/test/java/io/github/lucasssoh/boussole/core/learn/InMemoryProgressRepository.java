@@ -52,7 +52,7 @@ public final class InMemoryProgressRepository implements ProgressRepository {
     public void saveSessionFinished(SessionKey key, Instant at, Duration spent, double bonus) {
         finished.add(key);
         last.put(key.subject(), new LastActivity(at, Optional.of(key.session()), true));
-        finishedAt.add(new SessionFinishedRecord(key.subject(), key.session(), at, bonus));
+        finishedAt.add(new SessionFinishedRecord(key.subject(), key.session(), at, spent, bonus));
     }
 
     @Override

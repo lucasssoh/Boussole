@@ -10,17 +10,17 @@ import java.util.Optional;
  * version in the language they asked for when there is one, else the first. Progress is kept by
  * ID, so it is the same in every language.
  */
-final class CourseVersions {
+public final class CourseVersions {
 
     private CourseVersions() {
     }
 
-    static Course pick(List<Course> versions, Optional<String> language) {
+    public static Course pick(List<Course> versions, Optional<String> language) {
         return language.flatMap(wanted -> versions.stream().filter(course -> sameLanguage(course, wanted)).findFirst())
                 .orElse(versions.getFirst());
     }
 
-    static List<String> languages(List<Course> versions) {
+    public static List<String> languages(List<Course> versions) {
         return versions.stream().map(course -> course.subject().lang()).distinct().toList();
     }
 

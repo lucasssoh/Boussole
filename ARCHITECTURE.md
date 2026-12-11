@@ -160,6 +160,35 @@ harness, and the harness makes the precision more than the model does:
   written so far, which `LanguageModel.reply(request, written)` passes on while the model streams.
   Nothing is made up to look busy; the answer without progress passes `AssistantProgress.NONE`.
 
+**The Heading** (`learn.cap`; *Heading* in English, *Cap* in French) plans the sessions of each
+track, day by day, until its exam. It plans only once the learner gives at least one exam date
+ahead; without one, `ReadCap` answers its settings alone and the interface shows nothing of it
+outside its settings page. Nothing is fixed: the plan is made again from the progress at each read.
+
+- **What it places**: the written sessions not finished of each track with an exam ahead (the
+  built-in tracks are left out). A chapter or a session of the plan says what the exam asks of
+  it (`exam: key | useful | none`, FORMAT.md §3), and the learner may correct a chapter
+  (`ChangeExamImportance`). The *trunk* is the `key` sessions and every session they need; a
+  track without `key` takes its final mock exam, else every session not `none`. The trunk goes
+  first, then the `useful` sessions; `none` waits for after the exam (`CapTracks`).
+- **How long**: a lesson takes its planned time times the pace of its track: the median of spent
+  over planned on its finished lessons, or 1.2 under 3 lessons (`TrackPace`); the learner may
+  force one (0.5 to 3). A quick review or a mock exam takes its time allowed.
+- **When**: the free time of each day comes from the week (`CapWeek`, a default of evenings and
+  weekends), a day that differs replacing its day of the week; today counts from now, and exam
+  hours are removed (`CapSettings.free`). `CapPlanner` fills the days in order: the tracks whose
+  next session is in the trunk first, then the closest exam the learner is least sure of
+  (`(100 − confidence + 5) / days left`). A session never comes before one it needs, goes in one
+  stretch of free time, and the final mock exam waits for the eve of the exam.
+- **What does not fit**: each track says how many of its trunk sessions fit and the minutes
+  missing (`CapTrackStatus`); the rest is *later* (`CapLater`). `ReadCap` offers the time that
+  keeps one (`CapOffer`): after the last stretch of the latest day before the exam, ending by 23:00.
+- **A day without a session**: each read keeps the plan of the day (`CapSnapshot`, `LATEST`;
+  that of an earlier day becomes `PREVIOUS`). When days planned in it passed without a session
+  finished, `CapNotice` says what moved, until a session is finished today or the learner closes it.
+- **Left out**: the spaced quick reviews (a quick review of a chapter again some days later) are
+  not planned; the Heading places the reviews of the plan like any session.
+
 ### `boussole-adapters`
 
 The implementations of the ports:
@@ -167,6 +196,7 @@ The implementations of the ports:
 | Port | Adapter |
 |---|---|
 | `ContentRepository` | `FileContentRepository`: reads the folders of `config.yaml` with `boussole-format`, each again only when one of its course files changed (no watcher: a fingerprint of the files, compared on each request) |
+| `CapRepository` | `SqliteCapRepository`: the settings of the Heading and its last plans, beside the progress (`V7__cap.sql`), never in the folders of the tracks |
 | `ProgressRepository`, later `EventRepository` | `Sqlite…Repository`: plain JDBC; `SqliteDatabase` runs the migrations of `db/V*.sql` once each, counted by `PRAGMA user_version` |
 | `ReminderScheduler` (V2) | `SystemdReminderScheduler`, `LaunchdReminderScheduler`, `WindowsTaskReminderScheduler` |
 | `VideoCatalog` (of `boussole-format`) | `YoutubeOEmbedCatalog` |
@@ -326,6 +356,7 @@ rather than with the estimate alone.
 web/src/app/
 ├── core/        BoussoleApi and the types of the API (api.ts), language, theme, settings panel
 ├── i18n/        the interface in English and French, compiled in
+├── cap/         the Heading: its pages (/cap, /cap/days/:day, /cap/later, /cap/settings), the card of the home page
 ├── learn/       subjects, course outline, session player, side panel (video, PDF)
 │   ├── blocks/     BlockListComponent and one component per kind of block
 │   └── question/   MCQ and exercises, sharing QuestionState and QuestionFooterComponent
@@ -333,7 +364,9 @@ web/src/app/
 └── shared/      Markdown (markdown-it, KaTeX, :term, :pdf, gaps), code blocks (highlight.js), Mermaid
 ```
 
-- **The home page** puts on top the session to resume (in the subject studied last: the session
+- **The home page**, while the Heading plans (an exam date ahead), puts on top its sessions of
+  tonight, or of the next day that has some, then the exams; *The Heading* joins the header.
+  Otherwise it puts on top the session to resume (in the subject studied last: the session
   answered in last, unless finished, else the next one whose `prerequisites` are finished), the sessions of its chapter, then every
   subject with its progress. A subject's page shows all its sessions as a grid, chapter by
   chapter (`SessionGridComponent`), each card with how many of its questions are answered and
@@ -417,6 +450,12 @@ GET  …/lang/{lang}/files/{path}          the same, in one version of the track
 POST …/sessions/{session}/assistant?lang= the Aside: { screen, question, stepByStep, history, practiceAttempt, answers } → blocks, rawText, practice, usage, limitReached
 GET  /api/assistant                      the settings of the Aside (hasKey, never the key), the tokens of the day, the providers
 PUT  /api/assistant/settings             { provider, baseUrl, model, strongModel, dailyLimit, apiKey: null keeps it, "" removes it }
+GET  /api/cap?lang=                      the Heading: active, tracks, days, later, notice, offer, week, exceptions, settings
+PUT  /api/cap/tracks/{subject}           { exam: { day, start, end } | null, confidence: 0..100, pace: 0.5..3 | null }
+PUT  /api/cap/week                       { days: [{ weekday: 1..7, slots: [{ start, end }] }] }
+PUT, DELETE /api/cap/days/{day}          the free time of one day { slots }; DELETE gives it back to the week
+PUT  /api/cap/importance/{subject}/{chapter} { importance: key | useful | none | null (as the plan says) }
+POST /api/cap/notice/close               the notice of a day without a session, closed for today
 GET  /api/references/preview?url=        whether a web page a course cites may show beside the text
 GET  /api/stats                          points, culture rank, specialty of each field, streak, records, route
 GET  /api/ranks                          both ladders: every division, where it starts, its first level
@@ -460,6 +499,10 @@ estimated from the characters (four to a token, reasoning included); at the end,
 provider counted are kept, estimated the same way when it gives no usage. A provider that answers
 whole is read whole; one that refuses the streamed request (400, 422) is asked once more without
 it; one that stops for 60 s in the middle of its answer is a `provider` failure.
+
+The Heading: every change answers with the Heading made again, so that the interface draws what it
+gets. Days are `2026-12-14`, times `19:30`, both in the time zone of the computer; a setting out of
+range or two stretches of a day that overlap is a 400.
 
 ---
 
@@ -579,7 +622,7 @@ the provider chosen: a model on this computer (Ollama, LM Studio) keeps them on 
 |---|---|
 | Configuration | `$XDG_CONFIG_HOME/boussole/config.yaml` |
 | The key of the Aside's provider | `$XDG_CONFIG_HOME/boussole/assistant-key` (600), or `BOUSSOLE_ASSISTANT_KEY` |
-| Progress, plan, history, paired devices, the tokens of the Aside each day | `$XDG_DATA_HOME/boussole/state.db` |
+| Progress, plan, history, paired devices, the tokens of the Aside each day, the settings and last plans of the Heading | `$XDG_DATA_HOME/boussole/state.db` |
 | Network certificate | `$XDG_DATA_HOME/boussole/network/` (`network.p12` and its password, readable by its owner only) |
 | Courses | the subject folders listed in the configuration, never inside Boussole |
 | Agent runs started from `boussole` | `<subject>/.boussole/runs/` |

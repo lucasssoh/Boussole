@@ -8,27 +8,32 @@ import { subjectColor } from '../shared/subject-color';
 import { LearnFacade } from './learn.facade';
 import { LoadingComponent } from '../shared/loading.component';
 import { SessionGridComponent } from './session-grid.component';
+import { CapFacade } from '../cap/cap.facade';
+import { CapTonightComponent } from '../cap/cap-tonight.component';
 
 /** Built-in tracks whose ID starts so are about Boussole itself. */
 const HOW_TO = 'boussole-';
 
 /**
- * The home page: where to resume, on top (the session in progress in the subject studied last,
+ * The home page: the Heading of tonight on top while it plans (an exam date is ahead), else where to resume (the session in progress in the subject studied last,
  * or the first session of a subject not started yet), every subject of the learner with its
  * progress, then the tracks built into Boussole on two shelves: how to use Boussole, and others to
  * discover. The guide is what to resume only while there is no other subject.
  */
 @Component({
   selector: 'app-subject-list',
-  imports: [IconComponent, LoadingComponent, RouterLink, TranslocoPipe, RichTextComponent, SessionGridComponent],
+  imports: [IconComponent, LoadingComponent, RouterLink, TranslocoPipe, RichTextComponent, SessionGridComponent, CapTonightComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="page wide">
       @if (learn.unreachable()) {
         <p class="frame warning">{{ 'app.unreachable' | transloco }}</p>
       }
+      @if (cap.active()) {
+        <app-cap-tonight />
+      }
       <div class="home-top">
-      @if (resume(); as subject) {
+      @if (!cap.active() && resume(); as subject) {
         @if (subject.resume; as next) {
           <section class="resume-card subject-scope" [attr.lang]="subject.lang" [style.--subject]="color(subject.id)">
             <p class="eyebrow">{{ subject.name }} · <app-rich-text [text]="next.chapterTitle" /></p>
@@ -44,7 +49,7 @@ const HOW_TO = 'boussole-';
         }
       }
       </div>
-      @if (resumeChapter(); as chapter) {
+      @if (!cap.active() && resumeChapter(); as chapter) {
         @if (learn.course(); as course) {
           <div class="subject-scope" [style.--subject]="color(course.id)" [attr.lang]="course.lang">
             <app-session-grid [course]="course" [chapters]="[chapter]" [resume]="course.resume?.id ?? null" />
@@ -98,6 +103,7 @@ const HOW_TO = 'boussole-';
 })
 export class SubjectListComponent {
   protected readonly learn = inject(LearnFacade);
+  protected readonly cap = inject(CapFacade);
 
   /** The learner's own subjects, the built-in tracks left out; undefined until they are loaded. */
   protected readonly ownSubjects = computed(() => this.learn.subjects()?.filter((subject) => !subject.builtIn));
@@ -142,6 +148,7 @@ export class SubjectListComponent {
 
   constructor() {
     void this.learn.loadSubjects().catch(() => undefined);
+    void this.cap.load().catch(() => undefined);
     effect(() => {
       const subject = this.resume();
       if (subject) {

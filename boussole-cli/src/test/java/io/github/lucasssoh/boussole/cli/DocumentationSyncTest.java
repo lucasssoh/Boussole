@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import io.github.lucasssoh.boussole.core.device.DeviceRepository;
 import io.github.lucasssoh.boussole.core.device.PairingDesk;
 import io.github.lucasssoh.boussole.core.learn.ContentRepository;
+import io.github.lucasssoh.boussole.core.learn.cap.CapRepository;
 import io.github.lucasssoh.boussole.core.learn.progress.ProgressRepository;
 import io.github.lucasssoh.boussole.format.diagnostic.DiagnosticCode;
 import io.github.lucasssoh.boussole.format.model.block.Block;
@@ -92,7 +93,8 @@ class DocumentationSyncTest {
 
         List<String> useCases = Stream.of(classesIn(learn, "io.github.lucasssoh.boussole.core.learn"),
                         classesIn(learn.resolve("reward"), "io.github.lucasssoh.boussole.core.learn.reward"),
-                        classesIn(learn.resolve("assistant"), "io.github.lucasssoh.boussole.core.learn.assistant"))
+                        classesIn(learn.resolve("assistant"), "io.github.lucasssoh.boussole.core.learn.assistant"),
+                        classesIn(learn.resolve("cap"), "io.github.lucasssoh.boussole.core.learn.cap"))
                 .flatMap(stream -> stream)
                 .filter(DocumentationSyncTest::isUseCase)
                 .map(Class::getSimpleName)
@@ -196,7 +198,8 @@ class DocumentationSyncTest {
     private static boolean isUseCase(Class<?> type) {
         return Modifier.isPublic(type.getModifiers()) && !type.isInterface() && !type.isRecord() && !type.isEnum()
                 && Arrays.stream(type.getConstructors()).flatMap(constructor -> Arrays.stream(constructor.getParameterTypes()))
-                        .anyMatch(parameter -> parameter == ContentRepository.class || parameter == ProgressRepository.class);
+                        .anyMatch(parameter -> parameter == ContentRepository.class || parameter == ProgressRepository.class
+                                || parameter == CapRepository.class);
     }
 
     private static Stream<Class<?>> classesIn(Path folder, String packageName) {

@@ -120,3 +120,10 @@
   aliases: [landmarks]
   definition: >
     What a whole track keeps coming back to (a running example, a table, a figure), kept in view in a panel beside the steps. You can pin an example, a formula, a table or an algorithm there yourself.
+
+- id: heading
+  term: Heading
+  aliases: [the Heading]
+  definition: >
+    Your sessions laid out day by day until your exams, at your pace and in your free time.
+    It appears once you give the date of an exam.

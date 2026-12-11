@@ -7507,3 +7507,820 @@ button.aside-preset {
 .aside-resume-back {
   min-height: 44px;
 }
+
+/* The Heading (le Cap): one column, more air; the colour of a track only on its dots and bars,
+   one primary button per page. */
+
+.top-links a.cap-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
+a.button.quiet {
+  min-height: 40px;
+  padding: 0.3rem 0.7rem;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+}
+
+a.button.quiet:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.cap-page {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding-top: 2rem;
+}
+
+.cap-page > section + section,
+.cap-page > .cap-head + section {
+  margin-top: 2.75rem;
+}
+
+.cap-dot {
+  display: inline-block;
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--subject);
+}
+
+.cap-muted {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.cap-label {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.cap-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 2rem;
+}
+
+.cap-head h1 {
+  margin: 0;
+}
+
+.cap-head p {
+  margin: 0.3rem 0 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.cap-head-links {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.cap-empty {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  padding: 1.5rem 1.6rem;
+  border-radius: 24px;
+  background: var(--surface-2);
+  font-weight: 700;
+}
+
+.cap-empty p {
+  margin: 0;
+}
+
+/* A session on one line. */
+.cap-lines {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cap-line {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.35rem 0;
+}
+
+.cap-line.moved {
+  margin-left: -0.6rem;
+  padding-left: 0.6rem;
+  box-shadow: inset 3px 0 0 var(--partly);
+}
+
+.cap-line-title {
+  flex: 1;
+  font-weight: 700;
+}
+
+.cap-line-kind {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cap-line-time {
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Tonight, on the home page. */
+.cap-tonight {
+  margin: 1rem 0 0;
+  padding: 1.5rem 1.6rem;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--brand) 12%, var(--surface));
+}
+
+.cap-when {
+  margin: 0;
+  color: var(--brand);
+  font-size: 0.85rem;
+  font-weight: 900;
+}
+
+.cap-tonight h1 {
+  margin: 0.2rem 0 1rem;
+}
+
+.cap-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.1rem;
+}
+
+.cap-tonight .button.primary,
+.cap-session .button.primary,
+.cap-offer button.primary,
+.cap-empty .button.primary {
+  --subject: var(--brand);
+  --subject-ink: var(--brand);
+  --subject-deep: color-mix(in srgb, var(--brand) 60%, #000);
+  --on-subject: var(--surface);
+}
+
+.cap-exams {
+  margin-top: 2.25rem;
+}
+
+.cap-exam {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.cap-exam:first-of-type {
+  border-top: 0;
+}
+
+.cap-exam-day {
+  min-width: 7rem;
+  font-weight: 800;
+}
+
+.cap-exam-track {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.cap-exam-hours {
+  color: var(--muted);
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+/* The days at a glance. */
+.cap-strip {
+  display: grid;
+  grid-template-columns: repeat(var(--days), minmax(0, 1fr));
+  align-items: end;
+  gap: 4px;
+}
+
+.cap-column {
+  display: grid;
+  grid-template-rows: 1.4rem 120px auto;
+  justify-items: center;
+  gap: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.cap-flag {
+  display: flex;
+  align-items: end;
+}
+
+.cap-bar {
+  display: flex;
+  flex-direction: column-reverse;
+  align-self: end;
+  gap: 2px;
+  width: min(100%, 22px);
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
+.cap-bar i {
+  display: block;
+  border-radius: 2px;
+}
+
+.cap-bar.missed {
+  background: repeating-linear-gradient(135deg, var(--surface-2) 0 4px, transparent 4px 8px);
+}
+
+.cap-column-day {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.cap-column.today .cap-column-day {
+  color: var(--text);
+  font-weight: 900;
+}
+
+.cap-column.today .cap-bar {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.cap-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.cap-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* The essential sessions placed before each exam. */
+.cap-cover {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.cap-cover-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6rem auto;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.45rem 0;
+}
+
+.cap-cover-row .xp-fill {
+  background: var(--subject);
+}
+
+.cap-cover-name {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 700;
+}
+
+.cap-cover-value {
+  min-width: 4.5rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cap-cover-row.short .cap-cover-value {
+  color: var(--partly);
+}
+
+/* Day by day. */
+.cap-days {
+  display: grid;
+}
+
+.cap-day-row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1.1rem 0;
+  border-top: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.cap-day-row:first-child {
+  border-top: 0;
+}
+
+a.cap-day-row:hover .cap-day-name {
+  color: var(--brand);
+}
+
+.cap-day-row.past {
+  opacity: 0.55;
+}
+
+.cap-day-name {
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.cap-day-name small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.cap-day-row.today .cap-day-name {
+  color: var(--brand);
+}
+
+.cap-flagline,
+.cap-evline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.25rem 0;
+  font-weight: 800;
+}
+
+.cap-flagline {
+  color: var(--partly);
+}
+
+.cap-evline {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+/* One day. */
+.cap-slots {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.cap-slot {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+.cap-slot-time {
+  padding-top: 1rem;
+  color: var(--muted);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cap-session {
+  display: grid;
+  gap: 0.3rem;
+  padding: 1rem 1.15rem;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.cap-session.next {
+  padding: 1.2rem 1.25rem;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--brand) 12%, var(--surface));
+}
+
+.cap-session-track {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.cap-session-title {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.cap-session-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.cap-session .button {
+  justify-self: start;
+  margin-top: 0.6rem;
+}
+
+.cap-gap {
+  margin: 0;
+  padding: 0.3rem 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+details.cap-more {
+  margin-top: 0.4rem;
+}
+
+details.cap-more summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 32px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+}
+
+details.cap-more summary::-webkit-details-marker {
+  display: none;
+}
+
+details.cap-more summary .icon-host {
+  transform: rotate(-90deg);
+  transition: transform 0.15s;
+}
+
+details.cap-more[open] summary {
+  color: var(--text);
+}
+
+details.cap-more[open] summary .icon-host {
+  transform: none;
+}
+
+/* Later. */
+.cap-later + .cap-later {
+  margin-top: 2rem;
+}
+
+.cap-later h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+}
+
+.cap-later-first {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.45rem 1rem;
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.cap-later-first .cap-line {
+  flex: 1;
+}
+
+.cap-later-first .cap-dot {
+  display: none;
+}
+
+.cap-later .cap-lines {
+  margin-top: 0.3rem;
+  padding-left: 1rem;
+}
+
+.cap-wait {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  margin: 0.6rem 0 0;
+  color: var(--partly);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+/* The day after a day without a session. */
+.cap-notice {
+  margin-bottom: 2.5rem;
+  padding: 1.4rem 1.5rem;
+  border-radius: 24px;
+  background: var(--surface-2);
+}
+
+.cap-notice-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.cap-notice h1 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.cap-notice-head p {
+  margin: 0.3rem 0 0;
+}
+
+.cap-notice > .cap-lines {
+  margin-top: 1rem;
+}
+
+.cap-change {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.35rem 0;
+}
+
+.cap-change-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--partly);
+}
+
+.cap-change-icon.later {
+  color: var(--wrong);
+}
+
+.cap-change-to {
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cap-offer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-top: 1.2rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+}
+
+.cap-offer p {
+  flex: 1 1 14rem;
+  margin: 0;
+  font-weight: 700;
+}
+
+/* Settings: five groups, folded. */
+.cap-settings details {
+  border-top: 1px solid var(--line);
+}
+
+.cap-settings details:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+
+.cap-settings summary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3.6rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.cap-settings summary::-webkit-details-marker {
+  display: none;
+}
+
+.cap-settings summary h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.cap-settings summary .icon-host {
+  color: var(--muted);
+  transform: rotate(-90deg);
+  transition: transform 0.15s;
+}
+
+.cap-settings details[open] summary .icon-host {
+  transform: none;
+}
+
+.cap-sum {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+.cap-settings-body {
+  padding: 0 0 1.4rem;
+}
+
+.cap-settings-body h3 {
+  margin: 1.2rem 0 0.3rem;
+  font-size: 0.95rem;
+}
+
+.cap-row {
+  display: grid;
+  grid-template-columns: minmax(8rem, 0.8fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 0.4rem 1rem;
+  padding: 0.5rem 0;
+}
+
+.cap-row-label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-weight: 700;
+}
+
+.cap-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.cap-fields input[type='date'],
+.cap-fields input[type='time'] {
+  min-height: 44px;
+  padding: 0.3rem 0.45rem;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  font-size: 16px;
+}
+
+.cap-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.15rem 0.2rem 0.15rem 0.3rem;
+  border-radius: 14px;
+  background: var(--surface-2);
+  font-weight: 700;
+}
+
+.cap-chip input[type='time'] {
+  min-height: 36px;
+  padding: 0.1rem 0.3rem;
+  border: 0;
+  background: transparent;
+}
+
+.cap-chip button.quiet {
+  padding: 0.3rem;
+  color: var(--muted);
+}
+
+.cap-confidence {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.cap-confidence input[type='range'] {
+  width: 100%;
+  accent-color: var(--subject);
+}
+
+.cap-confidence output {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.cap-pick {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.cap-pick button {
+  min-height: 34px;
+  padding: 0.1rem 0.65rem;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.cap-pick button[aria-pressed='true'] {
+  background: var(--surface);
+  box-shadow: 0 1px 0 var(--line);
+  color: var(--text);
+}
+
+@media (max-width: 600px) {
+  .cap-page {
+    padding-top: 1.5rem;
+  }
+
+  .cap-day-row {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+
+  .cap-column {
+    grid-template-rows: 1.2rem 96px auto;
+  }
+
+  .cap-column-day {
+    font-size: 0.62rem;
+  }
+
+  .cap-strip {
+    gap: 2px;
+  }
+
+  .cap-row {
+    grid-template-columns: 1fr;
+  }
+
+  .cap-slot {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+  }
+
+  .cap-slot-time {
+    padding-top: 0;
+    text-align: left;
+  }
+
+  .cap-cover-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .cap-cover-row .xp-track {
+    display: none;
+  }
+
+  .cap-exam-day {
+    min-width: 5.5rem;
+  }
+
+  .cap-line-kind,
+  .cap-change-to,
+  .cap-sum {
+    display: none;
+  }
+
+  .top-links a.cap-link .icon-host {
+    display: none;
+  }
+}

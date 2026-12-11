@@ -14,6 +14,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -137,6 +138,29 @@ class ServerApiTest {
     @Test
     void lists_the_subjects() throws Exception {
         assertThat(get("/api/subjects").body()).contains("\"id\":\"reseaux\"", "\"written\":2");
+    }
+
+    @Test
+    void the_heading_plans_once_an_exam_date_is_given_and_keeps_its_settings() throws Exception {
+        assertThat(get("/api/cap").body()).contains("\"active\":false", "\"subject\":\"reseaux\"", "\"planned\":\"key\"");
+
+        String exam = LocalDate.now().plusDays(3).toString();
+        HttpResponse<String> planned = put("/api/cap/tracks/reseaux",
+                "{\"exam\":{\"day\":\"" + exam + "\",\"start\":\"08:00\",\"end\":\"10:00\"},\"confidence\":30,\"pace\":null}");
+        assertThat(planned.statusCode()).isEqualTo(200);
+        assertThat(planned.body()).contains("\"active\":true", "\"exams\":[\"reseaux\"]", "\"confidence\":30", "\"trunkLeft\":");
+
+        assertThat(put("/api/cap/importance/reseaux/couche-reseau", "{\"importance\":\"none\"}").body()).contains("\"learner\":\"none\"");
+        assertThat(put("/api/cap/importance/reseaux/couche-reseau", "{\"importance\":\"maybe\"}").statusCode()).isEqualTo(400);
+        assertThat(put("/api/cap/days/" + exam, "{\"slots\":[{\"start\":\"14:00\",\"end\":\"16:00\"}]}").body())
+                .contains("\"exceptions\":[{\"day\":\"" + exam + "\",\"slots\":[{\"start\":\"14:00\",\"end\":\"16:00\"}]}]");
+        assertThat(put("/api/cap/days/" + exam, "{\"slots\":[{\"start\":\"16:00\",\"end\":\"14:00\"}]}").statusCode()).isEqualTo(400);
+        assertThat(client.send(HttpRequest.newBuilder(uri("/api/cap/days/" + exam)).header("X-Boussole", "1").DELETE().build(),
+                HttpResponse.BodyHandlers.ofString()).body()).contains("\"exceptions\":[]");
+        assertThat(post("/api/cap/notice/close", "{}").statusCode()).isEqualTo(200);
+
+        put("/api/cap/importance/reseaux/couche-reseau", "{\"importance\":null}");
+        assertThat(put("/api/cap/tracks/reseaux", "{\"exam\":null,\"confidence\":50,\"pace\":null}").body()).contains("\"active\":false");
     }
 
     @Test

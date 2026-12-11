@@ -16,7 +16,7 @@ chapters:
         file: g2-setting-up-a-track.md
       - id: g3
         title: Studying a session
-        duration: 15
+        duration: 20
         goal: Move step by step, answer on the first try and read the explained answer.
         file: g3-studying-a-session.md
       - id: g4

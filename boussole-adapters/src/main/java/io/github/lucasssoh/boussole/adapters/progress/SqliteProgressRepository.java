@@ -176,12 +176,12 @@ public final class SqliteProgressRepository implements ProgressRepository {
 
     @Override
     public List<SessionFinishedRecord> sessionsFinished() {
-        return query("SELECT subject, session, at, bonus FROM session_finished ORDER BY at, id", statement -> {
+        return query("SELECT subject, session, at, spent_seconds, bonus FROM session_finished ORDER BY at, id", statement -> {
             List<SessionFinishedRecord> found = new ArrayList<>();
             try (ResultSet rows = statement.executeQuery()) {
                 while (rows.next()) {
                     found.add(new SessionFinishedRecord(rows.getString("subject"), rows.getString("session"),
-                            Instant.parse(rows.getString("at")), rows.getDouble("bonus")));
+                            Instant.parse(rows.getString("at")), Duration.ofSeconds(rows.getLong("spent_seconds")), rows.getDouble("bonus")));
                 }
             }
             return found;

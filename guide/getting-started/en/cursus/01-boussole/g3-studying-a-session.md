@@ -3,7 +3,8 @@ id: g3
 objectives:
   - Move through a session step by step, following the Trail.
   - Answer on the first try, with nudges, and read the explained answer.
-terms: [step, trail, guided-mode, first-try, nudge, final-check, streak, tier, quick-review, replay, landmark]
+  - Give the date of an exam and follow the Heading.
+terms: [step, trail, guided-mode, first-try, nudge, final-check, streak, tier, quick-review, replay, landmark, heading]
 written_by:
   - model: claude-opus-5-5
     tool: Claude Code
@@ -167,6 +168,42 @@ Two statements are true; read the paragraph on progress again.
 True: the nudge before answering, and more points in a demanding track. False: a wrong answer
 earns nothing, your answer counts on the first try, and a mock exam keeps its corrections for the
 end.
+:::
+::::
+
+## Before an exam: the Heading {#heading}
+
+**"The exams are next week. What do I study tonight?"** Give the date of each exam: the
+:term[Heading]{id=heading} lays out your sessions, day by day, until them.
+
+- **Tonight on top**: the home page shows the sessions of tonight, and *Start* opens the first.
+- **What the exam needs first**: the essential sessions come before the others, never before a
+  session they need. The plan of the track says what the exam asks; you can change it.
+- **At your pace**: a lesson takes the time you usually spend, measured on your finished lessons.
+- **Your free time**: evenings and weekends at first; change each day of the week, or one day.
+- **What does not fit** waits in *Later*, and the Heading offers the time to add that keeps an
+  essential session.
+- **A day without a session**: the next day, the Heading says what moved.
+
+The times are only a guide: the order is what counts, and nothing is locked.
+
+::::mcq{#g3-a3}
+Your exam is on Monday. An essential session needs a session you have not done yet. Where does the
+Heading put it?
+
+- [x] After the session it needs
+- [ ] First, since it is essential
+  > Never before a session it needs: you would lack what it builds on.
+- [ ] After the exam
+  > Only what the exam does not ask waits for after it.
+
+:::hint
+Can you study a session before the one it needs?
+:::
+
+:::solution
+**After the session it needs**: the Heading never puts a session before one it needs, and places
+both before the exam when your free time allows.
 :::
 ::::
 

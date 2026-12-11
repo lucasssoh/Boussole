@@ -59,6 +59,11 @@ package "assistant" {
   class AssistantRequest <<record: screen, question, stepByStep, history, practiceAttempt, answers>>
   class AssistantAnswerView <<record: blocks, rawText, practice, usage, limitReached>>
 }
+package "cap" <<the Heading>> {
+  class CapController <<GET /api/cap?lang, PUT …/tracks/{subject}, …/week, …/days/{day} (DELETE: back to the week), …/importance/{subject}/{chapter}, POST …/notice/close>>
+  class CapView <<record: days and times as text, absent as null>>
+  class CapRequests <<records: Track, Week, Day, Importance>>
+}
 package "reward" {
   class StatsController <<GET /api/stats, /api/ranks, /api/achievements>>
   class "StatsController.StatsView" as StatsView <<record: points, ranks, records, route>>
@@ -158,6 +163,9 @@ CourseView *-- PrerequisiteView : a session waits for
 CourseView *-- ScoreView : score
 SessionController ..> SessionView
 AssistantController --> core : AskAssistant, ReadAssistant, ChangeAssistantSettings
+CapController --> core : ReadCap, ChangeCapTrack, ChangeCapWeek, ChangeCapDay, ChangeExamImportance, CloseCapNotice
+CapController ..> CapView : each change answers with the Heading
+CapController ..> CapRequests
 AssistantController ..> AssistantView
 AssistantController ..> AssistantAnswerView
 AssistantController ..> AssistantEvents : Accept: text/event-stream

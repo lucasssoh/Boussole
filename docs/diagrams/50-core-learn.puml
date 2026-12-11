@@ -5,7 +5,7 @@ skinparam nodesep 40
 skinparam ranksep 50
 hide empty members
 hide circle
-title boussole-core — studying a course (packages learn, learn.check, learn.progress, learn.reward, learn.assistant) and the web pages it cites (reference)
+title boussole-core — studying a course (packages learn, learn.check, learn.progress, learn.reward, learn.assistant, learn.cap) and the web pages it cites (reference)
 
 package "learn" {
   interface ContentRepository <<port>> {
@@ -304,6 +304,59 @@ package "learn.assistant" {
   class LanguageModelException
 }
 
+package "learn.cap" <<the Heading>> {
+  class ReadCap <<use case>> {
+    +read(Optional<String> lang) : Cap
+  }
+  class ChangeCapTrack <<use case>> {
+    +change(subject, Optional<CapExam>, confidence, Optional<Double> pace)
+  }
+  class ChangeCapWeek <<use case>> {
+    +change(CapWeek)
+  }
+  class ChangeCapDay <<use case>> {
+    +change(LocalDate, Optional<List<TimeSlot>>)
+  }
+  class ChangeExamImportance <<use case>> {
+    +change(subject, chapter, Optional<ExamImportance>)
+  }
+  class CloseCapNotice <<use case>> {
+    +close()
+  }
+  interface CapRepository <<port>> {
+    +settings() : CapSettings
+    +saveTrack(…) / saveWeek(…) / saveDay(…) / saveImportance(…)
+    +snapshot(Kind) : Optional<CapSnapshot>
+    +saveSnapshot(Kind, CapSnapshot)
+    +noticeClosed() : Optional<LocalDate>
+    +closeNotice(LocalDate)
+  }
+  class CapTracks <<helpers: pace, trunk, queue of a track>> {
+    ~{static} pace(Course, CapSettings, history) : TrackPace
+    ~{static} track(Course, CapExam, CapSettings, finished, TrackPace) : CapTrack
+  }
+  class CapPlanner <<helpers: the days filled by priority>> {
+    ~{static} plan(today, List<CapTrack>, free) : CapPlan
+  }
+  class TrackPace <<record: median of spent / planned, × 1.2 under 3 lessons>>
+  class CapSettings <<record: exams, confidence, paces, week, days, importance>> {
+    +free(day, now, exams) : List<TimeSlot>
+  }
+  class CapSnapshot <<record: the day of each session, LATEST or PREVIOUS>>
+  class Cap <<record: tracks, days, later, notice, offer, settings>>
+  class CapDay <<record: free time, CapItem, exams>>
+  class CapSession <<record: minutes at the learner's pace, trunk, opens>>
+  class CapTrackStatus <<record: trunkPlaced of trunkLeft, shortfall>>
+  class CapLater <<record>>
+  class CapNotice <<record: missed days, changes>>
+  class CapOffer <<record: the time that keeps a session>>
+  class CapTrackSettings <<record>>
+  class CapExam <<record: day, start, end>>
+  class CapWeek <<record>>
+  class TimeSlot <<record: 19:30-22:30>>
+  class InvalidCapSettingsException
+}
+
 package "reference" {
   class PreviewWebPage <<use case>> {
     +preview(url) : PagePreview
@@ -398,6 +451,23 @@ ResponseChecker ..> CheckResult
 CheckResult *-- CheckedItem : items
 CheckResult --> Verdict
 AskAssistant --> OpenSession : the session, its questions
+ReadCap --> ContentRepository : tracks
+ReadCap --> ProgressRepository : sessions finished
+ReadCap --> CapRepository : settings, plans
+ReadCap --> RewardedSubjects : built-in tracks left out
+ReadCap ..> CapTracks
+ReadCap ..> CapPlanner
+ReadCap ..> Cap
+CapTracks ..> TrackPace
+CapTracks ..> CourseVersions : one language
+CapPlanner ..> CapDay
+CapRepository ..> CapSettings
+CapRepository ..> CapSnapshot
+ChangeCapTrack --> CapRepository
+ChangeCapWeek --> CapRepository
+ChangeCapDay --> CapRepository
+ChangeExamImportance --> CapRepository
+CloseCapNotice --> CapRepository
 AskAssistant --> LanguageModel : model
 AskAssistant --> AssistantSettingsRepository : settings
 AskAssistant --> ProgressRepository : answers, tokens of the day

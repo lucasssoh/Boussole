@@ -21,6 +21,7 @@ package "content" {
 
 package "progress" {
   class SqliteProgressRepository <<exercise_progress, attempt, session_finished, assistant_usage>>
+  class SqliteCapRepository <<cap_track, cap_week, cap_day, cap_importance, cap_snapshot, cap_notice>>
   class SqliteDeviceRepository <<device>>
   class SqliteDatabase {
     +{static} open(Path) : SqliteDatabase
@@ -101,6 +102,7 @@ package "web" {
 interface ContentRepository <<boussole-core port>>
 interface ProgressRepository <<boussole-core port>>
 interface DeviceRepository <<boussole-core port>>
+interface CapRepository <<boussole-core port>>
 interface VideoCatalog <<boussole-format>>
 interface WebPages <<boussole-core port>>
 interface OfficeDocuments <<boussole-core port>>
@@ -116,6 +118,8 @@ SubjectFolderCache ..> CourseFilesFingerprint : changed?
 SubjectFolderCache ..> CourseLoader : reads again
 ProgressRepository <|.. SqliteProgressRepository
 SqliteProgressRepository --> SqliteDatabase : database
+CapRepository <|.. SqliteCapRepository
+SqliteCapRepository --> SqliteDatabase : database
 DeviceRepository <|.. SqliteDeviceRepository
 SqliteDeviceRepository --> SqliteDatabase : database
 LocalCertificate ..> NetworkAddresses : names them all

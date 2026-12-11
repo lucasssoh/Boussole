@@ -16,7 +16,7 @@ chapters:
         file: g2-preparer-un-parcours.md
       - id: g3
         title: Étudier une séance
-        duration: 15
+        duration: 20
         goal: Avancer étape par étape, répondre du premier coup et lire la correction expliquée.
         file: g3-etudier-une-seance.md
       - id: g4

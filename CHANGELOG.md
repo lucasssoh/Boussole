@@ -7,6 +7,7 @@ minor release may break things and says so.
 ## Unreleased
 
 ### Added
+- **The Heading:** give the date of your exams and the Heading lays out your sessions, day by day, until them. The home page shows tonight's sessions and *Start* opens the first; *The Heading* in the header shows the days at a glance, then each day in detail. The sessions the exam needs come first, never before a session they need, at your own pace, measured on your lessons. Set your free time for each day of the week or for one day, your confidence in each track, and what the exam asks of each chapter. What does not fit waits in *Later*, with the time to add that keeps an essential session. After a day without a session, the Heading says what moved.
 - **What the exam asks, in the plan:** a chapter or a session of `syllabus.yaml` can now say `exam: key` (the exam cannot do without it), `useful` (the default) or `none` (the exam does not ask it). A session takes the value of its chapter unless it has its own; any other value is reported (`F001`). Agents that plan a track now fill it in from the past exams, and the track *Writing a track by hand* teaches it.
 
 ### Changed

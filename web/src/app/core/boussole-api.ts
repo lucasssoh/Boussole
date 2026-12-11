@@ -11,6 +11,9 @@ import {
   AssistantSettingsUpdate,
   AttemptRequest,
   AttemptResult,
+  Cap,
+  CapExam,
+  CapSlot,
   Course,
   CourseSummary,
   Ladders,
@@ -141,6 +144,36 @@ export class BoussoleApi {
     return readAnswerStream(response.body, onStep);
   }
 
+  /** The Heading: the sessions of each day until the exams, and its settings. Each change answers with the Heading made again. */
+  cap(lang: string | null = null): Promise<Cap> {
+    return this.get(`/api/cap${query({ lang })}`);
+  }
+
+  /** {@code exam} null removes it; {@code pace} null goes back to the pace measured. */
+  saveCapTrack(subject: string, exam: CapExam | null, confidence: number, pace: number | null, lang: string | null = null): Promise<Cap> {
+    return this.put(`/api/cap/tracks/${enc(subject)}${query({ lang })}`, { exam, confidence, pace });
+  }
+
+  /** {@code days}: the free time of each day of the week, 1 Monday to 7 Sunday. */
+  saveCapWeek(days: { weekday: number; slots: CapSlot[] }[], lang: string | null = null): Promise<Cap> {
+    return this.put(`/api/cap/week${query({ lang })}`, { days });
+  }
+
+  /** The free time of one day in place of its day of the week; null gives it back to the week. */
+  saveCapDay(day: string, slots: CapSlot[] | null, lang: string | null = null): Promise<Cap> {
+    const path = `/api/cap/days/${enc(day)}${query({ lang })}`;
+    return slots === null ? firstValueFrom(this.http.delete<Cap>(path)) : this.put(path, { slots });
+  }
+
+  /** What the exam asks of a chapter, as the learner says it; null goes back to the plan. */
+  saveExamImportance(subject: string, chapter: string, importance: string | null, lang: string | null = null): Promise<Cap> {
+    return this.put(`/api/cap/importance/${enc(subject)}/${enc(chapter)}${query({ lang })}`, { importance });
+  }
+
+  closeCapNotice(lang: string | null = null): Promise<Cap> {
+    return this.post(`/api/cap/notice/close${query({ lang })}`, {});
+  }
+
   /** Whether a web page cited by a course can show beside the text. */
   previewPage(url: string): Promise<PagePreview> {
     return this.get(`/api/references/preview?url=${enc(url)}`);
@@ -161,6 +194,10 @@ export class BoussoleApi {
 
   private get<T>(url: string): Promise<T> {
     return firstValueFrom(this.http.get<T>(url));
+  }
+
+  private put<T>(url: string, body: unknown): Promise<T> {
+    return firstValueFrom(this.http.put<T>(url, body));
   }
 
   private post<T>(url: string, body: unknown): Promise<T> {

@@ -136,7 +136,7 @@ class RewardTest {
         void counts_the_points_of_the_history_and_the_bonuses() {
             answer("reseaux", "s11-a1", "2026-10-20T08:00:00Z", 0);
             answer("reseaux", "s11-a2", "2026-10-21T08:05:00Z", 3);
-            finished.add(new SessionFinishedRecord("reseaux", "s11", Instant.parse("2026-10-21T09:00:00Z"), 1));
+            finished.add(new SessionFinishedRecord("reseaux", "s11", Instant.parse("2026-10-21T09:00:00Z"), Duration.ofMinutes(30), 1));
 
             assertThat(statsOn("2026-10-21").points()).isEqualTo(4);
         }
@@ -161,8 +161,8 @@ class RewardTest {
             answer("oc", "a", "2026-10-11T08:00:00Z", 0);
             answer("oc", "b", "2026-10-12T08:00:00Z", 0);
             answer("oc", "c", "2026-10-20T08:00:00Z", 1);
-            finished.add(new SessionFinishedRecord("oc", "s1", Instant.parse("2026-10-20T09:00:00Z"), 2));
-            finished.add(new SessionFinishedRecord("oc", "s1", Instant.parse("2026-10-21T09:00:00Z"), 0));
+            finished.add(new SessionFinishedRecord("oc", "s1", Instant.parse("2026-10-20T09:00:00Z"), Duration.ofMinutes(30), 2));
+            finished.add(new SessionFinishedRecord("oc", "s1", Instant.parse("2026-10-21T09:00:00Z"), Duration.ofMinutes(30), 0));
 
             assertThat(statsOn("2026-10-21").records()).isEqualTo(new Records(3, 1, 1, 2, 3));
         }
@@ -170,7 +170,7 @@ class RewardTest {
         @Test
         void a_subject_left_out_of_the_rewards_earns_nothing_and_keeps_no_streak() {
             answer("guide", "g1-q1", "2026-10-21T08:00:00Z", 1);
-            finished.add(new SessionFinishedRecord("guide", "g1", Instant.parse("2026-10-21T09:00:00Z"), 1));
+            finished.add(new SessionFinishedRecord("guide", "g1", Instant.parse("2026-10-21T09:00:00Z"), Duration.ofMinutes(30), 1));
 
             assertThat(statsOn("2026-10-21").points()).isZero();
             assertThat(statsOn("2026-10-21").streakDays()).isZero();

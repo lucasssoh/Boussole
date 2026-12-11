@@ -12,6 +12,14 @@ import io.github.lucasssoh.boussole.core.reference.WebPages;
 import io.github.lucasssoh.boussole.adapters.progress.SqliteDatabase;
 import io.github.lucasssoh.boussole.adapters.progress.SqliteProgressRepository;
 import io.github.lucasssoh.boussole.adapters.progress.SqliteDeviceRepository;
+import io.github.lucasssoh.boussole.adapters.progress.SqliteCapRepository;
+import io.github.lucasssoh.boussole.core.learn.cap.CapRepository;
+import io.github.lucasssoh.boussole.core.learn.cap.ChangeCapDay;
+import io.github.lucasssoh.boussole.core.learn.cap.ChangeCapTrack;
+import io.github.lucasssoh.boussole.core.learn.cap.ChangeCapWeek;
+import io.github.lucasssoh.boussole.core.learn.cap.ChangeExamImportance;
+import io.github.lucasssoh.boussole.core.learn.cap.CloseCapNotice;
+import io.github.lucasssoh.boussole.core.learn.cap.ReadCap;
 import io.github.lucasssoh.boussole.core.device.AnswerPairingRequest;
 import io.github.lucasssoh.boussole.core.device.ClaimPairing;
 import io.github.lucasssoh.boussole.core.device.CollectPairing;
@@ -63,6 +71,41 @@ class LearningConfiguration {
     @Bean
     ProgressRepository progressRepository(SqliteDatabase database) {
         return new SqliteProgressRepository(database);
+    }
+
+    @Bean
+    CapRepository capRepository(SqliteDatabase database) {
+        return new SqliteCapRepository(database);
+    }
+
+    @Bean
+    ReadCap readCap(ContentRepository content, ProgressRepository progress, CapRepository cap, RewardedSubjects rewarded, Clock clock) {
+        return new ReadCap(content, progress, cap, rewarded, clock);
+    }
+
+    @Bean
+    ChangeCapTrack changeCapTrack(CapRepository cap) {
+        return new ChangeCapTrack(cap);
+    }
+
+    @Bean
+    ChangeCapWeek changeCapWeek(CapRepository cap) {
+        return new ChangeCapWeek(cap);
+    }
+
+    @Bean
+    ChangeCapDay changeCapDay(CapRepository cap) {
+        return new ChangeCapDay(cap);
+    }
+
+    @Bean
+    ChangeExamImportance changeExamImportance(CapRepository cap) {
+        return new ChangeExamImportance(cap);
+    }
+
+    @Bean
+    CloseCapNotice closeCapNotice(CapRepository cap, Clock clock) {
+        return new CloseCapNotice(cap, clock);
     }
 
     @Bean

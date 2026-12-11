@@ -588,3 +588,105 @@ export interface AssistantAnswer {
   usage: { input: number; output: number; usedToday: number; dailyLimit: number };
   limitReached: boolean;
 }
+
+/** A stretch of free time, times as 19:30. */
+export interface CapSlot {
+  start: string;
+  end: string;
+}
+
+export interface CapExam {
+  day: string;
+  start: string;
+  end: string;
+}
+
+/** How long the learner takes on the lessons of a track, against the time planned. */
+export interface CapPace {
+  factor: number;
+  measured: number;
+  forced: boolean;
+}
+
+export type ExamImportance = 'key' | 'useful' | 'none';
+
+/** A session left before an exam: {@code minutes} at the learner's pace, {@code planned} as the plan says. */
+export interface CapSession {
+  subject: string;
+  id: string;
+  title: string;
+  chapter: string;
+  kind: 'lesson' | 'review' | 'exam';
+  planned: number;
+  minutes: number;
+  importance: ExamImportance;
+  trunk: boolean;
+  opens: string | null;
+}
+
+/** A track with an exam ahead: {@code trunkPlaced} of its {@code trunkLeft} essential sessions left fit before it, {@code shortfall} minutes are missing for the others. */
+export interface CapTrack {
+  subject: string;
+  name: string;
+  lang: string;
+  exam: CapExam;
+  confidence: number;
+  pace: CapPace;
+  trunkPlaced: number;
+  trunkLeft: number;
+  shortfall: number;
+}
+
+export interface CapDay {
+  day: string;
+  free: CapSlot[];
+  freeMinutes: number;
+  plannedMinutes: number;
+  items: { session: CapSession; start: string }[];
+  exams: string[];
+}
+
+export interface CapLater {
+  subject: string;
+  sessions: CapSession[];
+  outOfExam: { chapter: string; sessions: number }[];
+  waiting: { title: string; missing: number } | null;
+}
+
+export interface CapNotice {
+  missed: string[];
+  changes: { session: CapSession; from: string; to: string | null }[];
+}
+
+export interface CapOffer {
+  session: CapSession;
+  day: string;
+  slot: CapSlot;
+}
+
+export interface CapTrackSettings {
+  subject: string;
+  name: string;
+  lang: string;
+  exam: CapExam | null;
+  confidence: number;
+  pace: CapPace;
+  chapters: { id: string; title: string; planned: ExamImportance; learner: ExamImportance | null }[];
+}
+
+/**
+ * The Heading (le Cap): the sessions of each day until the exams. It plans once an exam date is
+ * ahead ({@code active}); its settings come either way. {@code weekday} 1 is Monday.
+ */
+export interface Cap {
+  active: boolean;
+  today: string;
+  tracks: CapTrack[];
+  days: CapDay[];
+  later: CapLater[];
+  notice: CapNotice | null;
+  offer: CapOffer | null;
+  week: { weekday: number; slots: CapSlot[] }[];
+  exceptions: { day: string; slots: CapSlot[] }[];
+  settings: CapTrackSettings[];
+}

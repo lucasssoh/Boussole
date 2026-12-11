@@ -3,7 +3,8 @@ id: g3
 objectives:
   - Avancer dans une séance étape par étape, en suivant le Tracé.
   - Répondre du premier coup, avec les coups de pouce, et lire la correction expliquée.
-terms: [etape, trace, mode-guide, premier-coup, coup-de-pouce, derniere-verification, serie, palier, revision-express, partie-plus, landmark]
+  - Donner la date d'un examen et suivre le Cap.
+terms: [etape, trace, mode-guide, premier-coup, coup-de-pouce, derniere-verification, serie, palier, revision-express, partie-plus, landmark, cap]
 written_by:
   - model: claude-opus-5-5
     tool: Claude Code
@@ -174,6 +175,45 @@ Deux affirmations sont vraies ; relis le paragraphe sur les progrès.
 Vrai : le coup de pouce avant de répondre, et plus de points dans un parcours exigeant. Faux : une
 réponse fausse ne rapporte rien, ta réponse compte du premier coup, et un examen blanc garde ses
 corrections pour la fin.
+:::
+::::
+
+## Avant un examen : le Cap {#heading}
+
+**« Les examens sont la semaine prochaine. J'étudie quoi ce soir ? »** Donne la date de chaque
+examen : le :term[Cap]{id=cap} place tes séances, jour par jour, jusqu'à eux.
+
+- **Ce soir en haut** : l'accueil montre les séances du soir, et *Commencer* ouvre la première.
+- **Ce que l'examen demande d'abord** : les séances indispensables passent avant les autres,
+  jamais avant une séance dont elles ont besoin. Le plan du parcours dit ce que l'examen demande ;
+  tu peux le changer.
+- **À ton rythme** : une leçon prend le temps que tu y passes d'habitude, mesuré sur tes leçons
+  terminées.
+- **Ton temps libre** : les soirs et le week-end au départ ; change chaque jour de la semaine, ou
+  un seul jour.
+- **Ce qui ne tient pas** attend dans *Plus tard*, et le Cap propose le temps à ajouter pour
+  garder une séance indispensable.
+- **Un jour sans séance** : le lendemain, le Cap dit ce qui a bougé.
+
+Les heures sont indicatives : seul l'ordre compte, et rien n'est bloqué.
+
+::::mcq{#g3-a3}
+Ton examen est lundi. Une séance indispensable a besoin d'une séance que tu n'as pas encore faite.
+Où le Cap la place-t-il ?
+
+- [x] Après la séance dont elle a besoin
+- [ ] En premier, puisqu'elle est indispensable
+  > Jamais avant une séance dont elle a besoin : il te manquerait ce sur quoi elle s'appuie.
+- [ ] Après l'examen
+  > Seul ce que l'examen ne demande pas attend après lui.
+
+:::hint
+Peux-tu étudier une séance avant celle dont elle a besoin ?
+:::
+
+:::solution
+**Après la séance dont elle a besoin** : le Cap ne place jamais une séance avant une séance dont
+elle a besoin, et place les deux avant l'examen quand ton temps libre le permet.
 :::
 ::::
 

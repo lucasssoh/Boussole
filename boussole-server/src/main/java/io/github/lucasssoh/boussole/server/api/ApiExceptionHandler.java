@@ -2,6 +2,7 @@ package io.github.lucasssoh.boussole.server.api;
 
 import io.github.lucasssoh.boussole.core.learn.ContentNotFoundException;
 import io.github.lucasssoh.boussole.core.learn.LearningRuleException;
+import io.github.lucasssoh.boussole.core.learn.cap.InvalidCapSettingsException;
 import io.github.lucasssoh.boussole.core.learn.assistant.AssistantNotConfiguredException;
 import io.github.lucasssoh.boussole.core.learn.assistant.LanguageModelException;
 import io.github.lucasssoh.boussole.core.learn.check.ResponseMismatchException;
@@ -23,6 +24,11 @@ class ApiExceptionHandler {
     @ExceptionHandler(LearningRuleException.class)
     ResponseEntity<ApiError> refused(LearningRuleException e) {
         return error(HttpStatus.CONFLICT, e);
+    }
+
+    @ExceptionHandler(InvalidCapSettingsException.class)
+    ResponseEntity<ApiError> invalidCapSettings(InvalidCapSettingsException e) {
+        return error(HttpStatus.BAD_REQUEST, e);
     }
 
     @ExceptionHandler(PairingRefusedException.class)

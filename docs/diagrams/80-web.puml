@@ -26,6 +26,20 @@ package "core" {
   class "api.ts" as Api <<types of the HTTP API>>
 }
 
+package "cap" <<the Heading>> {
+  class CapFacade <<service: the Heading read once, made again after each change; active while an exam date is ahead>>
+  class CapPageComponent <<page /cap: the days at a glance, the essential sessions placed, day by day>>
+  class CapDayPageComponent <<page /cap/days/:day: the sessions at an indicative time, the next one put forward>>
+  class CapLaterPageComponent <<page /cap/later: per track, the session that comes back first>>
+  class CapSettingsPageComponent <<page /cap/settings: exams, confidence, free time, pace, for the exam>>
+  class CapTonightComponent <<the card of the home page: tonight's sessions, then the exams>>
+  class CapStripComponent <<one thin bar per day, cut into sessions; a flag over each exam>>
+  class CapNoticeComponent <<the day after a day without a session: what moved>>
+  class CapOfferComponent <<the time to add that keeps an essential session>>
+  class CapSessionLineComponent <<a session on one line: dot, title, kind, time at the learner's pace>>
+  class "cap-format.ts" as CapFormat <<19 h 30 / 7:30 pm, 1 h 30, day names>>
+}
+
 package "progress" {
   class ProfilePageComponent <<page profile>>
   class RanksPageComponent <<page ranks: the tiers of the culture on one line, the learner's larger>>
@@ -271,4 +285,17 @@ KeyHintsComponent ..> KeyHintsService : shown?
 SettingsDrawerComponent ..> KeyHintsService : show, hide
 KeyHintsComponent ..> SessionPageComponent : keys taken before the arrow keys
 PdfBlockComponent ..> LearnFacade : opens panel
+CapFacade --> BoussoleApi
+SubjectListComponent ..> CapTonightComponent : while the Heading plans
+CapPageComponent --> CapFacade
+CapPageComponent ..> CapStripComponent
+CapPageComponent ..> CapNoticeComponent
+CapNoticeComponent ..> CapOfferComponent
+CapPageComponent ..> CapOfferComponent : without a notice
+CapDayPageComponent --> CapFacade
+CapLaterPageComponent --> CapFacade
+CapSettingsPageComponent --> CapFacade
+CapSettingsPageComponent ..> ChoiceMenuComponent : pace, track
+CapTonightComponent ..> CapSessionLineComponent
+CapFacade ..> CapFormat
 @enduml

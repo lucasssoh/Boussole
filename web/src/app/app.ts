@@ -12,10 +12,12 @@ import { StatsService } from './core/stats.service';
 import { SettingsDrawerComponent } from './core/settings-drawer.component';
 import { KeyHintsComponent } from './shared/key-hints.component';
 import { ClockComponent } from './shared/clock.component';
+import { IconComponent } from './shared/icon.component';
+import { CapFacade } from './cap/cap.facade';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoPipe, SettingsDrawerComponent, ClockComponent, RankPillComponent, PromotionComponent, KeyHintsComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoPipe, SettingsDrawerComponent, ClockComponent, RankPillComponent, PromotionComponent, KeyHintsComponent, IconComponent],
   template: `
     <header class="top-bar">
       <a class="brand" routerLink="/">
@@ -24,6 +26,9 @@ import { ClockComponent } from './shared/clock.component';
       </a>
       <nav class="top-links">
         <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ 'app.home' | transloco }}</a>
+        @if (cap.active()) {
+          <a routerLink="/cap" routerLinkActive="active" class="cap-link"><app-icon name="heading" />{{ 'cap.name' | transloco }}</a>
+        }
         <a routerLink="/ranks" routerLinkActive="active">{{ 'profile.ranks' | transloco }}</a>
       </nav>
       <app-clock />
@@ -50,6 +55,7 @@ import { ClockComponent } from './shared/clock.component';
 })
 export class App {
   protected readonly stats = inject(StatsService);
+  protected readonly cap = inject(CapFacade);
   private readonly transloco = inject(TranslocoService);
   private readonly language = inject(LanguageService);
 
@@ -76,5 +82,6 @@ export class App {
     inject(ThemeService);
     inject(ServerSettingsService).load();
     this.stats.refresh();
+    void this.cap.load().catch(() => undefined);
   }
 }
