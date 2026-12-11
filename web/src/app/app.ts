@@ -26,9 +26,7 @@ import { CapFacade } from './cap/cap.facade';
       </a>
       <nav class="top-links">
         <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ 'app.home' | transloco }}</a>
-        @if (cap.active()) {
-          <a routerLink="/cap" routerLinkActive="active" class="cap-link"><app-icon name="heading" />{{ 'cap.name' | transloco }}</a>
-        }
+        <a routerLink="/cap" routerLinkActive="active" class="cap-link"><app-icon name="heading" />{{ 'cap.name' | transloco }}</a>
         <a routerLink="/ranks" routerLinkActive="active">{{ 'profile.ranks' | transloco }}</a>
       </nav>
       <app-clock />

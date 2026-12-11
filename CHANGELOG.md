@@ -16,6 +16,7 @@ minor release may break things and says so.
 - **Asking the Aside:** when you send a question, it rises to the top of the conversation and the answer starts just below it, its first lines in view however long it gets.
 
 ### Fixed
+- **The Heading in the header from the start:** *The Heading* shows in the header even before you give a date, so you can find where to give it.
 - **The numbers on the map:** each session on the map of a track shows the number of its name and its file (*61* for session `s61`, *151* for `x151`), no longer its place in the track; a chapter shows the numbers of its first and last sessions (*61–69*).
 - **A colour for each track:** two of your tracks no longer wear the same colour, as long as Boussole has a colour left (it has eight).
 - **Labels of a graph in full:** a long label on an arrow, such as *TCP, JSON/ligne*, is no longer cut short under the boxes beside it: the boxes move apart to make room for it.

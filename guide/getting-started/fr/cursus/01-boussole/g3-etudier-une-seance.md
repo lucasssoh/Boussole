@@ -181,7 +181,8 @@ corrections pour la fin.
 ## Avant un examen : le Cap {#heading}
 
 **« Les examens sont la semaine prochaine. J'étudie quoi ce soir ? »** Donne la date de chaque
-examen : le :term[Cap]{id=cap} place tes séances, jour par jour, jusqu'à eux.
+examen : le :term[Cap]{id=cap} place tes séances, jour par jour, jusqu'à eux. Clique sur *Le Cap*
+dans l'en-tête, puis sur *Donner une date*.
 
 - **Ce soir en haut** : l'accueil montre les séances du soir, et *Commencer* ouvre la première.
 - **Ce que l'examen demande d'abord** : les séances indispensables passent avant les autres,

@@ -174,7 +174,8 @@ end.
 ## Before an exam: the Heading {#heading}
 
 **"The exams are next week. What do I study tonight?"** Give the date of each exam: the
-:term[Heading]{id=heading} lays out your sessions, day by day, until them.
+:term[Heading]{id=heading} lays out your sessions, day by day, until them. Click *The Heading* in
+the header, then *Give a date*.
 
 - **Tonight on top**: the home page shows the sessions of tonight, and *Start* opens the first.
 - **What the exam needs first**: the essential sessions come before the others, never before a
