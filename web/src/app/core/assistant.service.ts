@@ -5,7 +5,7 @@ import { BoussoleApi } from './boussole-api';
 import { LearnerAnswer, PracticeAttempt } from './api';
 import { storedText, storedValue, storeValue } from './local-preferences';
 import { LanguageService } from './language.service';
-import { Practice, Turn, attemptOf, pendingAsk, recentHistory, stepAfterCheck } from './assistant';
+import { Practice, Turn, attemptOf, pendingAsk, readableTurn, recentHistory, stepAfterCheck } from './assistant';
 import { AssistantPhase } from './assistant-stream';
 import { Conversation, archive, isEmpty, isLive, newConversation, openConversations, readStored, setLive, writeStored } from './assistant-history';
 
@@ -160,7 +160,7 @@ export class AssistantService {
 
   /** The turns of a conversation found again; one that ends on a question without its answer offers to ask it again. */
   private restore(turns: Turn[]): void {
-    this.turns.set(turns);
+    this.turns.set(turns.map(readableTurn));
     if (pendingAsk(turns)) {
       this.problem.set({ kind: 'interrupted' });
     }
@@ -293,7 +293,7 @@ export class AssistantService {
         return;
       }
       const practice: Practice | null = answer.practice ? { question: answer.practice, picked: [], checked: false, closed: false } : null;
-      this.turns.update((all) => [...all, { role: 'assistant', text: answer.rawText, blocks: answer.blocks, practice }]);
+      this.turns.update((all) => [...all, readableTurn({ role: 'assistant', text: answer.rawText, blocks: answer.blocks, practice })]);
       const settings = this.settings();
       if (settings) {
         this.settings.set({ ...settings, usedToday: answer.usage.usedToday, dailyLimit: answer.usage.dailyLimit });

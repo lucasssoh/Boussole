@@ -142,6 +142,7 @@ package "learn.question" {
 
 package "shared" {
   class MarkdownRenderer <<markdown-it + KaTeX, :term :pdf :link :mark :role>>
+  class "looseMaths()" as LooseMaths <<the maths models write (a formula in backticks, LaTeX brackets) as maths, for the Aside>>
   class "code-fence.ts" as CodeFence <<highlight.js, numbered and marked lines, gaps, roles and their legend>>
   class "subjectColor()" as SubjectColor
   class RankEmblemComponent <<the gem of a rank, its division in relief>>
@@ -248,6 +249,7 @@ AssistantPanelComponent ..> AssistantService
 AssistantPanelComponent ..> SessionRun : the answers given (useAnswers)
 AssistantPanelComponent ..> ReadableAnswer
 AssistantPanelComponent --> AssistantSettingsComponent : its settings, in place of the conversation
+AssistantService ..> LooseMaths : each answer, as the learner reads it
 AssistantService ..> BoussoleApi : ask (streamed, aborted when the conversation goes), settings
 BoussoleApi ..> ServerEventReader : the phases, the tokens, the answer
 AssistantSettingsComponent ..> AssistantService

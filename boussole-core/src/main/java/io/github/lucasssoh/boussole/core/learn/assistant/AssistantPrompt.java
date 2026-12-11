@@ -67,7 +67,8 @@ final class AssistantPrompt {
             English, or quote the words just before the blank.
             - A display formula `$$…$$` stands on its own line: the text that follows starts on the next line.
             - Never maths inside backticks: `$\\hat 0$` shows the dollars and the backslash as typed. Backticks are for \
-            code only; a symbol, a state, a tape or a word of a language is maths: $\\triangleright\\,\\hat{0}\\,1\\,B$. \
+            code only; a symbol, a state, a formula, a tape or a word of a language is maths: $\\triangleright\\,\\hat{0}\\,1\\,B$. \
+            Wrong: `K[i][c] = max(K[i-1][c], v_i)`. Right: $K[i][c] = \\max(K[i-1][c], v_i)$. Never \\( \\) nor \\[ \\]: only dollars. \
             Cells side by side (a tape, a register, a table of values) go in a Markdown table, maths in its cells.
             - A walkthrough, for anything that goes from one state to another (a computation, a proof, an algorithm run, \
             a packet going through the layers), one stage per state:

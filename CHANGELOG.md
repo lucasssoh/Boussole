@@ -17,6 +17,7 @@ minor release may break things and says so.
 - **Asking the Aside:** when you send a question, it rises to the top of the conversation and the answer starts just below it, its first lines in view however long it gets.
 
 ### Fixed
+- **Maths in the Aside, however the model writes it:** a formula the model puts in code, such as `K[i][c] = max(K[i-1][c], v_i)` or `(i, c)`, now shows as maths, and so does maths written between `\(` `\)` or `\[` `\]`. A formula followed by a letter (*$n$ième*), a range such as *1..i-1* and a bar inside a table cell show as maths too. Real code stays code: a name of more than one letter, quotes, or `==` keep it as code.
 - **Playbooks: every value says what it is:** agents give the data of an exercise as a table with a named column for each quantity, and name each item, instead of bare pairs such as (3, 4).
 - **Playbooks: a step by step you can follow alone:** each stage of a walkthrough written by an agent now shows every value it reads (the data beside the table it fills) and writes each computation with its names before its numbers, never a sum whose terms are on another stage.
 - **The last day before an exam goes to that exam:** on the last day with free time before an exam, the Heading places the sessions that exam needs first, even for a track you are sure of, before those of a later exam.

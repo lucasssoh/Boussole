@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PracticeQuestion } from './api';
-import { HISTORY_EXCHANGES, Practice, Turn, attemptOf, pendingAsk, stepAfterCheck, checkPractice, formatTokens, isMultiple, pickChoice, recentHistory, usageShare } from './assistant';
+import { HISTORY_EXCHANGES, Practice, Turn, attemptOf, pendingAsk, stepAfterCheck, checkPractice, formatTokens, isMultiple, pickChoice, readableTurn, recentHistory, usageShare } from './assistant';
 
 const question: PracticeQuestion = { statement: 's', choices: ['a', 'b', 'c'], correct: [0, 2], explanation: 'e' };
 
@@ -116,5 +116,30 @@ describe('the question to ask again after a reload or a failure', () => {
   it('is nothing when the last turn is an answer, or there is no turn', () => {
     expect(pendingAsk(exchange(0))).toBeNull();
     expect(pendingAsk([])).toBeNull();
+  });
+});
+
+describe('an answer as the learner reads it', () => {
+  it('turns the maths models write into maths, in the text, the walkthroughs and the practice question', () => {
+    const turn = readableTurn({
+      role: 'assistant',
+      text: 'raw',
+      blocks: [
+        { type: 'prose', markdown: 'Soit `(i, c)` et \\(x\\).' },
+        { type: 'walkthrough', title: 't', stages: [{ title: 's', blocks: [{ type: 'prose', markdown: '`K[i][c] = 0`' }] }] },
+      ],
+      practice: { question: { statement: 'Que vaut \\(K[0][c]\\) ?', choices: ['`0`', '`c + 1`'], correct: [0], explanation: '' }, picked: [], checked: false, closed: false },
+    });
+
+    expect(turn).toEqual({
+      role: 'assistant',
+      text: 'raw',
+      blocks: [
+        { type: 'prose', markdown: 'Soit $(i, c)$ et $x$.' },
+        { type: 'walkthrough', title: 't', stages: [{ title: 's', blocks: [{ type: 'prose', markdown: '$K[i][c] = 0$' }] }] },
+      ],
+      practice: { question: { statement: 'Que vaut $K[0][c]$ ?', choices: ['`0`', '$c + 1$'], correct: [0], explanation: '' }, picked: [], checked: false, closed: false },
+    });
+    expect(readableTurn(turn)).toEqual(turn);
   });
 });

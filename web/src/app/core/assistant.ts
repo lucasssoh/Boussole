@@ -1,4 +1,5 @@
 import { AssistantMessage, BlockView, PracticeAttempt, PracticeQuestion } from './api';
+import { looseMaths } from '../shared/loose-maths';
 
 /** How many exchanges (a question and its answer) go back to the model with each question. */
 export const HISTORY_EXCHANGES = 8;
@@ -115,4 +116,39 @@ export function formatTokens(count: number, language: string): string {
 /** The share of the daily limit spent, from 0 to 1; a limit of 0 or less is full. */
 export function usageShare(used: number, limit: number): number {
   return limit > 0 ? Math.min(1, Math.max(0, used / limit)) : 1;
+}
+
+/**
+ * An answer of the model as the learner reads it: its maths written the way models write them
+ * (`\(x\)`, a formula in backticks) turned into the maths of the format, in its text, its
+ * walkthroughs and its practice question. A turn read again changes no more.
+ */
+export function readableTurn(turn: Turn): Turn {
+  if (turn.role === 'learner') {
+    return turn;
+  }
+  const practice = turn.practice && { ...turn.practice, question: readablePractice(turn.practice.question) };
+  return { ...turn, blocks: readableBlocks(turn.blocks), practice };
+}
+
+function readableBlocks(blocks: BlockView[]): BlockView[] {
+  return blocks.map((block) => {
+    switch (block.type) {
+      case 'prose':
+        return { ...block, markdown: looseMaths(block.markdown) };
+      case 'walkthrough':
+        return { ...block, stages: block.stages.map((stage) => ({ ...stage, blocks: readableBlocks(stage.blocks) })) };
+      default:
+        return block;
+    }
+  });
+}
+
+function readablePractice(question: PracticeQuestion): PracticeQuestion {
+  return {
+    ...question,
+    statement: looseMaths(question.statement),
+    choices: question.choices.map(looseMaths),
+    explanation: looseMaths(question.explanation),
+  };
 }
