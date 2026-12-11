@@ -17,6 +17,7 @@ minor release may break things and says so.
 - **Asking the Aside:** when you send a question, it rises to the top of the conversation and the answer starts just below it, its first lines in view however long it gets.
 
 ### Fixed
+- **Playbooks: a step by step you can follow alone:** each stage of a walkthrough written by an agent now shows every value it reads (the data beside the table it fills) and writes each computation with its names before its numbers, never a sum whose terms are on another stage.
 - **The last day before an exam goes to that exam:** on the last day with free time before an exam, the Heading places the sessions that exam needs first, even for a track you are sure of, before those of a later exam.
 - **The Heading in the header from the start:** *The Heading* shows in the header even before you give a date, so you can find where to give it.
 - **The numbers on the map:** each session on the map of a track shows the number of its name and its file (*61* for session `s61`, *151* for `x151`), no longer its place in the track; a chapter shows the numbers of its first and last sessions (*61–69*).

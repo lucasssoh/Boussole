@@ -192,6 +192,14 @@ session should be split, and propose how.
   - what changed, coloured with `:mark`: `as=pivot` for the pivot, `as=out` for what leaves or
     is struck out (each cell of a removed column or row), `as=in` for what enters or is new,
     `as=focus` for where to look (the column of the ratios, the cell read);
+  - **every value the move reads, on the stage itself**: a stage is read alone, so never make
+    the learner remember a table, a datum or a numbered step from an earlier stage. When a table
+    is filled from data (the table $T$ from the costs $C$, a schedule from the durations), show
+    the data on each stage too, beside the table or as a row of it, its cells read marked
+    `as=focus`. Write each computation with its names, then its values, then its result:
+    « $T[1][1] = C[1][1] + \min(T[0][1],\ T[1][0]) = 5 + \min(4,\ 2) = 7$ », never a bare sum
+    « $1 + 3 = 4$ » whose terms come from elsewhere. Name a step of a method by its name
+    (« la remontée »), never by a mark like « ⑤ » defined on another stage or screen;
   - why the move is allowed, in a sentence, when it is not obvious (« $y$ est hors base, donc
     nulle : retirer sa colonne ne change aucune égalité »);
   - a computation on whole rows set out as a column sum, in a table, one value per column, never
