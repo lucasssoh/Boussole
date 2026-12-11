@@ -90,6 +90,36 @@ enum GraphLayout {
   ROW
   LAYERS
 }
+class PlaneBlock <<record>> {
+  label : String
+  x, y : Range
+  xLabel, yLabel : Optional<String>
+}
+class "PlaneBlock.Point" as PlanePoint <<record>> {
+  id : String
+  label : Optional<String>
+  at : Coordinate
+  emphasized : boolean
+}
+class "PlaneBlock.Segment" as PlaneSegment <<record>> {
+  from, to : String
+  arrow : boolean
+  label : Optional<String>
+  emphasized : boolean
+}
+class "PlaneBlock.Shape" as PlaneShape <<record: a rectangle (2 corners) or a polygon (3 or more)>> {
+  rectangle : boolean
+  corners : List<Coordinate>
+  label : Optional<String>
+  emphasized : boolean
+}
+class "PlaneBlock.Line" as PlaneLine <<record: y = slope x + intercept, or x = intercept>> {
+  equation : String
+  slope, intercept : double
+  vertical : boolean
+  label : Optional<String>
+  emphasized : boolean
+}
 class AlgorithmBlock <<record>> {
   label : String
 }
@@ -158,6 +188,11 @@ VideoSource <|.. FileVideoSource
 FileVideoSource --> SourceReference : file
 Block <|.. PdfBlock
 Block <|.. GraphBlock
+Block <|.. PlaneBlock
+PlaneBlock *-- "*" PlanePoint : points
+PlaneBlock *-- "*" PlaneSegment : segments
+PlaneBlock *-- "*" PlaneShape : shapes
+PlaneBlock *-- "*" PlaneLine : lines
 Block <|.. AlgorithmBlock
 AlgorithmBlock *-- "1..*" AlgorithmLine : lines
 Block <|.. LinkBlock

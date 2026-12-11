@@ -89,6 +89,7 @@ package "parse.directive" {
   class VideoDirectiveParser
   class PdfDirectiveParser
   class GraphDirectiveParser
+  class PlaneDirectiveParser <<F055, P017>>
   class AlgorithmDirectiveParser <<F049>>
   class LinkDirectiveParser
   class ProjectDirectiveParser <<folder: a name of cursus/projects/>>
@@ -138,6 +139,7 @@ DirectiveParser <|.. CalloutDirectiveParser
 DirectiveParser <|.. VideoDirectiveParser
 DirectiveParser <|.. PdfDirectiveParser
 DirectiveParser <|.. GraphDirectiveParser
+DirectiveParser <|.. PlaneDirectiveParser
 DirectiveParser <|.. AlgorithmDirectiveParser
 DirectiveParser <|.. LinkDirectiveParser
 DirectiveParser <|.. ProjectDirectiveParser

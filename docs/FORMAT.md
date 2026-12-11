@@ -259,7 +259,8 @@ The body is [CommonMark](https://commonmark.org) with:
 - GitHub tables and strikethrough;
 - math: `$…$` inline, `$$…$$` on its own lines (rendered with KaTeX);
 - diagrams: a fenced code block with the language `mermaid` (flowcharts, sequences); for a
-  graph of nodes and edges, the `graph` directive (§5.5), which Boussole draws and checks;
+  graph of nodes and edges, the `graph` directive (§5.5), which Boussole draws and checks; for
+  points, shapes and lines on two axes, the `plane` directive (§5.5);
 - code: a fenced code block with its language (` ```java `), coloured for `java`, `python`, `c`,
   `cpp`, `javascript`, `typescript`, `sql`, `bash`, `ocaml`, `xml`, `json` and `yaml`, plain for any
   other; ` ```java {numbers} ` numbers its lines, ` ```java {3,5-6} ` numbers them and marks lines
@@ -334,7 +335,7 @@ each answer and the correction right after it.
 | `recall` | container | A reminder of a term or prerequisite, just before it is needed. |
 | `landmark` | container | What the whole track keeps coming back to: the program of the running example, a figure, a table, an algorithm. `{#id}` required, unique in the track; the label is its title (`F050` without a title or content). Shown where it is written, then kept in view in a panel beside the steps of its session and of every session that lists it in `landmarks`. One or two per track: what the learner would otherwise scroll back to find. |
 | `walkthrough` | container | An explanation shown **one stage at a time**, for anything that goes from one state to another: a pivot, a phase that ends and the next that starts, a proof in steps, a packet going through the layers. It holds only `stage` parts, at least two; the label is its title (`F051` otherwise). The learner moves from one stage to the next and back with *Before* and *After*, or jumps to any stage from the points beside it. |
-| `stage` | container | One stage of a `walkthrough`: `:::stage[the move it shows]`, a title without a number (Boussole numbers the stages, and leaves out « ② », « 2. » or « Step 2 : » written first), then the state it leads to (a table, a system, a figure) and the sentences on the move. Its `graph` blocks are shown first, above the rest, in their order, and keep the places of the walkthrough's first graph when all their nodes are in it, so the figure never turns around from one stage to the next. Only inside a `walkthrough` (`F051`). |
+| `stage` | container | One stage of a `walkthrough`: `:::stage[the move it shows]`, a title without a number (Boussole numbers the stages, and leaves out « ② », « 2. » or « Step 2 : » written first), then the state it leads to (a table, a system, a figure) and the sentences on the move. Its `graph` and `plane` blocks are shown first, above the rest, in their order; its graphs keep the places of the walkthrough's first graph when all their nodes are in it, so the figure never turns around from one stage to the next. Only inside a `walkthrough` (`F051`). |
 | `note`, `tip`, `warning`, `beyond` | container | Callouts. `beyond` holds what does **not** come from the documents of the track, and says where it comes from: a web source (`:link`) or general knowledge. |
 | `term` | inline | Hover definition from the lexicon. `{id=…}` is optional when the text equals a term or alias, ignoring case (`:term[Dépôt]` finds the term `dépôt`). |
 | `video` | leaf | A video beside the text: `youtube=<11-character video id>` for YouTube, or `src=<file>` for a video file of the sources folder (a lecture recording), never both. `start`, `end` as seconds, `m:ss` or `h:mm:ss`. The label is the caption. A file plays in the browser when it is MP4 (H.264), WebM or Ogg (`F038` otherwise). |
@@ -344,6 +345,7 @@ each answer and the correction right after it.
 | `project` | leaf | Files the learner works on in their own editor: a model to finish, a program to fix, the data of a lab. `folder=<name>` required, a folder of `cursus/projects/` (lowercase letters, digits and dashes) holding the files they start from; the label says what they do with them (`F052` without a label, or when the folder is missing or empty). Boussole opens nothing: the step shows the command `boussole project <subject> <folder>`, which copies the folder into one of the learner's, once, and prints where it is. The copy is never replaced, so their work stays. Below. |
 | `link` | leaf or inline | A web page the course cites (documentation, an article, a reference), opened beside the text: `url=<https://…>` required, a whole web address. Boussole shows the page in place when its site allows it, and otherwise opens it in a window of its own, beside Boussole. The label is the caption, or the words of the sentence. |
 | `graph` | container | A small graph that Boussole draws and checks itself (below). The label is the caption; `layout=circle` (default), `row` or `layers`. |
+| `plane` | container | Two axes with the same unit, and on them points, segments and arrows, rectangles and polygons, straight lines, which Boussole draws and checks itself (below). The label is the caption; `x=0..7` and `y=0..10` give what each axis shows (0 to 10 by default), `xlabel` and `ylabel` name them. |
 | `algorithm` | container | Pseudo-code, one step per line, its indentation showing what a loop or a test holds (below). The label is its title. Boussole numbers the lines, so that a question may point to « la ligne 3 ». |
 
 Images use plain Markdown (`![caption](../assets/route.png)`).
@@ -477,6 +479,43 @@ One line per node or edge, blank lines ignored:
 - No edge from a node to itself (a loop is not drawn). Above 12 nodes a graph no longer reads at
   a glance (`P011`): split it, or use an image.
 
+#### The `plane` directive
+
+Two axes and what lies on them, written as text: the states of a problem as points, a region of
+choices that fit, a line of constraint. Boussole draws it the same way in light and dark themes,
+with the same unit on both axes, so that a square looks square (unless one axis is so much longer
+than the other that the drawing would be too thin to read).
+
+```
+:::plane[Les états du sac]{x=0..7 y=0..10 xlabel="capacité c" ylabel="valeur"}
+A "(3, 4)" @ 3,4
+B "(4, 5)" @ 4,5 !
+A -> B : prendre
+rect 0,0 7,9 "dans le sac"
+line y = 1.4x
+:::
+```
+
+One item per line, blank lines ignored:
+
+| Line | Meaning |
+|---|---|
+| `A "Label" @ 3,4` | a point at x = 3, y = 4, shown with its label, or its ID without one |
+| `A -> B` | an arrow from point `A` to point `B` |
+| `A -- B` | a segment between two points |
+| `… : label` | after an arrow or a segment: its label |
+| `rect 0,0 7,9 "Label"` | a filled rectangle, given by two opposite corners |
+| `polygon 0,0 3,0 A "Label"` | a filled polygon, given by its corners in order (three or more), places or points |
+| `line y = 1.4x + 2 "Label"` | a straight line, `y = a·x + b`, `y = 3` or `x = 3`; without a label it shows its equation |
+| `… !` | at the end of any line: it stands out, in the colour of the track |
+
+- A point ID is letters, digits, `_` or `'` (`A`, `s1`, `x'`); arrows, segments and polygons use
+  only points placed on a line of their own. Numbers may be negative or decimal, with a dot (`-0.5`).
+- Shapes are drawn first, then lines, arrows and segments, then points, so a point is never
+  hidden. A line is cut at the edges of the axes.
+- Labels are plain text: no `$…$`; write `x₁`, `≤`, `wᵢ` with Unicode. The caption may hold maths.
+- A point or a corner beyond the axes is cut from the drawing (`P017`): widen the axes.
+
 An `algorithm` holds only lines of pseudo-code (`F049` when it is empty or holds another block):
 
 ```markdown
@@ -509,7 +548,7 @@ Where each directive may appear:
 | `stage` | `walkthrough` |
 | `recall` | the same, and `stage`, `hint`, `solution` |
 | `note`, `tip`, `warning`, `beyond` | the same as `recall`, and `example`, `recall` |
-| `video`, `pdf`, `link`, `project`, `graph`, `algorithm` | anywhere except `answer` (in a `landmark` and a `stage` too) |
+| `video`, `pdf`, `link`, `project`, `graph`, `plane`, `algorithm` | anywhere except `answer` (in a `landmark` and a `stage` too) |
 | `ref` | a notion, an introduction, a section, the body of a review or exam |
 | `answer` | `exercise` |
 | `rubric` | an `exercise` with `type=free` |
@@ -670,6 +709,7 @@ chapter.
 | `F052` | error | A `project` without a label, or whose folder of `cursus/projects/` is missing or holds no file. |
 | `F053` | error | The `roles` of a code block cannot be read: its value not between double quotes, empty, a role without a name or without identifiers, a word that is not an identifier, an identifier in two roles, a role given twice, or more than 6 roles (§5.2). |
 | `F054` | warning | An identifier that the `roles` of a code block lists and that its code does not hold as a whole word, or a `:role[…]` that no code block before it in the session lists. |
+| `F055` | error | A `plane` line that is neither a point, a segment, a shape nor a line; a point given twice; an arrow, a segment or a polygon that uses a point not placed; a rectangle without two corners, a polygon with fewer than three; a line that is not `y = a·x + b` or `x = c`. An axis range written other than `x=0..10` is `F027`. |
 | `F032` | warning | `video` that YouTube does not know (checked only with `--check-videos`). |
 | `P001` | warning | A notion without exercise or `mcq`. |
 | `P002` | warning | A notion with more than one `example`. |
@@ -687,6 +727,7 @@ chapter.
 | `P014` | warning | In a track with documents, a notion that cites no source: no `:pdf` page and no `:link`. |
 | `P015` | warning | A `mcq` whose right choice stands out: it is the only one to give a reason (« : … », « car », « parce que »…), or it is much longer than every wrong one (half as long again, and 15 characters more). |
 | `P016` | warning | An `exercise` or a `mcq` whose statement sends the learner to another session (« l'atelier de s51 ») or to another question (« le tableau final de l'exercice s24-p1 ») for its data: the statement gives what the question needs and names its origin in words, since the learner does not know sessions by their IDs, or the track keeps it in view with a `landmark`. Only IDs with a digit are looked for, outside formulas and code. |
+| `P017` | warning | A point or a corner of a shape of a `plane` beyond its axes: it is cut from the drawing. |
 
 `P001`, `P002`, `P006` and `P007` apply to lessons only; `P004` does not apply to exams, which
 show no hints.

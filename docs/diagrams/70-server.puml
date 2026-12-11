@@ -87,6 +87,10 @@ package "block" {
   class "BlockView.Project" as ProjectView <<record>> {
     label, folder
   }
+  class "BlockView.Plane" as PlaneView <<record: in the units of the axes; segments with their places, a rectangle as four corners>> {
+    label, x, y, xLabel, yLabel
+    points, segments, shapes, lines
+  }
   class "BlockView.Algorithm" as AlgorithmView <<record>> {
     label : String
     lines : List<AlgorithmLineView>
@@ -185,6 +189,7 @@ HintView ..> BlockViewMapper
 SolutionView ..> BlockViewMapper
 BlockViewMapper ..> BlockView : no answers
 BlockView <|.. AlgorithmView
+BlockView <|.. PlaneView
 BlockView <|.. ProjectView
 BlockView <|.. LandmarkView
 BlockView <|.. WalkthroughView

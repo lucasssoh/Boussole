@@ -32,6 +32,7 @@ public final class DirectiveParserRegistry {
                 new LinkDirectiveParser(),
                 new ProjectDirectiveParser(),
                 new GraphDirectiveParser(),
+                new PlaneDirectiveParser(),
                 new AlgorithmDirectiveParser(),
                 new ExerciseDirectiveParser(),
                 new McqDirectiveParser(),

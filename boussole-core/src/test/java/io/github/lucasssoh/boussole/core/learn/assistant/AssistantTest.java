@@ -22,6 +22,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.IntStream;
@@ -306,12 +307,32 @@ class AssistantTest {
     }
 
     @Test
+    void a_plane_of_the_step_reaches_the_model_in_the_syntax_of_the_format() {
+        String plane = """
+                :::plane[Les états]{x=0..7 y=-1..10.5 xlabel="capacité"}
+                A "(3, 4)" @ 3,4
+                B @ 4,5 !
+                A -> B : prendre
+                rect 0,0 7,9 "sac"
+                polygon 0,0 3,4 0,4 !
+                line y = 1.4x "pente"
+                :::""";
+
+        List<io.github.lucasssoh.boussole.format.model.block.Block> blocks = ReplyParser.parse(plane).blocks();
+
+        assertThat(new BlockTranscript(Map.of(), Map.of(), Map.of(), Map.of()).write(blocks)).isEqualTo(plane);
+    }
+
+    @Test
     void the_figures_the_prompt_shows_are_read_as_written() {
         String format = AssistantPrompt.FORMAT;
         String table = format.substring(format.indexOf("| $K[i][c]$"), format.indexOf("- A graph"));
         String graph = format.substring(format.indexOf(":::graph["), format.indexOf(":::\n", format.indexOf(":::graph[") + 1) + 4);
+        String plane = format.substring(format.indexOf(":::plane["), format.indexOf(":::\n", format.indexOf(":::plane[") + 1) + 4);
 
-        assertThat(ReplyParser.parse(table + "\n" + graph).problems()).isEmpty();
+        ReplyParser.ParsedReply parsed = ReplyParser.parse(table + "\n" + graph + "\n" + plane);
+        assertThat(parsed.problems()).isEmpty();
+        assertThat(parsed.blocks()).hasSize(3);
     }
 
     @Test

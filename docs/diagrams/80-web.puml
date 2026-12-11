@@ -103,6 +103,7 @@ package "learn.blocks" {
   class VideoBlockComponent
   class PdfBlockComponent
   class GraphBlockComponent
+  class PlaneBlockComponent <<axes, shapes, lines, arrows, points>>
   class AlgorithmBlockComponent <<numbered lines, keywords, comments>>
   class WalkthroughBlockComponent <<one stage at a time, Before and After above, a rail of points>>
   class "algorithm-lines.ts" as AlgorithmLines <<markKeywords(), splitComment()>>
@@ -117,6 +118,7 @@ package "learn.blocks" {
     +openWindow(url) : boolean
   }
   class GraphDrawing <<drawGraph()>>
+  class "plane-drawing.ts" as PlaneDrawing <<drawPlane(): the same unit on both axes, lines cut at the edges>>
 }
 
 package "learn.question" {
@@ -230,6 +232,7 @@ BlockListComponent --> ProseBlockComponent
 BlockListComponent --> VideoBlockComponent
 BlockListComponent --> PdfBlockComponent
 BlockListComponent --> GraphBlockComponent
+BlockListComponent --> PlaneBlockComponent
 BlockListComponent --> AlgorithmBlockComponent
 BlockListComponent --> WalkthroughBlockComponent : a template for the blocks of a stage
 AlgorithmBlockComponent ..> AlgorithmLines
@@ -255,7 +258,7 @@ BoussoleApi ..> ServerEventReader : the phases, the tokens, the answer
 AssistantSettingsComponent ..> AssistantService
 LandmarksPanelComponent --> BlockListComponent
 LandmarksPanelComponent ..> PinnedLandmarks
-BlockListComponent --> PinButtonComponent : example, graph, algorithm
+BlockListComponent --> PinButtonComponent : example, graph, plane, algorithm
 PinButtonComponent ..> PinnedLandmarks
 ProseBlockComponent ..> PinnablePieces : formulas, tables
 ProseBlockComponent ..> PinnedLandmarks
@@ -264,6 +267,7 @@ LinkBlockComponent ..> WebReferences : looks ahead, opens
 ProseBlockComponent ..> WebReferences : :link
 WebReferences ..> BoussoleApi : previewPage()
 GraphBlockComponent ..> GraphDrawing : pixels
+PlaneBlockComponent ..> PlaneDrawing : pixels
 BlockListComponent --> McqBlockComponent
 BlockListComponent --> ExerciseBlockComponent
 McqBlockComponent *-- QuestionState

@@ -120,10 +120,14 @@ session should be split, and propose how.
   - the `:::solution` of an exercise points to the page that gives its method.
 - **Maths in a title is maths**: the label of any directive takes `$…$` like the text
   (`:::algorithm[Accepter $a^nb^nc^n$ avec deux bandes]`, `:::example[Sur $[0, 1]$]`); never
-  `a^n` left bare, which the learner reads as written. Only graph nodes and edges stay Unicode.
+  `a^n` left bare, which the learner reads as written. Only the labels inside a graph or a plane
+  stay Unicode.
 - **Draw when a picture helps**: a network, a path, a flow, a tree or a state machine is a
   `:::graph` (`docs/FORMAT.md` §5.5): nodes and edges as lines of text, `!` on what matters,
-  checked by `boussole validate`. A flowchart or a sequence is a `mermaid` block. Keep each to a
+  checked by `boussole validate`. States of a problem as points, a region of choices that fit, a
+  constraint as a line, an optimum at a corner: a `:::plane` (`docs/FORMAT.md` §5.5), two axes
+  with points, arrows, `rect`, `polygon` and `line y = a·x + b`, the axes named with `xlabel` and
+  `ylabel`. A flowchart or a sequence is a `mermaid` block. Keep each to a
   few nodes; never invent a figure the sources do not support. Draw sparingly: a figure earns its
   place when it shows what the text cannot (a path, a frontier, a structure); one that repeats
   the table or the sentence just above is cut. Short node labels (one or two words) and short

@@ -5243,6 +5243,119 @@ app-settings-drawer {
   fill: var(--subject-ink, var(--subject));
 }
 
+/* Planes drawn by Boussole (:::plane): a quiet grid and axes, the course colour for what stands out. */
+.plane {
+  margin: 1rem 0;
+  text-align: center;
+}
+
+.plane svg {
+  max-width: 100%;
+  height: auto;
+  font-family: var(--font);
+}
+
+.plane figcaption {
+  margin-top: 0.3rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.plane-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.plane-axis {
+  stroke: var(--muted);
+  stroke-width: 1.8;
+}
+
+.plane-axis-head {
+  fill: var(--muted);
+}
+
+.plane-tick,
+.plane-axis-name {
+  dominant-baseline: central;
+  fill: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.plane-axis-name {
+  fill: var(--text);
+  font-size: 13px;
+  font-style: italic;
+}
+
+.plane-shape {
+  fill: color-mix(in srgb, var(--muted) 16%, transparent);
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.plane-shape.strong {
+  fill: color-mix(in srgb, var(--subject) 22%, transparent);
+  stroke: var(--subject);
+}
+
+.plane-line {
+  stroke: var(--muted);
+  stroke-width: 2.2;
+  stroke-dasharray: 7 5;
+}
+
+.plane-line.strong {
+  stroke: var(--subject);
+  stroke-width: 2.8;
+}
+
+.plane-segment {
+  stroke: var(--text);
+  stroke-width: 2.2;
+}
+
+.plane-segment.strong {
+  stroke: var(--subject);
+  stroke-width: 3.2;
+}
+
+.plane-head {
+  fill: var(--text);
+}
+
+.plane-head.strong {
+  fill: var(--subject);
+}
+
+.plane-point {
+  fill: var(--text);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.plane-point.strong {
+  fill: var(--subject);
+}
+
+/* A label keeps a halo of the page colour, so that it reads over a line or the grid. */
+.plane-label {
+  dominant-baseline: central;
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 800;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.plane-label.strong {
+  fill: var(--subject-ink, var(--subject));
+}
+
 /* Before a final answer with several ticks, the learner confirms it is all. */
 .confirm {
   display: flex;

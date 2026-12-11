@@ -17,6 +17,7 @@ import io.github.lucasssoh.boussole.format.model.block.ExerciseHint;
 import io.github.lucasssoh.boussole.format.model.block.ExerciseRefBlock;
 import io.github.lucasssoh.boussole.format.model.block.AlgorithmBlock;
 import io.github.lucasssoh.boussole.format.model.block.GraphBlock;
+import io.github.lucasssoh.boussole.format.model.block.PlaneBlock;
 import io.github.lucasssoh.boussole.format.model.block.LandmarkBlock;
 import io.github.lucasssoh.boussole.format.model.block.LinkBlock;
 import io.github.lucasssoh.boussole.format.model.block.ProjectBlock;
@@ -36,6 +37,7 @@ import io.github.lucasssoh.boussole.format.model.expectation.Expectation;
 import io.github.lucasssoh.boussole.format.model.expectation.NumberExpectation;
 import io.github.lucasssoh.boussole.format.model.expectation.TextExpectation;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -88,6 +90,7 @@ public final class BlockViewMapper {
             case LinkBlock link -> new BlockView.Link(link.label(), link.url());
             case ProjectBlock project -> new BlockView.Project(project.label(), project.folder());
             case GraphBlock graph -> graph(graph);
+            case PlaneBlock plane -> plane(plane);
             case AlgorithmBlock algorithm -> new BlockView.Algorithm(algorithm.label(),
                     algorithm.lines().stream().map(line -> new BlockView.AlgorithmLineView(line.depth(), line.text())).toList());
             case McqBlock mcq -> mcq(mcq, false);
@@ -116,6 +119,37 @@ public final class BlockViewMapper {
                                 : block(block))
                         .toList()))
                 .toList());
+    }
+
+    private static BlockView.Plane plane(PlaneBlock plane) {
+        Map<String, PlaneBlock.Coordinate> places = new HashMap<>();
+        plane.points().forEach(point -> places.put(point.id(), point.at()));
+        List<BlockView.PlanePointView> points = plane.points().stream()
+                .map(point -> new BlockView.PlanePointView(point.label().orElse(point.id()), point.at().x(), point.at().y(), point.emphasized()))
+                .toList();
+        List<BlockView.PlaneSegmentView> segments = plane.segments().stream().map(segment -> {
+            PlaneBlock.Coordinate from = places.get(segment.from());
+            PlaneBlock.Coordinate to = places.get(segment.to());
+            return new BlockView.PlaneSegmentView(from.x(), from.y(), to.x(), to.y(), segment.arrow(), segment.label().orElse(null),
+                    segment.emphasized());
+        }).toList();
+        List<BlockView.PlaneShapeView> shapes = plane.shapes().stream().map(shape -> {
+            List<PlaneBlock.Coordinate> corners = shape.corners();
+            if (shape.rectangle()) {
+                PlaneBlock.Coordinate a = corners.get(0);
+                PlaneBlock.Coordinate c = corners.get(1);
+                corners = List.of(a, new PlaneBlock.Coordinate(c.x(), a.y()), c, new PlaneBlock.Coordinate(a.x(), c.y()));
+            }
+            return new BlockView.PlaneShapeView(corners.stream().map(at -> new BlockView.PlaneCornerView(at.x(), at.y())).toList(),
+                    shape.label().orElse(null), shape.emphasized());
+        }).toList();
+        List<BlockView.PlaneLineView> lines = plane.lines().stream()
+                .map(line -> new BlockView.PlaneLineView(line.slope(), line.intercept(), line.vertical(), line.label().orElse(line.equation()),
+                        line.emphasized()))
+                .toList();
+        return new BlockView.Plane(plane.label(), new BlockView.PlaneRangeView(plane.x().from(), plane.x().to()),
+                new BlockView.PlaneRangeView(plane.y().from(), plane.y().to()), plane.xLabel().orElse(null), plane.yLabel().orElse(null),
+                points, segments, shapes, lines);
     }
 
     private static BlockView.Graph graph(GraphBlock graph) {

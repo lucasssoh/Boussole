@@ -43,6 +43,7 @@ are about the teaching contract and matter to the learner.
 | F042 | a `::ref` asks a question of this session or of a later one | point to a question of an earlier session (`boussole index . --before <session>`), or write a new question |
 | F038 | a video file browsers may not play | ask the learner to convert it to MP4 or WebM (`ffmpeg -i in.mkv out.mp4`), then point `src` to the new file |
 | F037 | a `graph` line Boussole cannot read, a node twice, a loop, or places given for some nodes only | one node (`a "Label" @ 0,1`) or edge (`a -> b : 3`) per line; `@` on every node or none; FORMAT.md §5.5 |
+| F055 | a `plane` line Boussole cannot read, a point twice, an arrow or a polygon on a point not placed, a rectangle without two corners, a line that is not straight | one item per line: `A "Label" @ 3,4`, `A -> B : label`, `rect 0,0 7,9`, `polygon 0,0 3,0 A`, `line y = 1.4x + 2` or `line x = 3`; place every point it uses; FORMAT.md §5.5 |
 | F033 to F036 | a document is new, changed, gone, or the same as another | follow `sources-update`: take it into the course, then record it in `cursus/sources.yaml` |
 | F047 | a `rubric` in an MCQ or in an exercise Boussole checks | remove the `rubric`, or make the exercise `type=free` if it is really marked by hand |
 | F048 | a `rubric` empty, twice, or with a line that is not `- [weight] text`, or a weight of 0 or not a number | write one criterion per item, `- [2] what the corrector checks`; merge two rubrics into one |
@@ -56,6 +57,7 @@ are about the teaching contract and matter to the learner.
 | P001–P005 | teaching contract | add the exercise, keep one example, move warmup/practice, add hints (MCQs too: one or two, never the answer), list terms |
 | P006, P007 | the session does not follow `learner.yaml` | close it as `closing` asks; add the quick MCQ before the example |
 | P011 | a `graph` of more than 12 nodes | split it into two graphs, or keep only what the explanation needs |
+| P017 | a point or a corner of a `plane` beyond its axes | widen `x=` or `y=` until it fits, or move the point |
 | P014 | a notion cites no source | point to the page it relies on (`:pdf[…]{src=… page=…}`), or the web source (`:link`); put what comes from elsewhere in a `:::beyond` that says where |
 | P013 | `subject.yaml` without `level` or `domain` | write them as the `cursus-plan` playbook says, and show them to the learner |
 | P012 | a session without `written_by` | add your line: `- model: <your exact model ID>`, `tool: <the tool you run in>`, `date: <today>`; never guess another author |

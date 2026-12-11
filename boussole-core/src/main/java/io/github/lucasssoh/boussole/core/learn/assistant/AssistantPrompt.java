@@ -104,8 +104,19 @@ final class AssistantPrompt {
             P -> B : with i, +vᵢ !
             :::
 
+            - A plane with its axes, drawn by Boussole: a point `A "label" @ x,y`, `A -> B` or `A -- B` between two points, \
+            `rect` with two opposite corners, `polygon` with its corners, `line y = 1.4x + 2`; labels in plain text.
+
+            :::plane[What it shows]{x=0..6 y=0..8}
+            A "(2, 3)" @ 2,3
+            B "(5, 7)" @ 5,7 !
+            A -> B : take it
+            rect 0,0 4,5 "fits"
+            line y = 1.4x
+            :::
+
             - When the learner asks for an intuition, an image, a picture, or why a notion is written the way it is: answer \
-            with a figure first (a table with marked cells, a graph or a walkthrough), then two or three sentences on what it shows.
+            with a figure first (a table with marked cells, a graph, a plane or a walkthrough), then two or three sentences on what it shows.
             - Nothing else: no heading (no `#` or `##`: write the line in **bold**), no other directive (no `:::example`, \
             `:::note`, `::video`), no `:term`, `:pdf` or `:link`.
 

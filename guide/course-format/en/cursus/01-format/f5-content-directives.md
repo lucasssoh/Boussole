@@ -4,6 +4,7 @@ objectives:
   - Choose between example, reminder, callout and term to explain a notion.
   - Open a document, a video or a web page beside the text.
   - Draw a diagram with `graph` or `mermaid`, and write maths.
+  - Place points, a region and lines on two axes with `plane`.
   - Show coloured code and an algorithm with numbered lines.
   - Colour the roles of a program, as in a design pattern, with `roles`.
   - Keep what the whole track comes back to in view with a landmark.
@@ -271,6 +272,68 @@ Read the table of `graph` lines again.
 
 :::solution
 **`a -> b : 3`**: an arrow from `a` to `b`, with the label `3`.
+:::
+::::
+
+## A plane with two axes {#planes}
+
+**How do you show states, a region or a line on two axes?** With `:::plane`. Its two axes have
+the same unit: a square stays square, a slope of 1 rises at 45 degrees. `x=0..5` and `y=0..5`
+say what each axis shows (0 to 10 otherwise); `xlabel` and `ylabel` name them.
+
+| `plane` line | Meaning |
+|---|---|
+| `A "(1, 2)" @ 1,2` | point `A` at $x = 1$, $y = 2$, shown with this text |
+| `A -> B : take` | an arrow from `A` to `B`, with a label; `A -- B` draws a segment |
+| `rect 0,0 4,3 "region"` | a filled rectangle, given by two opposite corners |
+| `polygon 0,0 4,0 A` | a filled polygon, given by its corners in order: places or points |
+| `line y = 1.4x + 2` | a straight line; also `line y = 3` or `line x = 3` |
+| `… !` | at the end of a line: this element stands out |
+
+Labels are plain text: write `x₁` or `≤` in Unicode. A point beyond the axes is cut from the
+drawing, and the validator warns (`P017`).
+
+::::example[The points where $x + y \le 4$]
+You write:
+
+```markdown
+:::plane[The points where $x + y \le 4$]{x=0..5 y=0..5 xlabel="x" ylabel="y"}
+polygon 0,0 4,0 0,4 "x + y ≤ 4"
+line y = 4 - x !
+A "A (1, 2)" @ 1,2
+B "B (3, 3)" @ 3,3
+:::
+```
+
+Boussole draws:
+
+:::plane[The points where $x + y \le 4$]{x=0..5 y=0..5 xlabel="x" ylabel="y"}
+polygon 0,0 4,0 0,4 "x + y ≤ 4"
+line y = 4 - x !
+A "A (1, 2)" @ 1,2
+B "B (3, 3)" @ 3,3
+:::
+
+Point `A` is in the region, `B` beyond the line that bounds it.
+::::
+
+::::mcq{#f5-a12}
+Which `plane` line does the validator accept?
+
+- [x] `line y = 2x + 1`
+- [ ] `A @ (1, 2)`
+  > A place is written without brackets: `A @ 1,2`.
+- [ ] `rect 0,0 "region"`
+  > A rectangle takes two opposite corners: `rect 0,0 4,3`.
+- [ ] `line y = x^2`
+  > A `plane` line is straight: `y = a·x + b`, `y = 3` or `x = 3`.
+
+:::hint
+Read the table of `plane` lines again.
+:::
+
+:::solution
+**`line y = 2x + 1`**: the line of slope 2 that crosses the $y$ axis at 1.
 :::
 ::::
 

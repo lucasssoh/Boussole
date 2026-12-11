@@ -17,6 +17,7 @@ import io.github.lucasssoh.boussole.format.model.block.ExerciseBlock;
 import io.github.lucasssoh.boussole.format.model.block.ExerciseHint;
 import io.github.lucasssoh.boussole.format.model.block.ExerciseRefBlock;
 import io.github.lucasssoh.boussole.format.model.block.GraphBlock;
+import io.github.lucasssoh.boussole.format.model.block.PlaneBlock;
 import io.github.lucasssoh.boussole.format.model.block.LandmarkBlock;
 import io.github.lucasssoh.boussole.format.model.block.LinkBlock;
 import io.github.lucasssoh.boussole.format.model.block.McqBlock;
@@ -100,6 +101,7 @@ final class BlockTranscript {
             case LinkBlock link -> "(a web page beside the text: " + link.label() + ", " + link.url() + ")";
             case ProjectBlock project -> "(files to work on in the learner's editor: " + project.label() + ")";
             case GraphBlock graph -> graph(graph);
+            case PlaneBlock plane -> plane(plane);
             case AlgorithmBlock algorithm -> algorithm(algorithm);
             case McqBlock mcq -> mcq(mcq);
             case ExerciseBlock exercise -> exercise(exercise);
@@ -126,6 +128,41 @@ final class BlockTranscript {
                 .map(edge -> edge.from() + (edge.directed() ? " -> " : " -- ") + edge.to() + edge.label().map(label -> " : " + label).orElse(""))
                 .collect(Collectors.joining("; "));
         return "(a graph: " + graph.label() + ". Nodes: " + nodes + ". Edges: " + edges + ")";
+    }
+
+    /** A plane, in the syntax of the format: the model reads it as it would write one. */
+    private static String plane(PlaneBlock plane) {
+        StringBuilder text = new StringBuilder(":::plane[").append(plane.label()).append("]{x=").append(number(plane.x().from()))
+                .append("..").append(number(plane.x().to())).append(" y=").append(number(plane.y().from())).append("..")
+                .append(number(plane.y().to()));
+        plane.xLabel().ifPresent(label -> text.append(" xlabel=\"").append(label).append('"'));
+        plane.yLabel().ifPresent(label -> text.append(" ylabel=\"").append(label).append('"'));
+        text.append("}");
+        plane.points().forEach(point -> text.append("\n").append(point.id()).append(quoted(point.label())).append(" @ ")
+                .append(place(point.at())).append(stands(point.emphasized())));
+        plane.segments().forEach(segment -> text.append("\n").append(segment.from()).append(segment.arrow() ? " -> " : " -- ")
+                .append(segment.to()).append(segment.label().map(label -> " : " + label).orElse("")).append(stands(segment.emphasized())));
+        plane.shapes().forEach(shape -> text.append("\n").append(shape.rectangle() ? "rect " : "polygon ")
+                .append(shape.corners().stream().map(BlockTranscript::place).collect(Collectors.joining(" ")))
+                .append(quoted(shape.label())).append(stands(shape.emphasized())));
+        plane.lines().forEach(line -> text.append("\nline ").append(line.equation()).append(quoted(line.label())).append(stands(line.emphasized())));
+        return text.append("\n:::").toString();
+    }
+
+    private static String place(PlaneBlock.Coordinate at) {
+        return number(at.x()) + "," + number(at.y());
+    }
+
+    private static String number(double value) {
+        return value == Math.rint(value) && Math.abs(value) < 1e15 ? String.valueOf((long) value) : String.valueOf(value);
+    }
+
+    private static String quoted(Optional<String> label) {
+        return label.map(text -> " \"" + text + "\"").orElse("");
+    }
+
+    private static String stands(boolean emphasized) {
+        return emphasized ? " !" : "";
     }
 
     private static String algorithm(AlgorithmBlock algorithm) {

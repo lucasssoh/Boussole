@@ -49,6 +49,7 @@ public enum DiagnosticCode {
     F052(ERROR, "project without title, or its folder missing or empty"),
     F053(ERROR, "roles of a code block malformed"),
     F054(WARNING, "role identifier found nowhere"),
+    F055(ERROR, "plane malformed"),
     P001(WARNING, "notion without exercise"),
     P002(WARNING, "notion with several examples"),
     P003(WARNING, "warmup not first, or practice not last"),
@@ -64,7 +65,8 @@ public enum DiagnosticCode {
     P013(WARNING, "track that does not say how demanding it is or its field"),
     P014(WARNING, "notion that cites no source"),
     P015(WARNING, "MCQ whose right choice stands out"),
-    P016(WARNING, "question that sends the learner elsewhere for its data");
+    P016(WARNING, "question that sends the learner elsewhere for its data"),
+    P017(WARNING, "plane item beyond its axes");
 
     private final DiagnosticSeverity severity;
     private final String summary;

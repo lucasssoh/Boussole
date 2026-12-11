@@ -7,7 +7,8 @@ describe('figuresFirst', () => {
     const text: BlockView = { type: 'prose', markdown: 'B est inconnu' };
     const table: BlockView = { type: 'prose', markdown: '| MAC | Port |' };
     const graph = { type: 'graph', label: 'Flooding' } as BlockView;
-    expect(figuresFirst([text, graph, table])).toEqual([graph, text, table]);
+    const plane = { type: 'plane', label: 'Les états' } as BlockView;
+    expect(figuresFirst([text, graph, table, plane])).toEqual([graph, plane, text, table]);
   });
 
   it('leaves a stage without a figure as written', () => {

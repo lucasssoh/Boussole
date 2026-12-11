@@ -4,6 +4,7 @@ objectives:
   - Choisir entre exemple, rappel, encadré et terme pour expliquer une notion.
   - Ouvrir un document, une vidéo ou une page web à côté du texte.
   - Dessiner un schéma avec `graph` ou `mermaid`, et écrire des maths.
+  - Placer des points, une zone et des droites sur deux axes avec `plane`.
   - Montrer du code coloré et un algorithme aux lignes numérotées.
   - Colorer les rôles d'un programme, comme dans un patron de conception, avec `roles`.
   - Garder en vue avec un repère ce à quoi tout le parcours revient.
@@ -271,6 +272,68 @@ Relis le tableau des lignes de `graph`.
 
 :::solution
 **`a -> b : 3`** : une flèche de `a` vers `b`, avec l'étiquette `3`.
+:::
+::::
+
+## Un plan à deux axes {#planes}
+
+**Comment montrer des états, une zone ou une droite sur deux axes ?** Avec `:::plane`. Ses deux
+axes ont la même unité : un carré y reste carré, une pente de 1 monte à 45 degrés. `x=0..5` et
+`y=0..5` disent ce que montre chaque axe (de 0 à 10 sinon) ; `xlabel` et `ylabel` les nomment.
+
+| Ligne de `plane` | Sens |
+|---|---|
+| `A "(1, 2)" @ 1,2` | le point `A` en $x = 1$, $y = 2$, affiché avec ce texte |
+| `A -> B : prendre` | une flèche de `A` vers `B`, avec une étiquette ; `A -- B` trace un segment |
+| `rect 0,0 4,3 "zone"` | un rectangle plein, donné par deux coins opposés |
+| `polygon 0,0 4,0 A` | un polygone plein, donné par ses coins dans l'ordre : des places ou des points |
+| `line y = 1.4x + 2` | une droite ; aussi `line y = 3` ou `line x = 3` |
+| `… !` | à la fin d'une ligne : cet élément ressort |
+
+Les étiquettes sont du texte simple : écris `x₁` ou `≤` en Unicode. Un point hors des axes est
+coupé du dessin, et le validateur prévient (`P017`).
+
+::::example[Les points où $x + y \le 4$]
+Tu écris :
+
+```markdown
+:::plane[Les points où $x + y \le 4$]{x=0..5 y=0..5 xlabel="x" ylabel="y"}
+polygon 0,0 4,0 0,4 "x + y ≤ 4"
+line y = 4 - x !
+A "A (1, 2)" @ 1,2
+B "B (3, 3)" @ 3,3
+:::
+```
+
+Boussole dessine :
+
+:::plane[Les points où $x + y \le 4$]{x=0..5 y=0..5 xlabel="x" ylabel="y"}
+polygon 0,0 4,0 0,4 "x + y ≤ 4"
+line y = 4 - x !
+A "A (1, 2)" @ 1,2
+B "B (3, 3)" @ 3,3
+:::
+
+Le point `A` est dans la zone, `B` au-delà de la droite qui la borde.
+::::
+
+::::mcq{#f5-a12}
+Quelle ligne de `plane` le validateur accepte-t-il ?
+
+- [x] `line y = 2x + 1`
+- [ ] `A @ (1, 2)`
+  > Une place s'écrit sans parenthèses : `A @ 1,2`.
+- [ ] `rect 0,0 "zone"`
+  > Un rectangle prend deux coins opposés : `rect 0,0 4,3`.
+- [ ] `line y = x^2`
+  > Une ligne de `plane` est droite : `y = a·x + b`, `y = 3` ou `x = 3`.
+
+:::hint
+Relis le tableau des lignes de `plane`.
+:::
+
+:::solution
+**`line y = 2x + 1`** : la droite de pente 2 qui coupe l'axe des $y$ en 1.
 :::
 ::::
 

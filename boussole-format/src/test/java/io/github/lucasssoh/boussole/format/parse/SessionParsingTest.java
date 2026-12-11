@@ -35,6 +35,7 @@ import io.github.lucasssoh.boussole.format.model.block.GraphBlock;
 import io.github.lucasssoh.boussole.format.model.block.GraphEdge;
 import io.github.lucasssoh.boussole.format.model.block.GraphLayout;
 import io.github.lucasssoh.boussole.format.model.block.GraphNode;
+import io.github.lucasssoh.boussole.format.model.block.PlaneBlock;
 import io.github.lucasssoh.boussole.format.model.block.GraphPoint;
 import java.util.Optional;
 import io.github.lucasssoh.boussole.format.model.part.NotionPart;
@@ -325,6 +326,101 @@ class SessionParsingTest {
             parse(body.append(":::\n").toString());
 
             assertThat(messages(DiagnosticCode.P011)).singleElement().asString().startsWith("this graph has 14 nodes");
+        }
+    }
+
+    @Nested
+    class Planes {
+
+        @Test
+        void pointsSegmentsShapesAndLinesAreReadWithTheirAxes() {
+            SessionContent session = parse("""
+                    :::plane[Les états du sac]{x=0..7 y=0..10 xlabel="capacité" ylabel="valeur"}
+                    A "(3, 4)" @ 3,4
+                    B @ 4,5 !
+                    A -> B : prendre
+                    A -- B
+                    rect 0,0 7,9 "capacité"
+                    polygon 0,0 A 0,4 !
+                    line y = 1.4x
+                    line y = -0,5x + 3 "budget" !
+                    line y = 2 - x
+                    line x = 3
+                    :::
+                    """);
+
+            assertThat(diagnostics.list()).isEmpty();
+            assertThat(session.blocks().findFirst().orElseThrow()).isInstanceOfSatisfying(PlaneBlock.class, plane -> {
+                assertThat(plane.label()).isEqualTo("Les états du sac");
+                assertThat(plane.x()).isEqualTo(new PlaneBlock.Range(0, 7));
+                assertThat(plane.y()).isEqualTo(new PlaneBlock.Range(0, 10));
+                assertThat(plane.xLabel()).contains("capacité");
+                assertThat(plane.points()).containsExactly(
+                        new PlaneBlock.Point("A", Optional.of("(3, 4)"), new PlaneBlock.Coordinate(3, 4), false),
+                        new PlaneBlock.Point("B", Optional.empty(), new PlaneBlock.Coordinate(4, 5), true));
+                assertThat(plane.segments()).containsExactly(
+                        new PlaneBlock.Segment("A", "B", true, Optional.of("prendre"), false),
+                        new PlaneBlock.Segment("A", "B", false, Optional.empty(), false));
+                assertThat(plane.shapes()).containsExactly(
+                        new PlaneBlock.Shape(true, List.of(new PlaneBlock.Coordinate(0, 0), new PlaneBlock.Coordinate(7, 9)),
+                                Optional.of("capacité"), false),
+                        new PlaneBlock.Shape(false, List.of(new PlaneBlock.Coordinate(0, 0), new PlaneBlock.Coordinate(3, 4),
+                                new PlaneBlock.Coordinate(0, 4)), Optional.empty(), true));
+                assertThat(plane.lines()).containsExactly(
+                        new PlaneBlock.Line("y = 1.4x", 1.4, 0, false, Optional.empty(), false),
+                        new PlaneBlock.Line("y = -0,5x + 3", -0.5, 3, false, Optional.of("budget"), true),
+                        new PlaneBlock.Line("y = 2 - x", -1, 2, false, Optional.empty(), false),
+                        new PlaneBlock.Line("x = 3", 0, 3, true, Optional.empty(), false));
+            });
+        }
+
+        @Test
+        void withoutRangesTheAxesGoFromZeroToTen() {
+            PlaneBlock plane = (PlaneBlock) parse(":::plane\nline y = x\n:::\n").blocks().findFirst().orElseThrow();
+
+            assertThat(plane.x()).isEqualTo(new PlaneBlock.Range(0, 10));
+            assertThat(plane.y()).isEqualTo(new PlaneBlock.Range(0, 10));
+        }
+
+        @Test
+        void eachMistakeSaysWhatToWrite() {
+            parse("""
+                    :::plane
+                    A @ 1,1
+                    A @ 2,2
+                    A => B
+                    A -> C
+                    rect 0,0
+                    polygon 0,0 D 1,1
+                    line y = x^2
+                    :::
+                    :::plane{x=5..1}
+                    A @ 1,1
+                    :::
+                    :::plane
+                    :::
+                    """);
+
+            assertThat(messages(DiagnosticCode.F055)).containsExactly(
+                    "point `A` is given twice: write it on one line",
+                    "`A => B` is neither a point (`A \"Label\" @ 3,4`), a segment (`A -> B : label` or `A -- B`), a rectangle "
+                            + "(`rect 0,0 7,9 \"Label\"`), a polygon (`polygon 0,0 3,0 A`) nor a line (`line y = 1.4x + 2` or `line x = 3`), "
+                            + "with `!` at the end to make it stand out",
+                    "`rect 0,0`: a rectangle takes two opposite corners, such as `rect 0,0 7,9`",
+                    "`line y = x^2` is not a line Boussole can draw: write `line y = 1.4x + 2`, `line y = 3` or `line x = 3`",
+                    "point `C` is not placed: give it a line of its own, such as `C @ 1,2`",
+                    "point `D` is not placed: give it a line of its own, such as `D @ 1,2`, or write its place, such as `1,2`",
+                    "`plane` is empty: write one item per line, such as `A \"(3, 4)\" @ 3,4` or `line y = 2x`");
+            assertThat(messages(DiagnosticCode.F027)).singleElement().asString()
+                    .contains("`x=0..10` or `x=-2..2`, not `5..1`");
+        }
+
+        @Test
+        void aPointBeyondTheAxesIsAWarning() {
+            parse(":::plane{x=0..5 y=0..5}\nA @ 6,1\nrect 0,0 5,7\n:::\n");
+
+            assertThat(messages(DiagnosticCode.P017)).containsExactly(
+                    "point `A` at 6,1, a corner at 5,7 lies beyond the axes `x=0..5 y=0..5`: widen them, or it is cut from the drawing");
         }
     }
 

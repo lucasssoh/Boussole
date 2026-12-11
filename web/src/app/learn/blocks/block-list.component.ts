@@ -8,6 +8,7 @@ import { RichTextComponent } from '../../shared/rich-text.component';
 import { IconComponent } from '../../shared/icon.component';
 import { AlgorithmBlockComponent } from './algorithm-block.component';
 import { GraphBlockComponent } from './graph-block.component';
+import { PlaneBlockComponent } from './plane-block.component';
 import { LinkBlockComponent } from './link-block.component';
 import { PinButtonComponent } from './pin-button.component';
 import { PdfBlockComponent } from './pdf-block.component';
@@ -21,11 +22,11 @@ import { WalkthroughBlockComponent } from './walkthrough-block.component';
  * Block of boussole-format: a new block type is one more case here. Blocks that only hold other
  * blocks (example, landmark, recall, callout) are drawn here, around a nested list; a walkthrough
  * gets the nested list as a template, for the stage it shows. An example, a
- * graph or an algorithm has a button that keeps it in view beside the steps of the track.
+ * graph, a plane or an algorithm has a button that keeps it in view beside the steps of the track.
  */
 @Component({
   selector: 'app-block-list',
-  imports: [ProseBlockComponent, WalkthroughBlockComponent, VideoBlockComponent, PdfBlockComponent, LinkBlockComponent, ProjectBlockComponent, GraphBlockComponent, AlgorithmBlockComponent, PinButtonComponent, McqBlockComponent, ExerciseBlockComponent, RichTextComponent, IconComponent, TranslocoPipe],
+  imports: [ProseBlockComponent, WalkthroughBlockComponent, VideoBlockComponent, PdfBlockComponent, LinkBlockComponent, ProjectBlockComponent, GraphBlockComponent, PlaneBlockComponent, AlgorithmBlockComponent, PinButtonComponent, McqBlockComponent, ExerciseBlockComponent, RichTextComponent, IconComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @for (block of blocks(); track $index) {
@@ -78,6 +79,12 @@ import { WalkthroughBlockComponent } from './walkthrough-block.component';
           <div class="pinnable">
             <app-pin-button [title]="block.label || ('landmarks.figure' | transloco)" [blocks]="[block]" />
             <app-graph-block [graph]="block" />
+          </div>
+        }
+        @case ('plane') {
+          <div class="pinnable">
+            <app-pin-button [title]="block.label || ('landmarks.figure' | transloco)" [blocks]="[block]" />
+            <app-plane-block [plane]="block" />
           </div>
         }
         @case ('algorithm') {

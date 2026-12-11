@@ -86,7 +86,7 @@ jusqu'à ce que tu le retires.
 **« Une petite question sur cette étape. »** L'**aparté** (touche **Q**) ouvre un échange à droite,
 à la place des documents ou des repères. Pose ta question sur l'étape affichée : la réponse arrive
 dans les mêmes blocs que les étapes, et peut finir par une question pour s'entraîner, sans points.
-Demande-lui une image : il la dessine, en graphe, en tableau aux cases colorées ou en pas à pas.
+Demande-lui une image : il la dessine, en graphe, sur deux axes, en tableau aux cases colorées ou en pas à pas.
 La première fois, il te demande qui répond ; l'engrenage de sa barre permet de changer plus tard. Recharger la page garde la discussion ;
 revenir plus tard dans la séance en commence une nouvelle. Dans son champ, tape **/clear** pour
 commencer une nouvelle discussion, **/resume** pour reprendre une discussion précédente, **/help**

@@ -182,6 +182,7 @@ export type BlockView =
   | LinkBlockView
   | ProjectBlockView
   | GraphBlockView
+  | PlaneBlockView
   | AlgorithmBlockView
   | McqBlockView
   | ExerciseBlockView
@@ -294,6 +295,27 @@ export interface GraphEdgeView {
   directed: boolean;
   label: string | null;
   emphasized: boolean;
+}
+
+/** A plane with its axes, in the units of the axes: Boussole draws it (plane-drawing.ts). */
+export interface PlaneBlockView {
+  type: 'plane';
+  label: string;
+  x: PlaneRangeView;
+  y: PlaneRangeView;
+  xLabel: string | null;
+  yLabel: string | null;
+  points: { text: string; x: number; y: number; emphasized: boolean }[];
+  segments: { x1: number; y1: number; x2: number; y2: number; arrow: boolean; label: string | null; emphasized: boolean }[];
+  /** A rectangle comes as its four corners. */
+  shapes: { corners: { x: number; y: number }[]; label: string | null; emphasized: boolean }[];
+  /** y = slope·x + intercept, or x = intercept when vertical; the label is the equation when the author gave none. */
+  lines: { slope: number; intercept: number; vertical: boolean; label: string; emphasized: boolean }[];
+}
+
+export interface PlaneRangeView {
+  from: number;
+  to: number;
 }
 
 export interface PdfBlockView {

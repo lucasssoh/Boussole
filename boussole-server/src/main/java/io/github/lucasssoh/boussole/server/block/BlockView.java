@@ -21,6 +21,7 @@ import java.util.List;
     @JsonSubTypes.Type(value = BlockView.Link.class, name = "link"),
     @JsonSubTypes.Type(value = BlockView.Project.class, name = "project"),
     @JsonSubTypes.Type(value = BlockView.Graph.class, name = "graph"),
+    @JsonSubTypes.Type(value = BlockView.Plane.class, name = "plane"),
     @JsonSubTypes.Type(value = BlockView.Algorithm.class, name = "algorithm"),
     @JsonSubTypes.Type(value = BlockView.Mcq.class, name = "mcq"),
     @JsonSubTypes.Type(value = BlockView.Exercise.class, name = "exercise"),
@@ -85,6 +86,35 @@ public sealed interface BlockView {
 
     /** {@code label} is null when the edge has none. */
     record GraphEdgeView(String from, String to, boolean directed, String label, boolean emphasized) {
+    }
+
+    /**
+     * A plane to draw, in the units of its axes: {@code x} and {@code y} what each axis shows; a
+     * segment carries the places of its ends; a rectangle comes as its four corners. Labels are
+     * null when there are none; a line without a label shows its equation.
+     */
+    record Plane(String label, PlaneRangeView x, PlaneRangeView y, String xLabel, String yLabel, List<PlanePointView> points,
+            List<PlaneSegmentView> segments, List<PlaneShapeView> shapes, List<PlaneLineView> lines) implements BlockView {
+    }
+
+    record PlaneRangeView(double from, double to) {
+    }
+
+    /** {@code text}: the label of the point, or else its ID. */
+    record PlanePointView(String text, double x, double y, boolean emphasized) {
+    }
+
+    record PlaneSegmentView(double x1, double y1, double x2, double y2, boolean arrow, String label, boolean emphasized) {
+    }
+
+    record PlaneCornerView(double x, double y) {
+    }
+
+    record PlaneShapeView(List<PlaneCornerView> corners, String label, boolean emphasized) {
+    }
+
+    /** {@code y = slope·x + intercept}, or {@code x = intercept} when {@code vertical}. */
+    record PlaneLineView(double slope, double intercept, boolean vertical, String label, boolean emphasized) {
     }
 
     /** Pseudo-code, one line per step, numbered by the interface; {@code label} is empty without a title. */

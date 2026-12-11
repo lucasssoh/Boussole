@@ -98,6 +98,6 @@ export function stageTitle(title: string, number: number): string {
 
 /** The figures of a stage, in their order, then its other blocks, in theirs. */
 export function figuresFirst(blocks: BlockView[]): BlockView[] {
-  const figure = (block: BlockView) => block.type === 'graph';
+  const figure = (block: BlockView) => block.type === 'graph' || block.type === 'plane';
   return [...blocks.filter(figure), ...blocks.filter((block) => !figure(block))];
 }
