@@ -11,6 +11,7 @@ import io.github.lucasssoh.boussole.core.learn.SubmitAttempt;
 import io.github.lucasssoh.boussole.core.learn.check.ChoicesResponse;
 import io.github.lucasssoh.boussole.core.learn.progress.ExerciseKey;
 import io.github.lucasssoh.boussole.core.learn.reward.RewardedSubjects;
+import io.github.lucasssoh.boussole.format.model.block.GraphBlock;
 import io.github.lucasssoh.boussole.format.model.block.ProseBlock;
 import io.github.lucasssoh.boussole.format.model.block.WalkthroughBlock;
 import java.time.Clock;
@@ -264,6 +265,53 @@ class AssistantTest {
                 List.of(1), "Le circuit virtuel, une entrée par circuit."));
         assertThat(answer.rawText()).contains("::::mcq{#practice}");
         assertThat(progress.attemptHistory()).isEmpty();
+    }
+
+    @Test
+    void a_figure_is_read_a_table_with_marked_cells_and_a_graph_in_the_text_or_in_a_stage() {
+        String text = """
+                | $K[i][c]$ | $c=3$ | $c=4$ |
+                |---|---|---|
+                | $i=1$ | :mark[4]{as=focus} | 4 |
+
+                :::graph[Les deux choix]{layout=layers}
+                P "K[i][c]" !
+                A "K[i-1][c]"
+                P -> A : sans i
+                :::
+
+                ::::walkthrough[Remplir]
+                :::stage[Sans l'objet]
+                :::graph[Avant]
+                A -> B
+                :::
+                :::
+
+                :::stage[Avec l'objet]
+                On prend :mark[9]{as=pivot}.
+                :::
+                ::::
+
+                Chaque case ne regarde que la ligne d'au-dessus.
+                """;
+        model.answers(text);
+
+        AssistantAnswer answer = assistant().ask(question(MODELS_STEP, "une image ?"));
+
+        assertThat(model.requests).hasSize(1);
+        assertThat(answer.blocks()).hasSize(4);
+        assertThat(answer.blocks().get(1)).isInstanceOf(GraphBlock.class);
+        assertThat(answer.blocks().get(2)).isInstanceOf(WalkthroughBlock.class);
+        assertThat(model.requests.getFirst().system()).contains(":::graph[", ":mark[", "an intuition, an image");
+    }
+
+    @Test
+    void the_figures_the_prompt_shows_are_read_as_written() {
+        String format = AssistantPrompt.FORMAT;
+        String table = format.substring(format.indexOf("| $K[i][c]$"), format.indexOf("- A graph"));
+        String graph = format.substring(format.indexOf(":::graph["), format.indexOf(":::\n", format.indexOf(":::graph[") + 1) + 4);
+
+        assertThat(ReplyParser.parse(table + "\n" + graph).problems()).isEmpty();
     }
 
     @Test

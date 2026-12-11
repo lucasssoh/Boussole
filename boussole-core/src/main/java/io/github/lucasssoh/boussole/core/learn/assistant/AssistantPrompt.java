@@ -84,7 +84,28 @@ final class AssistantPrompt {
             ::::
 
               At least two stages, each titled by its move, without a number. Four colons around the walkthrough, three around \
-            each stage. In a stage, `:mark[text]{as=pivot}` colours a piece of text (`as` is pivot, out, in or focus).
+            each stage.
+            - `:mark[text]{as=pivot}` colours a piece of text, most often a cell of a table: `as` is pivot (what matters), \
+            out (struck out), in (new) or focus (where to look).
+
+            | $K[i][c]$ | $c=3$ | $c=4$ |
+            |---|---|---|
+            | $i=1$ | :mark[4]{as=focus} | 4 |
+            | $i=2$ | 4 | :mark[9]{as=pivot} |
+
+            - A graph, drawn by Boussole: one node or edge per line, labels in plain text (Unicode for maths: w₁, ≤), \
+            `!` at the end of a line makes it stand out, `layout=` is circle, row or layers.
+
+            :::graph[What it shows]{layout=layers}
+            P "K[i][c]" !
+            A "K[i-1][c]"
+            B "K[i-1][c-wᵢ]"
+            P -> A : without i
+            P -> B : with i, +vᵢ !
+            :::
+
+            - When the learner asks for an intuition, an image, a picture, or why a notion is written the way it is: answer \
+            with a figure first (a table with marked cells, a graph or a walkthrough), then two or three sentences on what it shows.
             - Nothing else: no heading (no `#` or `##`: write the line in **bold**), no other directive (no `:::example`, \
             `:::note`, `::video`), no `:term`, `:pdf` or `:link`.
 

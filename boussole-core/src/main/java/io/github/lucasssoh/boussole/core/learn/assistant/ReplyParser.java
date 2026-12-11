@@ -5,6 +5,7 @@ import io.github.lucasssoh.boussole.format.diagnostic.DiagnosticCollector;
 import io.github.lucasssoh.boussole.format.model.block.Block;
 import io.github.lucasssoh.boussole.format.model.block.CalloutBlock;
 import io.github.lucasssoh.boussole.format.model.block.ExampleBlock;
+import io.github.lucasssoh.boussole.format.model.block.GraphBlock;
 import io.github.lucasssoh.boussole.format.model.block.McqBlock;
 import io.github.lucasssoh.boussole.format.model.block.McqChoice;
 import io.github.lucasssoh.boussole.format.model.block.ProseBlock;
@@ -23,7 +24,7 @@ import java.util.stream.IntStream;
 
 /**
  * Reads what the model wrote with the parser of the course format, and keeps it to what an answer
- * of the Aside may hold: text (maths and code included), walkthroughs, and at most one practice
+ * of the Aside may hold: text (maths, code and marks included), walkthroughs, graphs, and at most one practice
  * question, an MCQ. Each problem is said the way the parser says it, with what to write instead,
  * so that the model can correct it.
  */
@@ -131,13 +132,16 @@ final class ReplyParser {
                     .map(WalkthroughStage::content)
                     .flatMap(List::stream)
                     .forEach(inner -> {
-                        if (inner instanceof ProseBlock) {
+                        if (inner instanceof ProseBlock || inner instanceof GraphBlock) {
                             check(inner, problems);
                         } else {
-                            problems.add(refused(inner) + " inside a `stage`: write it as text, maths or code");
+                            problems.add(refused(inner) + " inside a `stage`: write it as text, maths, code or a figure");
                         }
                     });
-            default -> problems.add(refused(block) + ": an answer holds only text, maths, code and `walkthrough`; write it as text");
+            case GraphBlock _ -> {
+                // A figure Boussole draws: what the learner asked for when they want an image.
+            }
+            default -> problems.add(refused(block) + ": an answer holds only text, maths, code, `walkthrough` and `graph`; write it as text");
         }
     }
 
