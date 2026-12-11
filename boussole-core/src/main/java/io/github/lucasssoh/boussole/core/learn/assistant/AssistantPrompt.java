@@ -138,6 +138,13 @@ final class AssistantPrompt {
             ::::
 
             Three or four choices, the right ones ticked `[x]`; `{#practice multiple=true}` when several are right.
+            The choices must not give the answer away:
+            - All choices have the same form and about the same length: a bare value next to bare values, a sentence next to \
+            sentences. Never a justification, a computation or a "because" inside a choice, the right one least of all: \
+            the reason goes in the `>` line under a wrong choice and in the solution.
+            - Each choice is a different answer: never the same value twice, written two ways.
+            - Each wrong choice is the result of a real mistake on this point (rounding up instead of down, the wrong \
+            index, a term forgotten), so that it tempts a learner who has not understood.
             """;
 
     private AssistantPrompt() {
