@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, effect, inject, input, untracked } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { BlockView } from '../../core/api';
-import { codeText } from '../../shared/code-fence';
+import { codeText, colourRoleReferences } from '../../shared/code-fence';
 import { iconSvg } from '../../shared/icon.component';
 import { MarkdownRenderer } from '../../shared/markdown-renderer';
 import { drawMermaidDiagrams } from '../../shared/mermaid-diagrams';
@@ -16,7 +16,8 @@ import { FillGaps } from '../question/fill-gaps';
  * :pdf open the document beside the text, and the gaps of a fill exercise get their fields. Its
  * tables get a frame as wide as the screen allows, and a definition is placed against the window,
  * so that nothing around it, a table or a frame, cuts it. Each code block gets a button that copies
- * its code, to take it into one's own editor.
+ * its code, to take it into one's own editor. A :role takes the colour of its role in the code block
+ * before it.
  */
 @Component({
   selector: 'app-prose-block',
@@ -67,6 +68,8 @@ export class ProseBlockComponent {
       untracked(() => this.addPinButtons());
       untracked(() => this.fill()?.mountIn(this.host));
       void drawMermaidDiagrams(this.host);
+      // Once every block of the step is drawn: the code block a :role takes its colour from may be in another.
+      requestAnimationFrame(() => colourRoleReferences(this.host, this.host.closest('.screen') ?? this.host));
     });
   }
 

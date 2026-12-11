@@ -5,6 +5,7 @@ objectives:
   - Open a document, a video or a web page beside the text.
   - Draw a diagram with `graph` or `mermaid`, and write maths.
   - Show coloured code and an algorithm with numbered lines.
+  - Colour the roles of a program, as in a design pattern, with `roles`.
   - Keep what the whole track comes back to in view with a landmark.
   - Show each state of a computation with a walkthrough, and colour what changes.
   - Give the learner files to open in their own editor, with `project`.
@@ -17,6 +18,10 @@ written_by:
   - model: claude-opus-5-5
     tool: Claude Code
     date: 2026-11-10
+    role: revised
+  - model: claude-opus-5-5
+    tool: Claude Code
+    date: 2026-12-11
     role: revised
 ---
 
@@ -325,6 +330,68 @@ Which of the three numbers its lines and reads the words "for", "if", "return"?
 :::solution
 **An `:::algorithm`**: one step per line, the indentation shows what the loop holds, and the
 lines are numbered.
+:::
+::::
+
+## Roles in code {#roles}
+
+**How do you show who does what in a program?** In a design pattern, each part plays a role:
+the context, the state, the concrete states. `roles` gives each role a colour:
+
+- after the language, `{roles="…"}`, the value between double quotes;
+- the roles separated by `;`, each `Role name=Identifier, Other`;
+- each role takes a colour, in order, and a legend above the code names it.
+
+Every identifier listed takes the colour of its role: class, interface, variable or method.
+Strings and comments stay as they are. In the text, `:role[State]` writes `State` in its colour.
+The colours stay with `code_colors: false`: they are there to learn the structure.
+
+::::example[The State pattern]
+You write:
+
+~~~markdown
+```java {roles="Context=Door; State=State; Concrete state=Open, Closed"}
+class Door {
+    private State state = new Closed();
+    void push() { state = state.next(); }
+}
+interface State { State next(); }
+class Open implements State { public State next() { return new Closed(); } }
+class Closed implements State { public State next() { return new Open(); } }
+```
+~~~
+
+Boussole shows:
+
+```java {roles="Context=Door; State=State; Concrete state=Open, Closed"}
+class Door {
+    private State state = new Closed();
+    void push() { state = state.next(); }
+}
+interface State { State next(); }
+class Open implements State { public State next() { return new Closed(); } }
+class Closed implements State { public State next() { return new Open(); } }
+```
+
+The :role[Door] never tests what state it is in: it hands the work to its :role[State].
+::::
+
+::::mcq{#f5-a11}
+A code block has `roles="Context=Door; State=State, Open"`. Which colour does `Open` take in
+the code?
+
+- [x] The colour of the role State, the second one
+- [ ] The colour of the role Context, the first one
+  > `Open` comes after the `;`: it belongs to the group of State.
+- [ ] A colour of its own, the third one
+  > A colour goes to a role, not to an identifier: `State` and `Open` share theirs.
+
+:::hint
+The `;` separates the roles; the comma separates the identifiers of one role.
+:::
+
+:::solution
+**The colour of State**: `State, Open` is one group, so both take the second colour.
 :::
 ::::
 

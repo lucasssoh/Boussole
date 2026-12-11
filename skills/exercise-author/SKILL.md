@@ -109,6 +109,10 @@ sentence needs reading twice, rewrite it.
 - An algorithm in a statement is an `:::algorithm`, and the question names the line it is
   about (« À la ligne 4, … »). Code is a fenced block with its language, with `{numbers}` when
   the question names a line; a gap `[[1]]` may sit inside it, in a `fill`.
+- Code whose parts play roles (a design pattern) may carry `roles="Contexte=Porte; État=Etat"`
+  in its info string, so each role shows in its colour (`docs/FORMAT.md` §5.2). Never in a
+  question that asks which part plays which role: there the code stays without `roles`, as at
+  the exam, and the `solution` shows it again with them.
 - A statement never contains its answer, and the answer never depends on an interpretation the
   statement leaves open.
 

@@ -27,6 +27,12 @@ package "parse" {
   }
   class CodeFence {
     ~isCode(String) : boolean
+    ~isOpen() : boolean
+  }
+  class CodeRoles <<record, F053>> {
+    roleOfIdentifier : Map<String, String>
+    ~{static} read(info) : Optional<CodeRoles>
+    ~{static} appearsIn(identifier, code) : boolean
   }
   class DirectiveLine <<record>> {
     name, label, attributes : String
@@ -43,7 +49,7 @@ package "parse" {
   class BlockBuilder {
     ~build(List<RawNode>, parent) : List<Block>
   }
-  class InlineDirectiveScanner {
+  class InlineDirectiveScanner <<:term :pdf :link :mark :role, F054>> {
     ~prose(RawNode.Text) : ProseBlock
   }
   class DirectiveAttributeParser {
@@ -114,6 +120,8 @@ ParseContext *-- BlockBuilder
 ParseContext *-- AnswerParserRegistry
 BlockBuilder --> DirectiveParserRegistry
 BlockBuilder --> InlineDirectiveScanner
+InlineDirectiveScanner --> CodeFence
+InlineDirectiveScanner ..> CodeRoles : roles of a code block
 ParseContext ..> DirectiveAttributeParser
 DirectiveAttributeParser ..> DirectiveAttributes
 DirectiveAttributes ..> InvalidAttributeException : throws

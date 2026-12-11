@@ -143,6 +143,15 @@ session should be split, and propose how.
   `{numbers}` when the text refers to its lines, and `{3,5-6}` to mark the lines that matter. A
   track whose exam prints code in black and white has `code_colors: false` in `subject.yaml`
   (ask the learner when the exam has code); its algorithms stay in colour.
+- **Code whose parts play roles gets `roles`**: a design pattern (the context, the abstract
+  state, the concrete states), a client and its server, a model and its view. Each role takes a
+  colour, and the learner sees the structure at a glance:
+  ` ```java {numbers roles="Contexte=Porte; État=Etat; État concret=Ouverte, Fermee"} `. Name the
+  roles with the words of the course, list every identifier that plays one (class, interface,
+  field, method), and keep the same roles in the same order from one block of the pattern to the
+  next, so a colour keeps its meaning. In the text, `:role[Etat]` names an identifier in its
+  colour, in the same step as the code (an `example` or a question is a step of its own). The colours stay with `code_colors: false`: the exam prints code in black, so a
+  question may also show the code without `roles` and ask which part plays which role.
 - **Maths that has a shape is set out, not run into a sentence**: in the explanation, the
   examples, the statements, the hints and the solutions. A linear program, a system of
   equations, a matrix, a dictionary or a tableau, a computation of more than one step: each goes

@@ -458,6 +458,78 @@ class SessionParsingTest {
     }
 
     @Nested
+    class RolesInCode {
+
+        private static final String STATE = """
+                ```java {numbers roles="Contexte=Porte; État=Etat; État concret=Ouverte, Fermee"}
+                class Porte { private Etat etat = new Fermee(); }
+                interface Etat { void ouvrir(Porte p); }
+                class Ouverte implements Etat { }
+                class Fermee implements Etat { }
+                ```
+                """;
+
+        @Test
+        void aCodeBlockGivesItsRolesAndTheTextNamesThem() {
+            SessionContent session = parse(STATE + "\nLa :role[Porte] délègue à son :role[Etat].\n");
+
+            assertThat(diagnostics.list()).isEmpty();
+            assertThat(session.blocks().findFirst().orElseThrow()).isInstanceOfSatisfying(ProseBlock.class,
+                    prose -> assertThat(prose.markdown()).startsWith("```java {numbers roles=\"Contexte=Porte; État=Etat; État concret=Ouverte, Fermee\"}"));
+        }
+
+        @Test
+        void malformedRolesSayWhatToWrite() {
+            parse("""
+                    ```java {roles=Contexte=Porte}
+                    ```
+
+                    ```java {roles="Contexte"}
+                    ```
+
+                    ```java {roles="=Porte"}
+                    ```
+
+                    ```java {roles="Contexte=Porte(); État=Etat"}
+                    ```
+
+                    ```java {roles="Contexte=Porte; État=Porte"}
+                    ```
+
+                    ```java {roles="État=Etat; État=Autre"}
+                    ```
+
+                    ```java {roles=" ; "}
+                    ```
+
+                    ```java {roles="A=a; B=b; C=c; D=d; E=e; F=f; G=g"}
+                    ```
+                    """);
+
+            assertThat(messages(DiagnosticCode.F053)).containsExactly(
+                    "code block: put the roles between double quotes, `roles=\"Contexte=Porte; État=Etat; État concret=Ouverte, Fermee\"`",
+                    "code block: the role `Contexte` lists no identifier; write `Contexte=Identifier, Other`, roles separated by `;`",
+                    "code block: `=Porte` gives no role name; write the role first, `Contexte=Porte`",
+                    "code block: `Porte()` in the role `Contexte` is not an identifier; list names only, separated by commas, such as `Porte, changerEtat`",
+                    "code block: `Porte` is in two roles, `Contexte` and `État`; give each identifier one role",
+                    "code block: the role `État` is given twice; list all its identifiers once, `État=Etat, Autre`",
+                    "code block: `roles` is empty; write each role and its identifiers, `roles=\"Contexte=Porte; État=Etat; État concret=Ouverte, Fermee\"`",
+                    "code block: 7 roles, and there are 6 colours; keep the 6 roles that matter most");
+        }
+
+        @Test
+        void anIdentifierMissingFromTheCodeOrARoleNoBlockListsIsAWarning() {
+            parse(":role[Etat] avant le code.\n\n```java {roles=\"Contexte=Porte; État=Etat, Ouvert\"}\nclass Porte { Etat etat; String s = \"Ouverte\"; }\n```\n\n"
+                    + ":role[Etat] et :role[Inconnu].\n");
+
+            assertThat(messages(DiagnosticCode.F054)).containsExactly(
+                    "`:role[Etat]`: no code block before it lists `Etat` in its `roles`; name an identifier of a code block above, as written in its `roles`",
+                    "code block: `Ouvert` (role `État`) is not in its code; write it as the code does, or take it out of `roles`",
+                    "`:role[Inconnu]`: no code block before it lists `Inconnu` in its `roles`; name an identifier of a code block above, as written in its `roles`");
+        }
+    }
+
+    @Nested
     class Algorithms {
 
         @Test

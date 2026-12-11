@@ -265,6 +265,16 @@ The body is [CommonMark](https://commonmark.org) with:
   other; ` ```java {numbers} ` numbers its lines, ` ```java {3,5-6} ` numbers them and marks lines
   3, 5 and 6, so that the text may point to them. Each block has a button that copies its code.
   Pseudo-code goes in an `algorithm` (§5.5), not in a code block;
+- **roles in code**: `roles` gives a colour to each part of a program that plays a role, as in a
+  design pattern. ` ```java {roles="Contexte=Porte; État=Etat; État concret=Ouverte, Fermee"} `:
+  roles separated by `;`, each a name (free text, spaces and accents allowed), `=`, then its
+  identifiers separated by commas. Each role takes a colour, in order, out of 6; every whole word
+  of the code it lists takes that colour (class, interface, variable or method name), except in
+  strings and comments, even when the track has `code_colors: false`. A legend above the code
+  names each role in its colour. The value goes between double quotes, and combines with the
+  other options: ` ```java {numbers roles="…"} `. In the text, `:role[Etat]` writes `Etat` in the
+  colour of its role, taken from the nearest code block before it in the step (§5.5). `F053`
+  when `roles` cannot be read, `F054` for an identifier found nowhere;
 - **directives**, following the
   [generic directives proposal](https://talk.commonmark.org/t/generic-directives-plugins-syntax/444)
   (the syntax of `remark-directive`).
@@ -330,6 +340,7 @@ each answer and the correction right after it.
 | `video` | leaf | A video beside the text: `youtube=<11-character video id>` for YouTube, or `src=<file>` for a video file of the sources folder (a lecture recording), never both. `start`, `end` as seconds, `m:ss` or `h:mm:ss`. The label is the caption. A file plays in the browser when it is MP4 (H.264), WebM or Ogg (`F038` otherwise). |
 | `pdf` | leaf or inline | Opens a file of `sources/` beside the text. `src=<file>` required; `page=N` optional. A Word or PowerPoint document (`doc`, `docx`, `odt`, `ppt`, `pptx`, `odp`) shows as the PDF LibreOffice makes of it: `page` counts the pages of that PDF. |
 | `mark` | inline | Colours a piece of text, most often a cell of a table: `:mark[1/2]{as=pivot}`. `as` says what it marks: `pivot` (the pivot, framed), `out` (what leaves or is struck out, in red, crossed), `in` (what enters or is new, in green), `focus` (where to look, in blue). A cell that holds only a mark takes its colour whole. Maths inside it is coloured too: `:mark[$T^y$]{as=out}`. |
+| `role` | inline | Writes an identifier of a code block in the colour of its role (§5.2): `La :role[Porte] délègue à son :role[Etat].` The label is the identifier as the `roles` of the block lists it; the colour comes from the nearest code block before it in the same step that lists it: an `example` and each question are steps of their own, so a `:role` there needs the code in the same block (`F054` when no code block before it in the session lists it; otherwise it shows uncoloured). No attribute. |
 | `project` | leaf | Files the learner works on in their own editor: a model to finish, a program to fix, the data of a lab. `folder=<name>` required, a folder of `cursus/projects/` (lowercase letters, digits and dashes) holding the files they start from; the label says what they do with them (`F052` without a label, or when the folder is missing or empty). Boussole opens nothing: the step shows the command `boussole project <subject> <folder>`, which copies the folder into one of the learner's, once, and prints where it is. The copy is never replaced, so their work stays. Below. |
 | `link` | leaf or inline | A web page the course cites (documentation, an article, a reference), opened beside the text: `url=<https://…>` required, a whole web address. Boussole shows the page in place when its site allows it, and otherwise opens it in a window of its own, beside Boussole. The label is the caption, or the words of the sentence. |
 | `graph` | container | A small graph that Boussole draws and checks itself (below). The label is the caption; `layout=circle` (default), `row` or `layers`. |
@@ -657,6 +668,8 @@ chapter.
 | `F050` | error | A `landmark` without a title (`:::landmark[title]{#id}`) or with nothing inside. |
 | `F051` | error | A `walkthrough` without a title, with fewer than two stages, or with text outside its stages; a `stage` without a title, empty, or outside a `walkthrough`. |
 | `F052` | error | A `project` without a label, or whose folder of `cursus/projects/` is missing or holds no file. |
+| `F053` | error | The `roles` of a code block cannot be read: its value not between double quotes, empty, a role without a name or without identifiers, a word that is not an identifier, an identifier in two roles, a role given twice, or more than 6 roles (§5.2). |
+| `F054` | warning | An identifier that the `roles` of a code block lists and that its code does not hold as a whole word, or a `:role[…]` that no code block before it in the session lists. |
 | `F032` | warning | `video` that YouTube does not know (checked only with `--check-videos`). |
 | `P001` | warning | A notion without exercise or `mcq`. |
 | `P002` | warning | A notion with more than one `example`. |

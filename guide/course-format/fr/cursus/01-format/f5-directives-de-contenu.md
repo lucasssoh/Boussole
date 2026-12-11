@@ -5,6 +5,7 @@ objectives:
   - Ouvrir un document, une vidéo ou une page web à côté du texte.
   - Dessiner un schéma avec `graph` ou `mermaid`, et écrire des maths.
   - Montrer du code coloré et un algorithme aux lignes numérotées.
+  - Colorer les rôles d'un programme, comme dans un patron de conception, avec `roles`.
   - Garder en vue avec un repère ce à quoi tout le parcours revient.
   - Montrer chaque état d'un calcul avec un pas à pas, et colorer ce qui change.
   - Donner à l'apprenant des fichiers à ouvrir dans son éditeur, avec `project`.
@@ -17,6 +18,10 @@ written_by:
   - model: claude-opus-5-5
     tool: Claude Code
     date: 2026-11-10
+    role: revised
+  - model: claude-opus-5-5
+    tool: Claude Code
+    date: 2026-12-11
     role: revised
 ---
 
@@ -325,6 +330,71 @@ Lequel des trois numérote les lignes et lit les mots « pour », « si », « r
 :::solution
 **Un `:::algorithm`** : une étape par ligne, l'indentation montre ce que la boucle contient, et
 les lignes sont numérotées.
+:::
+::::
+
+## Des rôles dans le code {#roles}
+
+**Comment montrer qui fait quoi dans un programme ?** Dans un patron de conception, chaque
+partie joue un rôle : le contexte, l'état, les états concrets. `roles` donne une couleur à
+chaque rôle :
+
+- après le langage, `{roles="…"}`, la valeur entre guillemets droits ;
+- les rôles séparés par `;`, chacun `Nom du rôle=Identifiant, Autre` ;
+- chaque rôle prend une couleur, dans l'ordre, et une légende au-dessus du code le nomme.
+
+Chaque identifiant listé prend la couleur de son rôle : classe, interface, variable ou méthode.
+Les chaînes et les commentaires restent tels quels. Dans le texte, `:role[Etat]` écrit `Etat`
+dans sa couleur. Les couleurs restent avec `code_colors: false` : elles servent à apprendre la
+structure.
+
+::::example[Le patron État]
+Tu écris :
+
+~~~markdown
+```java {roles="Contexte=Porte; État=Etat; État concret=Ouverte, Fermee"}
+class Porte {
+    private Etat etat = new Fermee();
+    void pousser() { etat = etat.suivant(); }
+}
+interface Etat { Etat suivant(); }
+class Ouverte implements Etat { public Etat suivant() { return new Fermee(); } }
+class Fermee implements Etat { public Etat suivant() { return new Ouverte(); } }
+```
+~~~
+
+Boussole affiche :
+
+```java {roles="Contexte=Porte; État=Etat; État concret=Ouverte, Fermee"}
+class Porte {
+    private Etat etat = new Fermee();
+    void pousser() { etat = etat.suivant(); }
+}
+interface Etat { Etat suivant(); }
+class Ouverte implements Etat { public Etat suivant() { return new Fermee(); } }
+class Fermee implements Etat { public Etat suivant() { return new Ouverte(); } }
+```
+
+La :role[Porte] ne teste jamais l'état où elle est : elle confie le travail à son :role[Etat].
+::::
+
+::::mcq{#f5-a11}
+Un bloc de code a `roles="Contexte=Porte; État=Etat, Ouverte"`. Quelle couleur prend `Ouverte`
+dans le code ?
+
+- [x] La couleur du rôle État, la deuxième
+- [ ] La couleur du rôle Contexte, la première
+  > `Ouverte` vient après le `;` : il fait partie du groupe d'État.
+- [ ] Une couleur à lui, la troisième
+  > Une couleur va à un rôle, pas à un identifiant : `Etat` et `Ouverte` partagent la leur.
+
+:::hint
+Le `;` sépare les rôles ; la virgule sépare les identifiants d'un même rôle.
+:::
+
+:::solution
+**La couleur d'État** : `Etat, Ouverte` forment un groupe, donc les deux prennent la deuxième
+couleur.
 :::
 ::::
 

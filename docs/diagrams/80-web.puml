@@ -141,8 +141,8 @@ package "learn.question" {
 }
 
 package "shared" {
-  class MarkdownRenderer <<markdown-it + KaTeX, :term :pdf :link :mark>>
-  class "code-fence.ts" as CodeFence <<highlight.js, numbered and marked lines, gaps>>
+  class MarkdownRenderer <<markdown-it + KaTeX, :term :pdf :link :mark :role>>
+  class "code-fence.ts" as CodeFence <<highlight.js, numbered and marked lines, gaps, roles and their legend>>
   class "subjectColor()" as SubjectColor
   class RankEmblemComponent <<the gem of a rank, its division in relief>>
   class "emblem.ts" as Emblem <<instruments, ornaments, aura per tier; pieces that come apart>>
@@ -276,7 +276,7 @@ QuestionState --> BoussoleApi
 QuestionState ..> SessionRun : first verdicts
 ProseBlockComponent --> MarkdownRenderer
 MarkdownRenderer ..> CodeFence : code blocks
-ProseBlockComponent ..> CodeFence : copies the code
+ProseBlockComponent ..> CodeFence : copies the code, colours the :role
 ProseBlockComponent ..> FillGaps : mounts fields
 ProseBlockComponent ..> Mermaid
 VideoBlockComponent ..> LearnFacade : opens panel

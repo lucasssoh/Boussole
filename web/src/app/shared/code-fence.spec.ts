@@ -1,14 +1,65 @@
-import { codeText, parseFenceInfo, renderCodeFence, splitLines } from './code-fence';
+import { codeText, colourRoleReferences, colourRoles, parseFenceInfo, parseRoles, renderCodeFence, splitLines } from './code-fence';
 
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 describe('parseFenceInfo', () => {
   it('reads the language, the numbers and the marked lines', () => {
-    expect(parseFenceInfo('java')).toEqual({ language: 'java', numbered: false, marked: new Set() });
-    expect(parseFenceInfo('Java {numbers}')).toEqual({ language: 'java', numbered: true, marked: new Set() });
-    expect(parseFenceInfo('python {3,5-6}')).toEqual({ language: 'python', numbered: true, marked: new Set([3, 5, 6]) });
-    expect(parseFenceInfo('{2}')).toEqual({ language: '', numbered: true, marked: new Set([2]) });
-    expect(parseFenceInfo('')).toEqual({ language: '', numbered: false, marked: new Set() });
+    expect(parseFenceInfo('java')).toEqual({ language: 'java', numbered: false, marked: new Set(), roles: [] });
+    expect(parseFenceInfo('Java {numbers}')).toEqual({ language: 'java', numbered: true, marked: new Set(), roles: [] });
+    expect(parseFenceInfo('python {3,5-6}')).toEqual({ language: 'python', numbered: true, marked: new Set([3, 5, 6]), roles: [] });
+    expect(parseFenceInfo('{2}')).toEqual({ language: '', numbered: true, marked: new Set([2]), roles: [] });
+    expect(parseFenceInfo('')).toEqual({ language: '', numbered: false, marked: new Set(), roles: [] });
+  });
+});
+
+describe('roles', () => {
+  it('reads a quoted value beside the numbers and the marked lines', () => {
+    const info = parseFenceInfo('java {numbers 2 roles="Contexte=Porte; État=Etat; État concret=Ouverte, Fermee"}');
+
+    expect(info.numbered).toBe(true);
+    expect(info.marked).toEqual(new Set([2]));
+    expect(info.roles).toEqual([
+      { name: 'Contexte', identifiers: ['Porte'] },
+      { name: 'État', identifiers: ['Etat'] },
+      { name: 'État concret', identifiers: ['Ouverte', 'Fermee'] },
+    ]);
+    expect(parseFenceInfo("java {roles='A=x' 3}").roles).toEqual([{ name: 'A', identifiers: ['x'] }]);
+    expect(parseFenceInfo("java {roles='A=x' 3}").marked).toEqual(new Set([3]));
+  });
+
+  it('leaves out what cannot be read, and the roles past the six colours', () => {
+    expect(parseRoles('Contexte; =Porte; A=x(), y; B=y, z; ')).toEqual([{ name: 'A', identifiers: ['y'] }, { name: 'B', identifiers: ['z'] }]);
+    expect(parseRoles('A=a; B=b; C=c; D=d; E=e; F=f; G=g')).toHaveLength(6);
+  });
+
+  it('colours whole words, not inside strings, comments or other words', () => {
+    const html = colourRoles('Etat etat = <span class="hljs-title class_">Etat</span>; EtatBis; <span class="hljs-string">&quot;Etat&quot;</span> <span class="hljs-comment">// Etat</span>',
+      [{ name: 'État', identifiers: ['Etat', 'quot'] }]);
+
+    expect(html).toBe('<span class="role role-1">Etat</span> etat = <span class="hljs-title class_"><span class="role role-1">Etat</span></span>; EtatBis; '
+      + '<span class="hljs-string">&quot;Etat&quot;</span> <span class="hljs-comment">// Etat</span>');
+  });
+
+  it('shows the roles above the code, and colours them in it', () => {
+    const html = renderCodeFence('class Porte {\n  Etat etat;\n}\n', 'java {roles="Contexte=Porte; État=Etat"}', false, escape);
+
+    expect(html).toContain('<div class="code-roles"><span class="role-chip role-1">Contexte</span><span class="role-chip role-2">État</span></div>');
+    expect(html).toContain('<div class="code-block" data-roles="Porte:1 Etat:2">');
+    expect(html).toContain('<span class="role role-1">Porte</span>');
+    expect(html).toContain('<span class="role role-2">Etat</span> etat;');
+  });
+
+  it('gives a :role of the text the colour of the nearest block before it that lists it', () => {
+    const step = document.createElement('div');
+    step.innerHTML = renderCodeFence('A B\n', 'java {roles="Un=A; Deux=B"}', false, escape)
+      + '<p><span class="role-ref" data-role="B">B</span></p>'
+      + renderCodeFence('B\n', 'java {roles="Seul=B"}', false, escape)
+      + '<p><span class="role-ref" data-role="B">B</span> <span class="role-ref" data-role="A">A</span> <span class="role-ref" data-role="C">C</span></p>';
+
+    colourRoleReferences(step, step);
+
+    expect(Array.from(step.querySelectorAll('.role-ref'), (reference) => reference.className)).toEqual(
+      ['role-ref role-2', 'role-ref role-1', 'role-ref role-1', 'role-ref']);
   });
 });
 

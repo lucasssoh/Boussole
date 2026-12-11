@@ -14,6 +14,11 @@ public final class CodeFence {
 
     private Optional<String> open = Optional.empty();
 
+    /** Whether a fence is open: the lines that come are code until it closes. */
+    public boolean isOpen() {
+        return open.isPresent();
+    }
+
     /** Whether {@code line} is code: inside a fence, or one of its fence lines. */
     public boolean isCode(String line) {
         Matcher matcher = FENCE.matcher(line);

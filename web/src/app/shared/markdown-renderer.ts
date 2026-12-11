@@ -13,7 +13,7 @@ export interface MarkdownContext {
 }
 
 /** A label may hold maths: a ] inside $…$ does not end it. */
-const DIRECTIVE = /^:(term|pdf|link|mark)\[((?:\$[^$\n]*\$|[^\]$\n]|\$(?![^$\n]*\$))*)\](?:\{([^}\n]*)\})?/;
+const DIRECTIVE = /^:(term|pdf|link|mark|role)\[((?:\$[^$\n]*\$|[^\]$\n]|\$(?![^$\n]*\$))*)\](?:\{([^}\n]*)\})?/;
 /** What a :mark says about its text: the pivot, what leaves or is struck out, what enters or is new, where to look. */
 const MARKS = ['pivot', 'out', 'in', 'focus'];
 const GAP = /^\[\[(\d+)\]\]/;
@@ -21,7 +21,7 @@ const ATTRIBUTE = /([#.]?)([\w-]+)(?:=(?:"([^"]*)"|'([^']*)'|([^\s"']+)))?/g;
 
 /**
  * Renders the prose of a session: Markdown, maths ($…$ and $$…$$ with KaTeX), the inline
- * directives of the format (:term, :pdf, :link and :mark), the gaps of a fill exercise ([[N]]), code
+ * directives of the format (:term, :pdf, :link, :mark and :role), the gaps of a fill exercise ([[N]]), code
  * blocks coloured by their language, and Mermaid diagrams. Raw HTML in the source is shown as
  * text, never run.
  */
@@ -131,6 +131,10 @@ function renderDirective(meta: DirectiveMeta, markdown: MarkdownIt): string {
   const text = markdown.renderInline(meta.text);
   if (meta.name === 'term') {
     return `<span class="term" tabindex="0" data-term-id="${escape(meta.attributes['id'] ?? '')}" data-term-text="${escape(meta.text)}">${text}</span>`;
+  }
+  if (meta.name === 'role') {
+    // Coloured once on the page, by the code block before it that lists it (colourRoleReferences).
+    return `<span class="role-ref" data-role="${escape(meta.text.trim())}">${text}</span>`;
   }
   if (meta.name === 'mark') {
     const kind = MARKS.includes(meta.attributes['as'] ?? '') ? meta.attributes['as'] : 'focus';

@@ -9,6 +9,7 @@ import io.github.lucasssoh.boussole.format.parse.directive.WebAddress;
 import io.github.lucasssoh.boussole.format.model.block.ProseBlock;
 import io.github.lucasssoh.boussole.format.model.block.TermInlineDirective;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -16,16 +17,19 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Finds the inline directives {@code :term[…]}, {@code :pdf[…]}, {@code :link[…]} and
- * {@code :mark[…]} of a text, outside code. A mark only colours its text, so it is checked here
- * and not kept.
+ * Finds the inline directives {@code :term[…]}, {@code :pdf[…]}, {@code :link[…]}, {@code :mark[…]}
+ * and {@code :role[…]} of a text, outside code. A mark and a role only colour their text, so they
+ * are checked here and not kept. Checks too the roles of each code block ({@link CodeRoles}): a
+ * {@code :role} names an identifier that a code block before it lists.
  */
 final class InlineDirectiveScanner {
 
-    private static final Pattern INLINE = Pattern.compile("(?<![\\w:]):(term|pdf|link|mark)\\[((?:\\$[^$]*\\$|[^\\]$]|\\$(?![^$]*\\$))*)](?:\\{([^}]*)})?");
+    private static final Pattern INLINE = Pattern.compile("(?<![\\w:]):(term|pdf|link|mark|role)\\[((?:\\$[^$]*\\$|[^\\]$]|\\$(?![^$]*\\$))*)](?:\\{([^}]*)})?");
     private static final Pattern CODE_SPAN = Pattern.compile("(`+)[^`]*?\\1");
 
     private final ParseContext context;
+    /** The identifiers the code blocks of the session list in their roles, so far. */
+    private final Set<String> roleIdentifiers = new HashSet<>();
 
     InlineDirectiveScanner(ParseContext context) {
         this.context = context;
@@ -34,11 +38,28 @@ final class InlineDirectiveScanner {
     ProseBlock prose(RawNode.Text text) {
         List<InlineDirective> inlines = new ArrayList<>();
         CodeFence fence = new CodeFence();
+        Optional<CodeRoles> roles = Optional.empty();
+        int opening = 0;
+        StringBuilder code = new StringBuilder();
         for (int index = 0; index < text.lines().size(); index++) {
             String line = text.lines().get(index);
+            int number = text.line() + index;
+            boolean wasOpen = fence.isOpen();
             if (!fence.isCode(line)) {
-                scan(withoutCodeSpans(line), text.line() + index, inlines);
+                scan(withoutCodeSpans(line), number, inlines);
+            } else if (!wasOpen) {
+                roles = roles(line, number);
+                opening = number;
+                code.setLength(0);
+            } else if (fence.isOpen()) {
+                code.append(line).append('\n');
+            } else {
+                checkRoles(roles, code.toString(), opening);
+                roles = Optional.empty();
             }
+        }
+        if (fence.isOpen()) {
+            checkRoles(roles, code.toString(), opening);
         }
         return new ProseBlock(text.markdown(), List.copyOf(inlines), context.position(text.line()));
     }
@@ -48,7 +69,9 @@ final class InlineDirectiveScanner {
         while (matcher.find()) {
             String label = matcher.group(2);
             String attributes = Optional.ofNullable(matcher.group(3)).orElse("");
-            if (matcher.group(1).equals("mark")) {
+            if (matcher.group(1).equals("role")) {
+                context.attributes("role", attributes, Set.of(), Set.of(), number).ifPresent(found -> role(label, number));
+            } else if (matcher.group(1).equals("mark")) {
                 context.attributes("mark", attributes, Set.of("as"), Set.of(), number).ifPresent(found -> mark(found, number));
             } else if (matcher.group(1).equals("term")) {
                 context.attributes("term", attributes, Set.of(), Set.of("id"), number)
@@ -63,6 +86,35 @@ final class InlineDirectiveScanner {
                         .flatMap(found -> pdf(label, found, number))
                         .ifPresent(inlines::add);
             }
+        }
+    }
+
+    /** The roles the opening line of a code block gives, once checked ({@code F053}). */
+    private Optional<CodeRoles> roles(String opening, int number) {
+        try {
+            Optional<CodeRoles> roles = CodeRoles.read(opening.strip().replaceFirst("^(`+|~+)", ""));
+            roles.ifPresent(found -> roleIdentifiers.addAll(found.roleOfIdentifier().keySet()));
+            return roles;
+        } catch (CodeRoles.Malformed e) {
+            context.report(DiagnosticCode.F053, number, e.getMessage());
+            return Optional.empty();
+        }
+    }
+
+    /** Each identifier a code block lists in its roles is in its code ({@code F054}). */
+    private void checkRoles(Optional<CodeRoles> roles, String code, int number) {
+        roles.ifPresent(found -> found.roleOfIdentifier().forEach((identifier, role) -> {
+            if (!CodeRoles.appearsIn(identifier, code)) {
+                context.report(DiagnosticCode.F054, number, "code block: `" + identifier + "` (role `" + role
+                        + "`) is not in its code; write it as the code does, or take it out of `roles`");
+            }
+        }));
+    }
+
+    private void role(String label, int number) {
+        if (!roleIdentifiers.contains(label.strip())) {
+            context.report(DiagnosticCode.F054, number, "`:role[" + label + "]`: no code block before it lists `" + label.strip()
+                    + "` in its `roles`; name an identifier of a code block above, as written in its `roles`");
         }
     }
 

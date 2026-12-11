@@ -47,6 +47,8 @@ public enum DiagnosticCode {
     F050(ERROR, "landmark without title or content"),
     F051(ERROR, "walkthrough malformed"),
     F052(ERROR, "project without title, or its folder missing or empty"),
+    F053(ERROR, "roles of a code block malformed"),
+    F054(WARNING, "role identifier found nowhere"),
     P001(WARNING, "notion without exercise"),
     P002(WARNING, "notion with several examples"),
     P003(WARNING, "warmup not first, or practice not last"),

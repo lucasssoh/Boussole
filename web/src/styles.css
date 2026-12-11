@@ -70,6 +70,13 @@
   --selection: #fff0a8;
   --code-mark-line: #f2b45a;
   --code-algorithm-line: #d0bfff;
+  /* The roles of a code block (roles="…"), in order: hues apart from the syntax colours. */
+  --role-1: #c92a2a;
+  --role-2: #0b7285;
+  --role-3: #6741d9;
+  --role-4: #4f8a0b;
+  --role-5: #d9480f;
+  --role-6: #c2255c;
   /* The zones of the Trail and their signs. */
   --warmup-zone: #fff0e0;
   --warmup-sign: #e8590c;
@@ -173,6 +180,12 @@
   --selection-blend: screen;
   --code-mark-line: #85591d;
   --code-algorithm-line: #5a4a94;
+  --role-1: #ff8787;
+  --role-2: #3bc9db;
+  --role-3: #b197fc;
+  --role-4: #a9e34b;
+  --role-5: #ffa94d;
+  --role-6: #f783ac;
   --warmup-zone: rgb(253 126 20 / 0.08);
   --warmup-sign: #e08a4a;
   --notion-alt-zone: rgb(116 192 252 / 0.08);
@@ -3599,6 +3612,65 @@ a.session-card:active {
   color: inherit;
   font-weight: inherit;
   font-style: inherit;
+}
+
+/*
+ * The roles of a code block: each identifier in the colour of its role, on a tint of it, underlined;
+ * the legend above the code; a :role of the text in the same colour. Kept in black-and-white code.
+ */
+.role-1 { --role: var(--role-1); }
+.role-2 { --role: var(--role-2); }
+.role-3 { --role: var(--role-3); }
+.role-4 { --role: var(--role-4); }
+.role-5 { --role: var(--role-5); }
+.role-6 { --role: var(--role-6); }
+
+.prose pre.code span.role,
+.code-plain .prose pre.hljs span.role {
+  color: var(--role);
+  font-weight: 700;
+  font-style: normal;
+  background: color-mix(in srgb, var(--role) 11%, transparent);
+  border-radius: 3px;
+  box-shadow: inset 0 -1.5px 0 color-mix(in srgb, var(--role) 55%, transparent);
+}
+
+.prose .code-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 1rem 0 0.4rem;
+}
+
+.prose .code-roles + .code-block {
+  margin-top: 0;
+}
+
+.role-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--role);
+  background: color-mix(in srgb, var(--role) 10%, transparent);
+}
+
+.role-chip::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--role);
+}
+
+.role-ref:is(.role-1, .role-2, .role-3, .role-4, .role-5, .role-6) {
+  color: var(--role);
+  font-weight: 700;
+  border-radius: 3px;
+  box-shadow: inset 0 -1.5px 0 color-mix(in srgb, var(--role) 55%, transparent);
 }
 
 /* Algorithms: numbered lines, a guide per level, keywords in bold and in colour, comments apart. */
