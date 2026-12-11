@@ -176,8 +176,9 @@ outside its settings page. Nothing is fixed: the plan is made again from the pro
   force one (0.5 to 3). A quick review or a mock exam takes its time allowed.
 - **When**: the free time of each day comes from the week (`CapWeek`, a default of evenings and
   weekends), a day that differs replacing its day of the week; today counts from now, and exam
-  hours are removed (`CapSettings.free`). `CapPlanner` fills the days in order: the tracks whose
-  next session is in the trunk first, then the closest exam the learner is least sure of
+  hours are removed (`CapSettings.free`). `CapPlanner` fills the days in order: a track on its
+  last day with free time before its exam first, while its trunk lasts; then the tracks whose
+  next session is in the trunk, then the closest exam the learner is least sure of
   (`(100 − confidence + 5) / days left`). A session never comes before one it needs, goes in one
   stretch of free time, and the final mock exam waits for the eve of the exam.
 - **What does not fit**: each track says how many of its trunk sessions fit and the minutes

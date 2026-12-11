@@ -122,6 +122,20 @@ class CapTest {
     }
 
     @Test
+    void a_track_on_its_last_day_before_its_exam_goes_first_however_sure_the_learner_is() {
+        courses.add(TrackFolder.in(dir, "oc").chapter("c1", "key").session("s1", "lesson", 50, "").read());
+        courses.add(TrackFolder.in(dir, "acl").chapter("c1", "key").session("s1", "lesson", 50, "").read());
+        everyEvening(new TimeSlot(LocalTime.of(19, 0), LocalTime.of(20, 0)));
+        exam("oc", TODAY.plusDays(1), 90);
+        exam("acl", TODAY.plusDays(2), 50);
+
+        Cap read = readThisMorning();
+
+        assertThat(sessionsOf(read.days().get(0))).containsExactly("oc.s1");
+        assertThat(sessionsOf(read.days().get(1))).containsExactly("acl.s1");
+    }
+
+    @Test
     void the_essential_sessions_of_a_track_pass_before_the_useful_ones_of_another_waiting_for_its_mock_exam() {
         courses.add(TrackFolder.in(dir, "ac").chapter("c1", "useful").session("s1", "lesson", 50, "")
                 .chapter("c2", "key").session("e1", "exam", 60, "").read());

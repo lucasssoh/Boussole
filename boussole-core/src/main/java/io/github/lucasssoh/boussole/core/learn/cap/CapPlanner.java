@@ -16,9 +16,10 @@ import java.util.function.Function;
  * Places the sessions of each track on the days before its exam, in the free time of each day.
  *
  * <ul>
- *   <li>Each day, the tracks whose exam is still ahead take turns by priority: those whose next
- *       session is in the trunk first, then the one whose exam is closest and the learner least
- *       sure of ({@link CapTrack#weight}).</li>
+ *   <li>Each day, the tracks whose exam is still ahead take turns by priority: first a track on
+ *       its last day with free time before its exam, while its next session is in the trunk, since
+ *       it has no other day; then those whose next session is in the trunk, then the one whose
+ *       exam is closest and the learner least sure of ({@link CapTrack#weight}).</li>
  *   <li>A track gives its first session whose prerequisites are finished or placed before: never
  *       a session before one it needs.</li>
  *   <li>A session goes in one stretch of free time. When the first track's does not fit what is
@@ -110,7 +111,8 @@ final class CapPlanner {
     private static List<State> byPriority(List<State> states, LocalDate day) {
         return states.stream()
                 .filter(state -> state.track.exam().day().isAfter(day))
-                .sorted(Comparator.comparing((State state) -> !state.next(day).map(CapSession::trunk).orElse(false))
+                .sorted(Comparator.comparing((State state) -> !(state.lastDay(day) && state.next(day).map(CapSession::trunk).orElse(false)))
+                        .thenComparing(state -> !state.next(day).map(CapSession::trunk).orElse(false))
                         .thenComparing(state -> -state.track.weight(day))
                         .thenComparing(state -> state.track.exam().day())
                         .thenComparing(state -> state.track.subject()))
@@ -134,6 +136,11 @@ final class CapPlanner {
                 return exam;
             }
             return track.queue().stream().filter(session -> !placed.contains(session.id()) && ready(session)).findFirst();
+        }
+
+        /** The last day with free time before its exam: it has no other day left. */
+        boolean lastDay(LocalDate day) {
+            return eve.isPresent() && eve.get().equals(day);
         }
 
         /** Its prerequisites not finished yet are placed before it. */
