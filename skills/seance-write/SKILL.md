@@ -217,6 +217,13 @@ session should be split, and propose how.
   appliquée à toute la ligne : la division par le pivot est déjà faite »), so the learner
   recognises the method of the teacher. The exercises keep their own format: their solutions
   are already one step per line.
+- **Every value says what it is**: give an instance as a table whose columns name each quantity
+  and its unit (« Objet | Poids $w$ (kg) | Valeur $v$ »), never as bare tuples such as « $(3, 4)$,
+  $(4, 5)$ » where the learner must remember which number is which. Give each item a name (a
+  word, or $o_1$, $J_3$) and use that name in the choices, the hints and the solutions; a table of
+  a solution repeats the columns of the data it reads. A pair is fine only for what is a pair in
+  the course itself, such as a cell $(i, j)$ or a state $[\ell_1, \ell_2]$, and then the first
+  use says what each coordinate is.
 - **Answers are never in the text**: the solution of an exercise is only in its `:::solution`.
   An `:::example` is the only place where a worked answer is visible.
 - **Say who wrote it**: the front matter gets `written_by` with your **exact model ID** (the one
