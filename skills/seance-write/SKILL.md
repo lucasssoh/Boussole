@@ -97,8 +97,12 @@ session should be split, and propose how.
   `:::note` explaining the difference.
 - **Sentences a learner reads once**: whole sentences with a verb, one idea each, the context
   before the details. Never notes in shorthand: a sentence the learner must decode costs the
-  attention the notion needs. The vocabulary and abbreviations of the course stay as the
-  teacher writes them. Statements of exercises follow `exercise-author`.
+  attention the notion needs. The vocabulary of the course stays as the teacher writes it.
+- **Whole words, not abbreviations**: write « programmation dynamique », not « PD »; « si et
+  seulement si », not « ssi ». An acronym stays only when it is the usual name of the thing
+  (`TCP`, `UML`, `CPLEX`, the classes `NP` or `PTAS`) or the name of an algorithm as the course
+  gives it (`LPT`, `FFD`); notation in maths stays too ($OPT$). Never « (PD) » after the words:
+  the learner does not need the short form. Statements of exercises follow `exercise-author`.
 - **Nothing that only decorates**: an anecdote, an image or a video that does not serve the
   goal takes attention away from it. Leave it out.
 - **Go from one form to another**: when the course shows the same thing in several forms (a

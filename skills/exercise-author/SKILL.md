@@ -65,9 +65,10 @@ by itself.
   that helps (« L'entreprise de l'algorithme primal… »), then give it all. Only what the track keeps in view as a `:::landmark` may be pointed to,
   « à droite ». The validator reports a statement that names another session or question
   (`P016`).
-- The words, abbreviations and notations **of the course** (LS, $OPT$, $C_{\max}$) are kept as
+- The words and notations **of the course** (the algorithm LS, $OPT$, $C_{\max}$) are kept as
   the teacher writes them: learning them is part of the course. What must be spelt out is the
-  situation, not the vocabulary.
+  situation, not the vocabulary. Abbreviations of convenience are written in whole words, as
+  `seance-write` says (« programmation dynamique », not « PD »).
 - **Each gap of a `fill` gets a label that says what goes there**: a short question or phrase,
   with its unit (« Combien de tâches de durée 1 ? »), not a bare symbol.
 - **Exactly one answer**: a learner who knows the notion but has never seen this example finds
