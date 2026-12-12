@@ -1,10 +1,10 @@
-import { ChangeDetectionStrategy, Component, ElementRef, TemplateRef, computed, inject, input, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, TemplateRef, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { BlockView, WalkthroughBlockView } from '../../core/api';
 import { PresentationService } from '../../core/presentation.service';
 import { markChanges } from './stage-changes';
-import { cardWidth } from '../step-canvas';
+import { cardWidth, zigzagRows } from '../step-canvas';
 import { IconComponent } from '../../shared/icon.component';
 import { RichTextComponent } from '../../shared/rich-text.component';
 
@@ -32,23 +32,29 @@ import { RichTextComponent } from '../../shared/rich-text.component';
           <span class="walkthrough-count">{{ 'block.walkthroughCanvasHint' | transloco }}</span>
           <button type="button" data-key="after" (click)="slide(1)">{{ 'block.walkthroughAfter' | transloco }} <app-icon name="arrow-right" [size]="16" /></button>
         </div>
-        <ol class="walkthrough-canvas" #row (pointerdown)="pan($event)">
-          @for (shown of walkthrough().stages; track $index) {
-            <!-- A stage and the move that leads to it stay together when the row wraps. -->
-            <li class="walkthrough-step">
-              @if ($index > 0) {
-                <div class="walkthrough-move" aria-hidden="true">
-                  <span class="walkthrough-move-label"><app-rich-text [text]="stageTitle(shown.title, $index + 1)" /></span>
-                  <svg class="walkthrough-move-arrow" viewBox="0 0 100 16" preserveAspectRatio="none"><path d="M0 8 H90" /><path d="M86 2 L98 8 L86 14" /></svg>
-                </div>
+        <div class="walkthrough-canvas" #row (pointerdown)="pan($event)">
+          @for (line of stageRows(); track $index) {
+            <!-- Rows that zigzag: one read from left to right, the next from right to left. -->
+            <ol class="walkthrough-line" [class.reverse]="line.reverse" [attr.start]="line.items[0] + 1">
+              @for (at of line.items; track at; let first = $first) {
+                @let shown = walkthrough().stages[at];
+                <!-- A stage and the move that leads to it stay together; at the turn of a row, the move comes from above. -->
+                <li class="walkthrough-step" [class.turn]="first && at > 0">
+                  @if (at > 0) {
+                    <div class="walkthrough-move" aria-hidden="true">
+                      <span class="walkthrough-move-label"><app-rich-text [text]="stageTitle(shown.title, at + 1)" /></span>
+                      <svg class="walkthrough-move-arrow" viewBox="0 0 100 16" preserveAspectRatio="none"><path d="M0 8 H90" /><path d="M86 2 L98 8 L86 14" /></svg>
+                    </div>
+                  }
+                  <div class="walkthrough-stage" [attr.data-at]="at" [style.width.rem]="stageWidths()[at]">
+                    <h5 class="walkthrough-title"><span class="walkthrough-number">{{ at + 1 }}</span> <app-rich-text [text]="stageTitle(shown.title, at + 1)" /></h5>
+                    <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: shownStages()[at] }" />
+                  </div>
+                </li>
               }
-              <div class="walkthrough-stage" [style.width.rem]="stageWidths()[$index]">
-                <h5 class="walkthrough-title"><span class="walkthrough-number">{{ $index + 1 }}</span> <app-rich-text [text]="stageTitle(shown.title, $index + 1)" /></h5>
-                <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: shownStages()[$index] }" />
-              </div>
-            </li>
+            </ol>
           }
-        </ol>
+        </div>
       } @else {
       <div class="walkthrough-nav">
         <button type="button" data-key="before" [disabled]="current() === 0" (click)="move(-1)">
@@ -97,6 +103,26 @@ export class WalkthroughBlockComponent {
   });
   /** On the canvas, each stage as wide as what it says asks: a long one wider, a short one narrower. */
   protected readonly stageWidths = computed(() => this.walkthrough().stages.map((stage) => cardWidth(stage.blocks)));
+  /** The room of the canvas, in rem, measured as the step changes width. */
+  private readonly room = signal(140);
+  /** The stages in rows that zigzag, each with the room its move takes before it (10rem and the gaps). */
+  protected readonly stageRows = computed(() => zigzagRows(this.stageWidths().map((width, at) => (at === 0 ? width : width + 11.6)), this.room(), 0.8));
+  private readonly measure = effect((onCleanup) => {
+    const row = this.row()?.nativeElement;
+    if (!row) {
+      return;
+    }
+    // On the board of a step, the plane is as wide as its rows: the room is the plane's, 146rem.
+    if (row.closest('.step-board')) {
+      this.room.set(146);
+      return;
+    }
+    const frame = row.parentElement ?? row;
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    const observer = new ResizeObserver(() => this.room.set(Math.max(30, (frame.clientWidth - 72) / rem)));
+    observer.observe(frame);
+    onCleanup(() => observer.disconnect());
+  });
   protected readonly stage = computed(() => this.walkthrough().stages[Math.min(this.current(), this.walkthrough().stages.length - 1)]);
 
   protected stageOrder(blocks: BlockView[]): BlockView[] {
@@ -109,27 +135,19 @@ export class WalkthroughBlockComponent {
 
   private readonly row = viewChild<ElementRef<HTMLElement>>('row');
 
-  /** Before and After on the canvas: the stage before or after the one in the middle comes to the middle. */
+  /** Before and After on the canvas: the stage after (or before) the one nearest the middle of the window comes into view. */
+  private shownStage = 0;
+
   protected slide(by: number): void {
     const row = this.row()?.nativeElement;
     if (!row) {
       return;
     }
-    const middle = row.getBoundingClientRect().left + row.clientWidth / 2;
-    const stages = Array.from(row.querySelectorAll<HTMLElement>(':scope > .walkthrough-step > .walkthrough-stage'));
-    const centres = stages.map((stage) => {
-      const box = stage.getBoundingClientRect();
-      return box.left + box.width / 2;
-    });
-    let nearest = 0;
-    centres.forEach((centre, index) => {
-      if (Math.abs(centre - middle) < Math.abs(centres[nearest] - middle)) {
-        nearest = index;
-      }
-    });
-    const target = stages[Math.max(0, Math.min(stages.length - 1, nearest + by))];
+    const stages = Array.from(row.querySelectorAll<HTMLElement>('.walkthrough-step > .walkthrough-stage'))
+      .sort((one, other) => Number(one.dataset['at'] ?? 0) - Number(other.dataset['at'] ?? 0));
+    this.shownStage = Math.max(0, Math.min(stages.length - 1, this.shownStage + by));
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    row.scrollBy({ left: target.getBoundingClientRect().left + target.offsetWidth / 2 - middle, behavior: reduce ? 'instant' : 'smooth' });
+    stages[this.shownStage]?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'instant' : 'smooth' });
   }
 
   /**

@@ -60,7 +60,7 @@ export const FR: Translations = {
     chapters: 'Tous les chapitres',
   },
   session: {
-    boardHint: 'Fais glisser pour te déplacer · Ctrl + molette pour zoomer',
+    boardHint: 'Fais glisser pour te déplacer · molette pour zoomer',
     boardZoom: 'Zoom du canevas',
     boardFit: 'Tout voir',
     boardReset: 'Recentrer',

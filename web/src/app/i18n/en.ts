@@ -58,7 +58,7 @@ export const EN = {
     chapters: 'All the chapters',
   },
   session: {
-    boardHint: 'Drag to move around · Ctrl + wheel to zoom',
+    boardHint: 'Drag to move around · wheel to zoom',
     boardZoom: 'Zoom of the canvas',
     boardFit: 'See all',
     boardReset: 'Back to start',

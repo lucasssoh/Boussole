@@ -34,7 +34,7 @@ import { ScreenPanDirective } from './screen-pan.directive';
 import { NgTemplateOutlet } from '@angular/common';
 import { PresentationService } from '../core/presentation.service';
 import { displayFormulas, sharedFormulas } from './shared-formulas';
-import { canvasPieces, cardWidth, flowArrows } from './step-canvas';
+import { canvasPieces, cardWidth, flowArrows, zigzagRows } from './step-canvas';
 import { SelectionPillsDirective } from '../shared/selection-pills.directive';
 
 /**
@@ -307,10 +307,15 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
                           <path [attr.d]="link.d" marker-end="url(#canvas-arrow)" />
                         }
                       </svg>
-                      @for (piece of pieces(); track $index) {
-                        <div class="canvas-piece" [class.spread]="piece.wide" [style.width.rem]="piece.wide ? null : pieceWidth(piece.blocks)" [attr.data-piece]="$index">
-                          <span class="canvas-number" aria-hidden="true">{{ $index + 1 }}</span>
-                          <app-block-list [blocks]="piece.blocks" />
+                      @for (row of pieceRows(); track $index) {
+                        <div class="step-row" [class.reverse]="row.reverse">
+                          @for (at of row.items; track at) {
+                            @let piece = pieces()[at];
+                            <div class="canvas-piece" [class.spread]="piece.wide" [style.width.rem]="piece.wide ? null : pieceWidth(piece.blocks)" [attr.data-piece]="at">
+                              <span class="canvas-number" aria-hidden="true">{{ at + 1 }}</span>
+                              <app-block-list [blocks]="piece.blocks" />
+                            </div>
+                          }
                         </div>
                       }
                     </div>
@@ -457,6 +462,9 @@ export class SessionPageComponent {
     untracked(() => this.resetBoard());
   });
 
+  /** The cards of the board in rows that zigzag, as wide as the plane (150rem, 4rem between two cards). */
+  protected readonly pieceRows = computed(() => zigzagRows(this.pieces().map((piece) => (piece.wide ? null : this.pieceWidth(piece.blocks))), 146, 4));
+
   protected pieceWidth(blocks: BlockView[]): number {
     return cardWidth(blocks, 20, 44);
   }
@@ -465,15 +473,28 @@ export class SessionPageComponent {
     this.board.set({ x: 32, y: 32, zoom: 1 });
   }
 
-  /** The whole step in view: the plane shrunk to the board, never enlarged. */
+  /** The whole step in view and in the middle of the board: the plane shrunk to the board, never enlarged. */
   protected fitBoard(): void {
     const plane = this.plane()?.nativeElement;
     const view = plane?.parentElement;
     if (!plane || !view) {
       return;
     }
-    const zoom = Math.min(1, (view.clientWidth - 48) / plane.offsetWidth, (view.clientHeight - 48) / plane.offsetHeight);
-    this.board.set({ x: 24, y: 24, zoom: Math.max(0.2, zoom) });
+    // What the cards cover, in the plane's own size: the plane is wider than its rows.
+    const { zoom: current } = this.board();
+    const origin = plane.getBoundingClientRect();
+    let width = 0;
+    let height = 0;
+    for (const card of Array.from(plane.querySelectorAll<HTMLElement>('.canvas-piece'))) {
+      const box = card.getBoundingClientRect();
+      width = Math.max(width, (box.right - origin.left) / current);
+      height = Math.max(height, (box.bottom - origin.top) / current);
+    }
+    if (width === 0 || height === 0) {
+      return;
+    }
+    const zoom = Math.max(0.15, Math.min(1, (view.clientWidth - 48) / width, (view.clientHeight - 48) / height));
+    this.board.set({ x: (view.clientWidth - width * zoom) / 2, y: (view.clientHeight - height * zoom) / 2, zoom });
   }
 
   protected zoomBoard(by: number, around?: { x: number; y: number }): void {
@@ -487,18 +508,15 @@ export class SessionPageComponent {
     this.board.set({ x: px - ((px - x) * next) / zoom, y: py - ((py - y) * next) / zoom, zoom: next });
   }
 
-  /** The wheel moves the plane, as a trackpad does; with Ctrl, it zooms around the pointer. */
+  /** The wheel zooms around the pointer: the hand that drags already moves the plane. */
   protected boardWheel(event: WheelEvent): void {
     event.preventDefault();
     event.stopPropagation();
-    if (event.ctrlKey || event.metaKey) {
-      this.zoomBoard(event.deltaY < 0 ? 1.1 : 1 / 1.1, { x: event.clientX, y: event.clientY });
-      return;
-    }
     const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
-    const dx = (event.shiftKey && event.deltaX === 0 ? event.deltaY : event.deltaX) * unit;
-    const dy = (event.shiftKey && event.deltaX === 0 ? 0 : event.deltaY) * unit;
-    this.board.update((board) => ({ ...board, x: board.x - dx, y: board.y - dy }));
+    const delta = (event.deltaY || event.deltaX) * unit;
+    if (delta !== 0) {
+      this.zoomBoard(Math.exp(-delta * (event.ctrlKey ? 0.01 : 0.0015)), { x: event.clientX, y: event.clientY });
+    }
   }
 
   /** A hand anywhere on the board moves the plane, but on a field, a button or a link; a click that does not move stays a click. */

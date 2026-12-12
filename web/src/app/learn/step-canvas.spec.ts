@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BlockView } from '../core/api';
-import { canvasPieces, cardWidth, proseChunks } from './step-canvas';
+import { canvasPieces, cardWidth, proseChunks, zigzagRows } from './step-canvas';
 
 const prose = (markdown: string): BlockView => ({ type: 'prose', markdown });
 
@@ -34,5 +34,16 @@ describe('cardWidth', () => {
     expect(cardWidth([prose('court')])).toBe(22);
     expect(cardWidth([prose('x'.repeat(1500))])).toBe(33);
     expect(cardWidth([prose('x'.repeat(9000))])).toBe(48);
+  });
+});
+
+describe('zigzagRows', () => {
+  it('fills rows to the room, every other one read backwards, a spread card alone', () => {
+    expect(zigzagRows([30, 30, 30, null, 30], 70, 4)).toEqual([
+      { reverse: false, items: [0, 1] },
+      { reverse: true, items: [2] },
+      { reverse: false, items: [3] },
+      { reverse: true, items: [4] },
+    ]);
   });
 });

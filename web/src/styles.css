@@ -8702,8 +8702,7 @@ details.cap-more[open] summary .icon-host {
   gap: 0.8rem;
   cursor: grab;
   margin: 0.8rem 0 0;
-  /* Room on both sides, so that the first stage and the last can stand in the middle too. */
-  padding: 0.9rem max(1.5rem, calc(50% - min(13rem, 40vw))) 0.8rem;
+  padding: 0.9rem 1.5rem 0.8rem;
   overflow-x: auto;
   list-style: none;
 }
@@ -8825,10 +8824,7 @@ details.cap-more[open] summary .icon-host {
   width: auto;
 }
 
-.step-board .walkthrough-canvas {
-  flex-wrap: wrap;
-  row-gap: 3rem;
-}
+
 
 /* On the board, a step by step is part of the plane: its stages continue the row, no frame, no scroll of its own. */
 .step-board .walkthrough-canvas {
@@ -9120,4 +9116,90 @@ button.shared-formula-step.current {
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
+}
+
+/* The rows of a step by step on a canvas, zigzagging: every other one read from right to left. */
+.walkthrough-canvas {
+  flex-direction: column;
+  align-items: stretch;
+  row-gap: 3rem;
+}
+
+.walkthrough-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.walkthrough-line.reverse {
+  flex-direction: row-reverse;
+}
+
+.walkthrough-line.reverse > .walkthrough-step:not(.turn) {
+  flex-direction: row-reverse;
+}
+
+.walkthrough-line.reverse .walkthrough-move-arrow {
+  transform: scaleX(-1);
+}
+
+/* At the turn of a row, the move comes down from the stage above. */
+.walkthrough-step.turn {
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: -2.6rem;
+}
+
+.walkthrough-step.turn > .walkthrough-move {
+  width: auto;
+  max-width: 18rem;
+  margin-top: 0;
+  flex-direction: row;
+  gap: 0.6rem;
+}
+
+.walkthrough-step.turn .walkthrough-move-arrow {
+  width: 2.4rem;
+  transform: rotate(90deg);
+}
+
+/* The plane of the board: its cards in rows that zigzag, too, all as wide as the widest, so that a row read backwards starts under the end of the one above. */
+.step-canvas {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 4rem;
+  width: max-content;
+}
+
+.walkthrough-canvas {
+  width: max-content;
+  max-width: 100%;
+}
+
+.step-board .walkthrough-canvas {
+  max-width: none;
+}
+
+.step-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 4rem;
+}
+
+.step-row.reverse {
+  flex-direction: row-reverse;
+}
+
+.step-row > .canvas-piece {
+  width: 26rem;
+  cursor: auto;
+}
+
+.step-row > .canvas-piece.spread {
+  width: max-content;
 }

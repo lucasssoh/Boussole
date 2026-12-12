@@ -123,24 +123,30 @@ export function proseChunks(markdown: string): Chunk[] {
 
 /**
  * The arrows from each card of a canvas to the next, in the plane's own coordinates: across the
- * gap when the next card is beside it, down to its top when it starts a new row. The plane may be
+ * gap when the next card is beside it (to the right or, on a row read backwards, to the left), down
+ * to its top when it starts a new row. The plane may be
  * zoomed: its own coordinates are those before the zoom.
  */
 export function flowArrows(plane: HTMLElement, zoom = 1): { key: string; d: string }[] {
   const origin = plane.getBoundingClientRect();
-  const cards = Array.from(plane.querySelectorAll<HTMLElement>(':scope > .canvas-piece')).map((card) => {
-    const rect = card.getBoundingClientRect();
-    return { left: (rect.left - origin.left) / zoom, right: (rect.right - origin.left) / zoom, top: (rect.top - origin.top) / zoom, bottom: (rect.bottom - origin.top) / zoom };
-  });
+  const cards = Array.from(plane.querySelectorAll<HTMLElement>('.canvas-piece'))
+    .sort((one, other) => Number(one.dataset['piece']) - Number(other.dataset['piece']))
+    .map((card) => {
+      const rect = card.getBoundingClientRect();
+      return { left: (rect.left - origin.left) / zoom, right: (rect.right - origin.left) / zoom, top: (rect.top - origin.top) / zoom, bottom: (rect.bottom - origin.top) / zoom };
+    });
   const arrows: { key: string; d: string }[] = [];
   for (let index = 0; index + 1 < cards.length; index++) {
     const from = cards[index];
     const to = cards[index + 1];
     let d: string;
-    if (to.left >= from.right - 1 && Math.abs(to.top - from.top) < 8) {
-      const y = from.top + 24;
+    const y = Math.max(from.top, to.top) + 24;
+    if (Math.abs(to.top - from.top) < 8 && to.left >= from.right - 1) {
       d = `M ${from.right + 4} ${y} L ${to.left - 6} ${y}`;
+    } else if (Math.abs(to.top - from.top) < 8 && to.right <= from.left + 1) {
+      d = `M ${from.left - 4} ${y} L ${to.right + 6} ${y}`;
     } else {
+      // A new row: down from the card to the one below it, on the same side, as the zigzag turns.
       const x1 = (from.left + from.right) / 2;
       const x2 = (to.left + to.right) / 2;
       const y1 = from.bottom + 4;
@@ -173,4 +179,40 @@ function textLength(block: BlockView): number {
     return (block.blocks as BlockView[]).reduce((sum, child) => sum + textLength(child), 0);
   }
   return 600;
+}
+
+/**
+ * Cuts a sequence of cards into rows that zigzag: the first read from left to right, the next
+ * from right to left, and so on, so that the eye never goes back across the plane. A card that
+ * spreads takes a row of its own. Widths and the room are in rem; gap is the room between two
+ * cards of a row.
+ */
+export function zigzagRows(widths: readonly (number | null)[], room: number, gap: number): { reverse: boolean; items: number[] }[] {
+  const rows: number[][] = [];
+  let row: number[] = [];
+  let used = 0;
+  widths.forEach((width, index) => {
+    if (width === null) {
+      if (row.length > 0) {
+        rows.push(row);
+      }
+      rows.push([index]);
+      row = [];
+      used = 0;
+      return;
+    }
+    const needed = row.length === 0 ? width : used + gap + width;
+    if (row.length > 0 && needed > room) {
+      rows.push(row);
+      row = [index];
+      used = width;
+    } else {
+      row.push(index);
+      used = needed;
+    }
+  });
+  if (row.length > 0) {
+    rows.push(row);
+  }
+  return rows.map((items, at) => ({ reverse: at % 2 === 1, items }));
 }
