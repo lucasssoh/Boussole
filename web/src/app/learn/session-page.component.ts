@@ -34,7 +34,7 @@ import { ScreenPanDirective } from './screen-pan.directive';
 import { NgTemplateOutlet } from '@angular/common';
 import { PresentationService } from '../core/presentation.service';
 import { displayFormulas, sharedFormulas } from './shared-formulas';
-import { canvasPieces, cardWidth, flowArrows, zigzagRows } from './step-canvas';
+import { canvasPieces, cardWidth, flowArrows, zigzagRows, zigzagStarts } from './step-canvas';
 import { SelectionPillsDirective } from '../shared/selection-pills.directive';
 
 /**
@@ -308,7 +308,7 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
                         }
                       </svg>
                       @for (row of pieceRows(); track $index) {
-                        <div class="step-row" [class.reverse]="row.reverse">
+                        <div class="step-row" [class.reverse]="row.reverse" [style.margin-left.rem]="rowStarts()[$index]">
                           @for (at of row.items; track at) {
                             @let piece = pieces()[at];
                             <div class="canvas-piece" [class.spread]="piece.wide" [style.width.rem]="piece.wide ? null : pieceWidth(piece.blocks)" [attr.data-piece]="at">
@@ -464,6 +464,12 @@ export class SessionPageComponent {
 
   /** The cards of the board in rows that zigzag, as wide as the plane (150rem, 4rem between two cards). */
   protected readonly pieceRows = computed(() => zigzagRows(this.pieces().map((piece) => (piece.wide ? null : this.pieceWidth(piece.blocks))), 146, 4));
+
+  /** Where each row of the board starts, so that each turn falls under the end of the row above. */
+  protected readonly rowStarts = computed(() => zigzagStarts(this.pieceRows(), this.pieceRows().map((row) => {
+    const pieces = row.items.map((at) => this.pieces()[at]);
+    return pieces.some((piece) => piece.wide) ? null : pieces.reduce((sum, piece) => sum + this.pieceWidth(piece.blocks), 0) + 4 * (pieces.length - 1);
+  })));
 
   protected pieceWidth(blocks: BlockView[]): number {
     return cardWidth(blocks, 20, 44);

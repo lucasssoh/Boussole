@@ -216,3 +216,30 @@ export function zigzagRows(widths: readonly (number | null)[], room: number, gap
   }
   return rows.map((items, at) => ({ reverse: at % 2 === 1, items }));
 }
+
+/**
+ * Where each row of a zigzag starts, in rem from the left, so that each turn falls under the end
+ * of the row before: a row read backwards ends (on the right) where the one above ended, and the
+ * next row read forwards starts (on the left) where that one ended. Widths are those of the rows;
+ * a row of null (a card that spreads) starts at the left and starts the zigzag again.
+ */
+export function zigzagStarts(rows: readonly { reverse: boolean }[], widths: readonly (number | null)[]): number[] {
+  const starts: number[] = [];
+  let previous: { start: number; width: number } | null = null;
+  rows.forEach((row, index) => {
+    const width = widths[index];
+    if (width === null) {
+      starts.push(0);
+      previous = null;
+      return;
+    }
+    let start = 0;
+    if (previous) {
+      start = row.reverse ? previous.start + previous.width - width : previous.start;
+    }
+    starts.push(start);
+    previous = { start, width };
+  });
+  const lowest = Math.min(0, ...starts);
+  return starts.map((start) => start - lowest);
+}

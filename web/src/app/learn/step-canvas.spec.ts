@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BlockView } from '../core/api';
-import { canvasPieces, cardWidth, proseChunks, zigzagRows } from './step-canvas';
+import { canvasPieces, cardWidth, proseChunks, zigzagRows, zigzagStarts } from './step-canvas';
 
 const prose = (markdown: string): BlockView => ({ type: 'prose', markdown });
 
@@ -45,5 +45,13 @@ describe('zigzagRows', () => {
       { reverse: false, items: [3] },
       { reverse: true, items: [4] },
     ]);
+  });
+});
+
+describe('zigzagStarts', () => {
+  it('starts each row under the end of the row before', () => {
+    const rows = [{ reverse: false }, { reverse: true }, { reverse: false }];
+    expect(zigzagStarts(rows, [100, 60, 80])).toEqual([0, 40, 40]);
+    expect(zigzagStarts(rows, [50, 90, 30])).toEqual([40, 0, 0]);
   });
 });

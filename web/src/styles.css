@@ -9121,8 +9121,12 @@ button.shared-formula-step.current {
 /* The rows of a step by step on a canvas, zigzagging: every other one read from right to left. */
 .walkthrough-canvas {
   flex-direction: column;
-  align-items: stretch;
+  align-items: flex-start;
   row-gap: 3rem;
+}
+
+.walkthrough-line {
+  width: max-content;
 }
 
 .walkthrough-line {
@@ -9149,9 +9153,9 @@ button.shared-formula-step.current {
 /* At the turn of a row, the move comes down from the stage above. */
 .walkthrough-step.turn {
   flex-direction: column;
-  align-items: center;
-  gap: 0.4rem;
-  margin-top: -2.6rem;
+  align-items: flex-start;
+  gap: 0.2rem;
+  margin-top: -2.4rem;
 }
 
 .walkthrough-step.turn > .walkthrough-move {
@@ -9159,19 +9163,26 @@ button.shared-formula-step.current {
   max-width: 18rem;
   margin-top: 0;
   flex-direction: row;
+  align-items: center;
   gap: 0.6rem;
 }
 
-.walkthrough-step.turn .walkthrough-move-arrow {
-  width: 2.4rem;
-  transform: rotate(90deg);
+/* The arrow at the turn of a row: long, from the row above down to the stage. */
+.walkthrough-turn-arrow {
+  flex: none;
+  width: 16px;
+  height: 6rem;
+  fill: none;
+  stroke: var(--walk-ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
 }
 
 /* The plane of the board: its cards in rows that zigzag, too, all as wide as the widest, so that a row read backwards starts under the end of the one above. */
 .step-canvas {
   flex-direction: column;
   flex-wrap: nowrap;
-  align-items: stretch;
+  align-items: flex-start;
   gap: 4rem;
   width: max-content;
 }
@@ -9202,4 +9213,17 @@ button.shared-formula-step.current {
 
 .step-row > .canvas-piece.spread {
   width: max-content;
+}
+
+/* A row read backwards turns on the right, under the end of the row above: its arrow comes down on that side. */
+.walkthrough-step.turn-right {
+  align-items: flex-end;
+}
+
+.walkthrough-step.turn > .walkthrough-move {
+  padding-inline: 1.5rem;
+}
+
+.walkthrough-step.turn-right > .walkthrough-move {
+  flex-direction: row-reverse;
 }

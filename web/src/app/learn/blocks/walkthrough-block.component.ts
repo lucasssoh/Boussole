@@ -4,7 +4,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { BlockView, WalkthroughBlockView } from '../../core/api';
 import { PresentationService } from '../../core/presentation.service';
 import { markChanges } from './stage-changes';
-import { cardWidth, zigzagRows } from '../step-canvas';
+import { cardWidth, zigzagRows, zigzagStarts } from '../step-canvas';
 import { IconComponent } from '../../shared/icon.component';
 import { RichTextComponent } from '../../shared/rich-text.component';
 
@@ -35,15 +35,19 @@ import { RichTextComponent } from '../../shared/rich-text.component';
         <div class="walkthrough-canvas" #row (pointerdown)="pan($event)">
           @for (line of stageRows(); track $index) {
             <!-- Rows that zigzag: one read from left to right, the next from right to left. -->
-            <ol class="walkthrough-line" [class.reverse]="line.reverse" [attr.start]="line.items[0] + 1">
+            <ol class="walkthrough-line" [class.reverse]="line.reverse" [style.margin-left.rem]="lineStarts()[$index]" [attr.start]="line.items[0] + 1">
               @for (at of line.items; track at; let first = $first) {
                 @let shown = walkthrough().stages[at];
                 <!-- A stage and the move that leads to it stay together; at the turn of a row, the move comes from above. -->
-                <li class="walkthrough-step" [class.turn]="first && at > 0">
+                <li class="walkthrough-step" [class.turn]="first && at > 0" [class.turn-right]="first && at > 0 && line.reverse">
                   @if (at > 0) {
                     <div class="walkthrough-move" aria-hidden="true">
                       <span class="walkthrough-move-label"><app-rich-text [text]="stageTitle(shown.title, at + 1)" /></span>
-                      <svg class="walkthrough-move-arrow" viewBox="0 0 100 16" preserveAspectRatio="none"><path d="M0 8 H90" /><path d="M86 2 L98 8 L86 14" /></svg>
+                      @if (first) {
+                        <svg class="walkthrough-turn-arrow" viewBox="0 0 16 100" preserveAspectRatio="none"><path d="M8 0 V94" /><path d="M2 88 L8 98 L14 88" /></svg>
+                      } @else {
+                        <svg class="walkthrough-move-arrow" viewBox="0 0 100 16" preserveAspectRatio="none"><path d="M0 8 H90" /><path d="M86 2 L98 8 L86 14" /></svg>
+                      }
                     </div>
                   }
                   <div class="walkthrough-stage" [attr.data-at]="at" [style.width.rem]="stageWidths()[at]">
@@ -107,6 +111,12 @@ export class WalkthroughBlockComponent {
   private readonly room = signal(140);
   /** The stages in rows that zigzag, each with the room its move takes before it (10rem and the gaps). */
   protected readonly stageRows = computed(() => zigzagRows(this.stageWidths().map((width, at) => (at === 0 ? width : width + 11.6)), this.room(), 0.8));
+  /** Where each row starts, so that each turn falls under the end of the row above. */
+  protected readonly lineStarts = computed(() => {
+    const widths = this.stageWidths();
+    const rows = this.stageRows();
+    return zigzagStarts(rows, rows.map((row) => row.items.reduce((sum, at, index) => sum + widths[at] + (index > 0 ? 10 + 0.8 * 2 : 0), 0)));
+  });
   private readonly measure = effect((onCleanup) => {
     const row = this.row()?.nativeElement;
     if (!row) {
