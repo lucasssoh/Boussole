@@ -2992,7 +2992,29 @@ a.session-card:active {
   outline: none;
 }
 
-.player.zone-step main.session {
+/*
+ * The frame of the step has the shape of the bubble beside it: away from the edges by the same
+ * gaps, with the same corners, and kept in view while the page scrolls. Drawn over the step, it
+ * never takes a click nor moves the text.
+ */
+.player main.session::before {
+  --zone-top: 14px;
+  --zone-height: calc(100vh - var(--below-bars) - 14px - 16px);
+  content: '';
+  position: sticky;
+  z-index: 3;
+  top: calc(var(--below-bars) + var(--zone-top));
+  flex: none;
+  height: var(--zone-height);
+  /* Out of the step's padding, to the gaps of the bubble. */
+  margin: calc(var(--zone-top) - var(--session-pad, 1.5rem)) calc(16px - var(--session-pad, 1.5rem)) calc(var(--session-pad, 1.5rem) - var(--zone-top) - var(--zone-height));
+  border-radius: 26px;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 2px transparent;
+  transition: box-shadow 0.15s ease-out;
+}
+
+.player.zone-step main.session::before {
   box-shadow: inset 0 0 0 2px var(--zone-ring);
 }
 
@@ -3004,13 +3026,12 @@ a.session-card:active {
   box-shadow: 0 0 0 2px var(--zone-ring), var(--bubble-shadow);
 }
 
-.player main.session,
 .side-panel {
   transition: box-shadow 0.15s ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .player main.session,
+  .player main.session::before,
   .side-panel {
     transition: none;
   }
@@ -3459,6 +3480,7 @@ a.session-card:active {
   }
 
   .session {
+    --session-pad: 1rem;
     padding: 1rem 1rem 0;
   }
 }
@@ -6946,6 +6968,7 @@ span.map-node.unwritten {
 /* On a phone: the bar of the screen keeps the Trail, the documents and the count; the part is in the Trail. */
 @media (max-width: 640px) {
   .session {
+    --session-pad: 1rem;
     padding: 1rem 1rem 0;
   }
 
