@@ -1858,6 +1858,25 @@ a.session-card:active {
   transition: grid-template-columns 0.28s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 
+/*
+ * Behind the islands of the header and the bar of the step, a band of the page's own light: the
+ * text that scrolls up goes under it, instead of showing between the islands. It fades out just
+ * under the bar.
+ */
+.player::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9;
+  height: calc(var(--below-bars) + 10px);
+  background: var(--stage) fixed, var(--glow) fixed, var(--bg);
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 10px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 10px), transparent);
+  pointer-events: none;
+}
+
 .player.with-panel {
   grid-template-columns: 19rem minmax(0, 1fr) var(--panel-width);
 }
