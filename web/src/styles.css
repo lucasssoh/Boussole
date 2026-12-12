@@ -8754,7 +8754,27 @@ details.cap-more[open] summary .icon-host {
  * left to right, joined by arrows; a step by step or an algorithm takes a whole row.
  */
 .session.canvas-mode {
-  --content-width: min(110rem, 100%);
+  --content-width: 100%;
+  padding-inline: 0.75rem;
+}
+
+/* On the canvas, no frame around a frame: the step by step and the algorithm spread over the whole row. */
+.canvas-piece.wide {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.canvas-mode .canvas-piece .frame.walkthrough {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.canvas-mode .canvas-piece.wide > .canvas-number {
+  top: -0.9rem;
+  left: 0;
 }
 
 .step-canvas {

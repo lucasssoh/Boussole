@@ -78,8 +78,9 @@ export class WalkthroughBlockComponent {
   readonly blocks = input.required<TemplateRef<{ $implicit: BlockView[] }>>();
   protected readonly current = signal(0);
   private readonly presentation = inject(PresentationService);
-  /** Every stage at once, side by side, joined by arrows, when the learner chose so in the settings. */
-  protected readonly grid = computed(() => this.presentation.walkthrough() === 'canvas' && this.walkthrough().stages.length > 1);
+  /** Every stage at once, side by side, joined by arrows, when the learner chose so in the settings, or a step drawn as a canvas. */
+  protected readonly grid = computed(() => (this.presentation.walkthrough() === 'canvas' || this.presentation.session() === 'canvas')
+    && this.walkthrough().stages.length > 1);
   /** The blocks of each stage in reading order, the cells of its tables that changed since the stage before lit. */
   protected readonly shownStages = computed(() => {
     const stages = this.walkthrough().stages.map((stage) => stageOrder(stage.blocks));

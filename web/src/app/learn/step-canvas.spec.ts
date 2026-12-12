@@ -18,7 +18,7 @@ describe('canvasPieces', () => {
   it('opens an example into cards, after its name, and gives a step by step the whole width', () => {
     const walk: BlockView = { type: 'walkthrough', title: 't', stages: [] };
     const pieces = canvasPieces([{ type: 'example', label: 'Sept tâches', blocks: [walk] }]);
-    expect(pieces).toEqual([{ blocks: [prose('**Sept tâches**'), walk], wide: true }]);
+    expect(pieces).toEqual([{ blocks: [prose('#### Sept tâches'), walk], wide: true }]);
   });
 });
 

@@ -18,9 +18,12 @@ const LEAD = 220;
 export function canvasPieces(blocks: readonly BlockView[]): CanvasPiece[] {
   const pieces: CanvasPiece[] = [];
   let lead: BlockView[] = [];
+  /** The name of an example, waiting for what it names: it never stands alone as a card. */
+  let title: BlockView[] = [];
   const push = (shown: BlockView[], wide = false) => {
-    pieces.push({ blocks: [...lead, ...shown], wide });
+    pieces.push({ blocks: [...title, ...lead, ...shown], wide });
     lead = [];
+    title = [];
   };
   const walk = (list: readonly BlockView[]) => {
     for (const block of list) {
@@ -50,10 +53,7 @@ export function canvasPieces(blocks: readonly BlockView[]): CanvasPiece[] {
         if (lead.length > 0) {
           push([]);
         }
-        const title = block.label ? `**${block.label}**` : '';
-        if (title) {
-          lead = [{ type: 'prose', markdown: title }];
-        }
+        title = block.label ? [{ type: 'prose', markdown: `#### ${block.label}` }] : [];
         walk(block.blocks);
       } else {
         push([block], block.type === 'walkthrough' || block.type === 'algorithm');
