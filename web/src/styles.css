@@ -2420,6 +2420,11 @@ a.session-card:active {
   isolation: isolate;
 }
 
+/* With a panel open, the buttons rise above the frame of the step in focus (16px from the bottom), never under its line. */
+.player.with-panel .screen-nav {
+  padding-bottom: calc(16px + 1.25rem);
+}
+
 /* Under the buttons, the ground of the step and its light, faded in from the top: no band, no double shade. */
 .screen-nav::before {
   content: '';
