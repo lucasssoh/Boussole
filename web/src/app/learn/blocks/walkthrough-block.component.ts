@@ -26,8 +26,14 @@ import { RichTextComponent } from '../../shared/rich-text.component';
     <section class="frame walkthrough">
       <h4 class="frame-title">{{ 'block.walkthrough' | transloco }}@if (walkthrough().title) { — <app-rich-text [text]="walkthrough().title" />}</h4>
       @if (grid()) {
-        <ol class="walkthrough-canvas">
+        <ol class="walkthrough-canvas" (pointerdown)="pan($event)">
           @for (shown of walkthrough().stages; track $index) {
+            @if ($index > 0) {
+              <li class="walkthrough-move" aria-hidden="true">
+                <span class="walkthrough-move-label"><app-rich-text [text]="stageTitle(shown.title, $index + 1)" /></span>
+                <svg class="walkthrough-move-arrow" viewBox="0 0 100 16" preserveAspectRatio="none"><path d="M0 8 H90" /><path d="M86 2 L98 8 L86 14" /></svg>
+              </li>
+            }
             <li class="walkthrough-stage">
               <h5 class="walkthrough-title"><span class="walkthrough-number">{{ $index + 1 }}</span> <app-rich-text [text]="stageTitle(shown.title, $index + 1)" /></h5>
               <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: shownStages()[$index] }" />
@@ -87,6 +93,30 @@ export class WalkthroughBlockComponent {
 
   protected stageTitle(title: string, number: number): string {
     return stageTitle(title, number);
+  }
+
+  /** A hand on the empty canvas, between the stages, moves the row sideways, as in a drawing program. */
+  protected pan(event: PointerEvent): void {
+    const row = event.currentTarget as HTMLElement;
+    if (event.button !== 0 || (event.target as HTMLElement).closest('.walkthrough-stage')) {
+      return;
+    }
+    event.preventDefault();
+    let x = event.clientX;
+    document.documentElement.classList.add('panning');
+    const follow = (next: PointerEvent) => {
+      row.scrollLeft -= next.clientX - x;
+      x = next.clientX;
+    };
+    const stop = () => {
+      removeEventListener('pointermove', follow);
+      removeEventListener('pointerup', stop);
+      removeEventListener('pointercancel', stop);
+      document.documentElement.classList.remove('panning');
+    };
+    addEventListener('pointermove', follow);
+    addEventListener('pointerup', stop);
+    addEventListener('pointercancel', stop);
   }
 
   protected move(by: number): void {
