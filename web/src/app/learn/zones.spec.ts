@@ -22,6 +22,11 @@ describe('zoneMove', () => {
     expect(zoneMove(key({ key: 'ł', code: 'KeyL', altGraph: true }))).toBe('panel');
   });
 
+  it('takes AltGr held down even when the key pressed with it does not say so', () => {
+    expect(zoneMove(key({ key: 'ð', code: 'KeyH' }), true)).toBe('step');
+    expect(zoneMove(key({ key: 'ArrowRight', code: 'ArrowRight' }), true)).toBe('panel');
+  });
+
   it('leaves the keys alone without both Alt and Shift', () => {
     expect(zoneMove(key({ key: 'l', code: 'KeyL' }))).toBeNull();
     expect(zoneMove(key({ key: 'L', code: 'KeyL', shiftKey: true }))).toBeNull();

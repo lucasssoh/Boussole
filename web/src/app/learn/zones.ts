@@ -9,11 +9,12 @@ export type Zone = 'step' | 'panel';
 
 /**
  * The side a key brings the focus to, or null: Alt + Shift, or AltGr, with H or the left arrow for
- * the step, with L or the right arrow for the panel, as in a window manager.
+ * the step, with L or the right arrow for the panel, as in a window manager. `altGraphHeld` says
+ * that AltGr is down: Chrome on Linux does not always say it on the key pressed with it.
  */
-export function zoneMove(event: KeyboardEvent): Zone | null {
+export function zoneMove(event: KeyboardEvent, altGraphHeld = false): Zone | null {
   const altShift = event.altKey && event.shiftKey && !event.ctrlKey && !event.metaKey;
-  const altGraph = event.getModifierState?.('AltGraph') ?? false;
+  const altGraph = altGraphHeld || (event.getModifierState?.('AltGraph') ?? false);
   if (!altShift && !altGraph) {
     return null;
   }

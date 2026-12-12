@@ -51,6 +51,8 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
     '[class.trail-folded]': 'trailFolded()',
     '[class.code-plain]': 'opened()?.codeColors === false',
     '(document:keydown)': 'onKey($event)',
+    '(document:keyup)': 'onKeyUp($event)',
+    '(window:blur)': 'altGraphHeld = false',
     '(document:focusin)': 'follow($event.target)',
     '(document:pointerdown)': 'follow($event.target)',
     '[class.zone-step]': "learn.panel() !== null && learn.zone() === 'step'",
@@ -589,7 +591,11 @@ export class SessionPageComponent {
    * step has the keyboard and the learner is not typing.
    */
   protected onKey(event: KeyboardEvent): void {
-    const zone = zoneMove(event);
+    if (event.key === 'AltGraph' || event.code === 'AltRight') {
+      this.altGraphHeld = true;
+      return;
+    }
+    const zone = zoneMove(event, this.altGraphHeld);
     if (zone) {
       event.preventDefault();
       this.moveTo(zone);
@@ -602,6 +608,15 @@ export class SessionPageComponent {
       this.goTo(this.index() + 1);
     } else if (event.key === 'ArrowLeft' && this.index() > 0) {
       this.goTo(this.index() - 1);
+    }
+  }
+
+  /** AltGr down (the right Alt key, as some systems report it), from its own key until it is let go or the window loses the focus. */
+  protected altGraphHeld = false;
+
+  protected onKeyUp(event: KeyboardEvent): void {
+    if (event.key === 'AltGraph' || event.code === 'AltRight') {
+      this.altGraphHeld = false;
     }
   }
 
