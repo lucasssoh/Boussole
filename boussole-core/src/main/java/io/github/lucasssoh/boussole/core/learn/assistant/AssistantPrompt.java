@@ -4,6 +4,7 @@ import io.github.lucasssoh.boussole.core.learn.CourseQuestions;
 import io.github.lucasssoh.boussole.core.learn.progress.ExerciseProgress;
 import io.github.lucasssoh.boussole.core.learn.progress.FirstAnswer;
 import io.github.lucasssoh.boussole.format.model.Course;
+import io.github.lucasssoh.boussole.format.model.LearnerProfile;
 import io.github.lucasssoh.boussole.format.model.CourseSession;
 import io.github.lucasssoh.boussole.format.model.SessionKind;
 import io.github.lucasssoh.boussole.format.model.block.Block;
@@ -163,6 +164,7 @@ final class AssistantPrompt {
                     .append("course around them.\n");
         }
         text.append("\n").append(FORMAT);
+        course.learner().ifPresent(profile -> text.append(learner(profile)));
         text.append("\n# The session\n\n");
         text.append("Track: ").append(course.subject().name()).append(". Session: ").append(session.entry().title())
                 .append(" (").append(session.entry().kind().name().toLowerCase(Locale.ROOT)).append(").\n");
@@ -197,6 +199,20 @@ final class AssistantPrompt {
     /** Whether the answer must hold a practice question: after any answer to one. */
     static boolean needsPractice(AssistantQuestion question) {
         return question.practiceAttempt().isPresent();
+    }
+
+    /** What the learner's own {@code learner.yaml} says of how they learn: their wishes come with every answer. */
+    private static String learner(LearnerProfile profile) {
+        StringBuilder text = new StringBuilder("\n# The learner\n\n")
+                .append("How this learner learns best, from their profile: follow it in every answer, within the format above.\n");
+        if (profile.background() != null && !profile.background().isBlank()) {
+            text.append("- What they have studied: ").append(profile.background().strip()).append("\n");
+        }
+        text.append("- Explanations: ").append(profile.explanations() == LearnerProfile.Explanations.DETAILED ? "detailed" : "concise").append("\n");
+        if (profile.notes() != null && !profile.notes().isBlank()) {
+            text.append("- In their words: ").append(profile.notes().strip()).append("\n");
+        }
+        return text.toString();
     }
 
     static String repair(List<String> problems) {

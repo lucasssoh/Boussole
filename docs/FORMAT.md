@@ -739,7 +739,9 @@ show no hints.
 ## 7. `learner.yaml`
 
 Optional. How the learner learns best: agents shape the sessions after it, and `P006`, `P007`
-check that they do. Without it, the defaults below apply and those checks are skipped.
+check that they do. The Aside reads its `background`, `explanations` and `notes` with every
+question, so a wish written there (« a proof as a chain, one line per relation ») holds in its
+answers too. Without it, the defaults below apply and those checks are skipped.
 
 ```yaml
 background: >

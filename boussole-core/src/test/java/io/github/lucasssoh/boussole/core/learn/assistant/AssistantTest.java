@@ -11,6 +11,8 @@ import io.github.lucasssoh.boussole.core.learn.SubmitAttempt;
 import io.github.lucasssoh.boussole.core.learn.check.ChoicesResponse;
 import io.github.lucasssoh.boussole.core.learn.progress.ExerciseKey;
 import io.github.lucasssoh.boussole.core.learn.reward.RewardedSubjects;
+import io.github.lucasssoh.boussole.format.model.Course;
+import io.github.lucasssoh.boussole.format.model.LearnerProfile;
 import io.github.lucasssoh.boussole.format.model.block.GraphBlock;
 import io.github.lucasssoh.boussole.format.model.block.ProseBlock;
 import io.github.lucasssoh.boussole.format.model.block.WalkthroughBlock;
@@ -81,6 +83,28 @@ class AssistantTest {
         assertThat(request.messages()).containsExactly(AssistantMessage.learner("pourquoi 6 octets ?"));
         assertThat(answer.blocks()).singleElement().isInstanceOf(ProseBlock.class);
         assertThat(answer.rawText()).isEqualTo("Une adresse MAC tient sur 6 octets.");
+    }
+
+    @Test
+    void the_learner_profile_reaches_the_model_and_a_track_without_one_sends_nothing() {
+        model.answers("Une adresse MAC tient sur 6 octets.");
+        model.answers("Une adresse MAC tient sur 6 octets.");
+        assistant().ask(question(MAC_BITS_STEP, "pourquoi 6 octets ?"));
+        LearnerProfile profile = new LearnerProfile("M1 informatique.", LearnerProfile.Goal.TOP, 60,
+                LearnerProfile.Explanations.DETAILED, LearnerProfile.Order.EXAMPLE_FIRST, true, LearnerProfile.Closing.BOTH,
+                LearnerProfile.Videos.SOME, "Une preuve en chaîne alignée, une relation par ligne.", null);
+        ContentRepository profiled = () -> content.courses().stream()
+                .map(course -> new Course(course.root(), course.subject(), course.syllabus(), course.lexicon(), Optional.of(profile),
+                        course.sources(), course.sessions()))
+                .toList();
+
+        new AskAssistant(profiled, progress, settings, model, clock).ask(question(MAC_BITS_STEP, "pourquoi 6 octets ?"));
+
+        assertThat(model.requests.getFirst().system()).doesNotContain("# The learner");
+        String system = model.requests.get(1).system();
+        assertThat(system).contains("# The learner", "M1 informatique.", "Explanations: detailed",
+                "Une preuve en chaîne alignée, une relation par ligne.");
+        assertThat(system.indexOf("# The learner")).isLessThan(system.indexOf("# The session"));
     }
 
     @Test

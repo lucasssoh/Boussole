@@ -16,6 +16,7 @@ minor release may break things and says so.
 - **Roles in code:** a code block can give each part of a program a colour of its own, as in a design pattern: ` ```java {roles="Contexte=Porte; État=Etat; État concret=Ouverte, Fermee"} `. Every name a role lists takes its colour in the code, a legend above the code names the roles, and `:role[Etat]` names one in its colour in the text. The colours stay when the track shows its code in black and white. The validator reports `roles` it cannot read (`F053`) and a listed name found nowhere (`F054`); the track *Writing a track by hand* teaches it.
 
 ### Changed
+- **The Aside follows your profile:** what the track's `learner.yaml` says of you (what you have studied, how much an explanation spells out, your notes) now comes with every question to the Aside, so it answers the way you learn.
 - **Whole words in the sessions:** agents that write a session now spell out abbreviations of convenience (« programmation dynamique », not « PD »). The names everyone uses, such as `TCP` or `UML`, and the names of algorithms stay.
 - **A softer light:** the page glows faintly green from the top, with a warm touch in the bottom right corner, by day and by night. The header floats as three islands, away from the edges: Boussole and its places, the time, and your rank. The Heading sits on a card in that light.
 - **Step by step, the table last:** in each stage, a table now comes below the sentences that explain the move: you read the move, then check it in the cells. Graphs and planes stay above the sentences.
