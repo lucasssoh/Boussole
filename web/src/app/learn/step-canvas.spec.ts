@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest';
+import { BlockView } from '../core/api';
+import { canvasPieces, proseChunks } from './step-canvas';
+
+const prose = (markdown: string): BlockView => ({ type: 'prose', markdown });
+
+describe('canvasPieces', () => {
+  it('cuts a text into runs of paragraphs and formulas, each with the sentence that introduces it', () => {
+    const long = 'Une longue explication. '.repeat(12).trim();
+    const pieces = canvasPieces([prose(`${long}\n\nLa règle du cours :\n\n$$\nk = m \\lceil 1/\\varepsilon \\rceil\n$$\n\n| a | b |\n|---|---|\n| 1 | 2 |`)]);
+    expect(pieces.map((piece) => piece.blocks.map((block) => (block.type === 'prose' ? block.markdown.slice(0, 12) : block.type)))).toEqual([
+      [long.slice(0, 12)],
+      ['La règle du ', '$$\nk = m \\lc'],
+      ['| a | b |\n|-'],
+    ]);
+  });
+
+  it('opens an example into cards, after its name, and gives a step by step the whole width', () => {
+    const walk: BlockView = { type: 'walkthrough', title: 't', stages: [] };
+    const pieces = canvasPieces([{ type: 'example', label: 'Sept tâches', blocks: [walk] }]);
+    expect(pieces).toEqual([{ blocks: [prose('**Sept tâches**'), walk], wide: true }]);
+  });
+});
+
+describe('proseChunks', () => {
+  it('keeps a display formula with a blank line inside whole, and merges paragraphs', () => {
+    const chunks = proseChunks('Un.\n\nDeux.\n\n$$\na\n\nb\n$$');
+    expect(chunks.map((chunk) => [chunk.text, chunk.visual])).toEqual([['Un.\n\nDeux.', false], ['$$\na\n\nb\n$$', true]]);
+  });
+});

@@ -1,3 +1,5 @@
+import { mathSymbols, texKey } from '../math-symbols';
+import { CHANGED } from './stage-changes';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, effect, inject, input, untracked } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { BlockView } from '../../core/api';
@@ -62,7 +64,9 @@ export class ProseBlockComponent {
       this.removeTips();
       this.host.innerHTML = this.renderer.render(this.markdown(), { base: this.base() ?? this.learn.sessionBase(), gaps: this.fill() !== null });
       this.widenTables();
+      this.defineSymbols();
       this.defineTerms();
+      this.lightChangedCells();
       this.lookAtWebLinks();
       this.addCopyButtons();
       untracked(() => this.addPinButtons());
@@ -224,6 +228,58 @@ export class ProseBlockComponent {
   private lookAtWebLinks(): void {
     for (const link of Array.from(this.host.querySelectorAll<HTMLElement>('.web-link'))) {
       void this.references.preview(link.dataset['linkUrl'] ?? '');
+    }
+  }
+
+  /**
+   * The symbols of the lexicon written in a formula ($OPT$, $M_2$) become terms too: pointing at
+   * one shows its definition. A whole formula that is the symbol counts, and an indexed symbol
+   * inside a larger formula, as KaTeX draws it.
+   */
+  private defineSymbols(): void {
+    const symbols = mathSymbols(this.learn.lexicon());
+    if (symbols.length === 0) {
+      return;
+    }
+    const mark = (element: HTMLElement, id: string) => {
+      if (element.closest('.term')) {
+        return;
+      }
+      element.classList.add('term', 'math-term');
+      element.tabIndex = 0;
+      element.dataset['termId'] = id;
+      element.dataset['termText'] = '';
+    };
+    for (const formula of Array.from(this.host.querySelectorAll<HTMLElement>('.katex'))) {
+      const source = formula.querySelector('annotation[encoding="application/x-tex"]')?.textContent ?? '';
+      const whole = symbols.find((symbol) => symbol.tex === texKey(source));
+      if (whole && !formula.closest('.katex-display')) {
+        mark(formula, whole.id);
+        continue;
+      }
+      const indexed = symbols.filter((symbol) => symbol.indexed);
+      if (indexed.length === 0) {
+        continue;
+      }
+      for (const part of Array.from(formula.querySelectorAll<HTMLElement>('.katex-html .mord'))) {
+        if (!Array.from(part.children).some((child) => child.classList.contains('msupsub'))) {
+          continue;
+        }
+        const drawn = (part.textContent ?? '').replace(/[^\p{L}\p{N}]/gu, '');
+        const found = indexed.find((symbol) => symbol.drawn === drawn);
+        if (found) {
+          mark(part, found.id);
+        }
+      }
+    }
+  }
+
+  /** The cells of a step by step that changed since the stage before (stage-changes.ts), lit. */
+  private lightChangedCells(): void {
+    for (const cell of Array.from(this.host.querySelectorAll<HTMLElement>('td'))) {
+      if ((cell.textContent ?? '').trimStart().startsWith(CHANGED)) {
+        cell.classList.add('cell-changed');
+      }
     }
   }
 

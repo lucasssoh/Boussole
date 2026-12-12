@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { IconComponent } from '../shared/icon.component';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -33,13 +33,14 @@ import { Zone, zoneMove, zoneOf } from './zones';
 import { ScreenPanDirective } from './screen-pan.directive';
 import { NgTemplateOutlet } from '@angular/common';
 import { PresentationService } from '../core/presentation.service';
-import { sharedFormulas } from './shared-formulas';
+import { displayFormulas, sharedFormulas } from './shared-formulas';
+import { canvasPieces, flowArrows } from './step-canvas';
 import { SelectionPillsDirective } from '../shared/selection-pills.directive';
 
 /**
  * The session player: one screen at a time (the goal, then each explanation, example and
- * question, then the end), or, as the learner chooses in the settings, every step on a canvas
- * they move around; the plan of the session beside it, and the video or document opened. A
+ * question, then the end), an explanation drawn as a canvas if the learner chooses so in the
+ * settings; the plan of the session beside it, and the video or document opened. A
  * display formula that comes back on other steps links to them.
  * The screen is kept in the address, and in this browser for the next visit. A lesson ends when
  * the learner says so; a review or a mock exam is timed.
@@ -103,6 +104,13 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
                 [attr.aria-label]="'assistant.title' | transloco" [title]="'assistant.title' | transloco">
           <app-icon name="chat" /> <span class="aside-toggle-label">{{ 'assistant.title' | transloco }}</span>
         </button>
+        @if (sheet().length > 0) {
+          <button type="button" class="documents-toggle" data-key="none" [class.active]="sheetOpen()" [attr.aria-pressed]="sheetOpen()"
+                  [attr.aria-expanded]="sheetOpen()" (click)="sheetOpen.set(!sheetOpen())"
+                  [attr.aria-label]="'session.sheetButton' | transloco: { count: sheet().length }" [title]="'session.sheetButton' | transloco: { count: sheet().length }">
+            <span class="sheet-sign" aria-hidden="true">Σ</span> {{ sheet().length }}
+          </button>
+        }
         @if (landmarkCount() > 0) {
           <button type="button" class="documents-toggle" data-key="landmarks" [class.active]="learn.panel()?.kind === 'landmarks'"
                   [attr.aria-pressed]="learn.panel()?.kind === 'landmarks'" (click)="toggleLandmarks()"
@@ -129,43 +137,6 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
 
       <main class="session" tabindex="-1" [class.canvas-mode]="onCanvas()" [attr.lang]="learn.course()?.lang" [appScreenPan]="index()">
 
-        @if (onCanvas()) {
-          <!-- The whole session on a plane: one column per part, one card per step, in reading order. -->
-          <div class="canvas-wrap">
-          <div class="session-canvas" (pointerdown)="canvasDown($event)">
-            <div class="canvas-plane" [style.zoom]="zoom()">
-              @for (column of plan().parts; track $index; let part = $index) {
-                <section class="canvas-column">
-                  <h2 class="canvas-part"><app-rich-text [text]="columnTitle(part)" /></h2>
-                  @for (at of column.screens; track at) {
-                    @let card = plan().screens[at];
-                    @if (at <= gate()) {
-                      <article appSelectionPills [class]="'screen canvas-card screen-' + card.kind" [class.current]="at === index()"
-                               [class.glow]="at === glow()" [attr.data-screen]="at" (focusin)="pick(at)" (click)="pick(at)">
-                        <span class="canvas-number">{{ at + 1 }}</span>
-                        <app-block-list [blocks]="card.blocks" />
-                        <ng-container *ngTemplateOutlet="sharedLinks; context: { $implicit: at }" />
-                      </article>
-                    } @else {
-                      <div class="canvas-card locked" [attr.data-screen]="at">
-                        <span class="canvas-number">{{ at + 1 }}</span>
-                        <app-icon name="lock" /> {{ 'session.canvasLocked' | transloco }}
-                      </div>
-                    }
-                  }
-                </section>
-              }
-            </div>
-          </div>
-          <div class="canvas-tools" role="group" [attr.aria-label]="'session.canvasZoom' | transloco">
-            <button type="button" data-key="none" [disabled]="zoom() <= zooms[0]" (click)="zoomBy(-1)" [attr.aria-label]="'session.zoomOut' | transloco" [title]="'session.zoomOut' | transloco">−</button>
-            <span class="canvas-zoom">{{ zoomPercent() }} %</span>
-            <button type="button" data-key="none" [disabled]="zoom() >= zooms[zooms.length - 1]" (click)="zoomBy(1)" [attr.aria-label]="'session.zoomIn' | transloco" [title]="'session.zoomIn' | transloco">+</button>
-            <button type="button" data-key="none" (click)="showCurrent()">{{ 'session.canvasCurrent' | transloco }}</button>
-          </div>
-          </div>
-        }
-
         <ng-template #sharedLinks let-at>
           @if (shared().get(at); as links) {
             <aside class="shared-formulas" [attr.aria-label]="'session.sharedTitle' | transloco">
@@ -177,7 +148,6 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
                   @for (other of link.elsewhere; track other) {
                     <button type="button" class="shared-formula-step" data-key="none" [disabled]="other > gate()"
                             [title]="'session.sharedGo' | transloco: { n: other + 1 }"
-                            (mouseenter)="glow.set(other)" (mouseleave)="glow.set(null)" (focus)="glow.set(other)" (blur)="glow.set(null)"
                             (click)="$event.stopPropagation(); goTo(other)">{{ other + 1 }}</button>
                   }
                 </div>
@@ -186,7 +156,7 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
           }
         </ng-template>
 
-        @for (shown of onCanvas() ? [] : [screen()]; track index()) {
+        @for (shown of [screen()]; track index()) {
         <article appSelectionPills [class]="'screen screen-' + shown.kind">
           @switch (shown.kind) {
             @case ('start') {
@@ -323,7 +293,29 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
               @if (timed() && !run.started()) {
                 <p class="frame warning">{{ 'timed.notStarted' | transloco }}</p>
               } @else {
-                <app-block-list [blocks]="shown.blocks" />
+                @if (onCanvas()) {
+                  <!-- The step drawn as a plane: each piece a card, arrows in reading order. -->
+                  <div class="step-canvas" #plane>
+                    <svg class="canvas-links" aria-hidden="true">
+                      <defs>
+                        <marker id="canvas-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                          <path d="M0 0 L10 5 L0 10 z" />
+                        </marker>
+                      </defs>
+                      @for (link of canvasLinks(); track link.key) {
+                        <path [attr.d]="link.d" marker-end="url(#canvas-arrow)" />
+                      }
+                    </svg>
+                    @for (piece of pieces(); track $index) {
+                      <div class="canvas-piece" [class.wide]="piece.wide" [attr.data-piece]="$index">
+                        <span class="canvas-number" aria-hidden="true">{{ $index + 1 }}</span>
+                        <app-block-list [blocks]="piece.blocks" />
+                      </div>
+                    }
+                  </div>
+                } @else {
+                  <app-block-list [blocks]="shown.blocks" />
+                }
                 <ng-container *ngTemplateOutlet="sharedLinks; context: { $implicit: index() }" />
               }
             }
@@ -347,6 +339,30 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
           }
         </nav>
       </main>
+
+      @if (sheetOpen()) {
+        <!-- The sheet of the session: every display formula, in the order the session shows them, with its steps. -->
+        <aside class="session-sheet" role="dialog" [attr.aria-label]="'session.sheetTitle' | transloco" (keydown.escape)="sheetOpen.set(false)">
+          <div class="session-sheet-head">
+            <h2>{{ 'session.sheetTitle' | transloco }}</h2>
+            <button type="button" class="quiet" [attr.aria-label]="'panel.close' | transloco" (click)="sheetOpen.set(false)"><app-icon name="close" /></button>
+          </div>
+          <ol class="session-sheet-list">
+            @for (entry of sheet(); track entry.formula) {
+              <li [class.here]="entry.screens.includes(index())">
+                <div class="session-sheet-formula"><app-rich-text [text]="entry.tex" /></div>
+                <div class="session-sheet-steps">
+                  <span>{{ 'session.sheetSteps' | transloco }}</span>
+                  @for (at of entry.screens; track at) {
+                    <button type="button" class="shared-formula-step" [class.current]="at === index()" [disabled]="at > gate()"
+                            [title]="'session.sharedGo' | transloco: { n: at + 1 }" (click)="goTo(at)">{{ at + 1 }}</button>
+                  }
+                </div>
+              </li>
+            }
+          </ol>
+        </aside>
+      }
 
       @if (learn.panel()) {
         <app-side-panel animate.leave="leaving" [documents]="documents()" [screen]="index()" />
@@ -396,81 +412,46 @@ export class SessionPageComponent {
 
   private readonly presentation = inject(PresentationService);
   /**
-   * The session on a canvas, when the learner chose so: every step it may reach, side by side,
-   * the current one framed. Its first and last screens, and a timed session, stay one at a time.
+   * The step drawn as a canvas, when the learner chose so: its explanation cut into pieces, each
+   * a card, joined by arrows in reading order. Questions, the first and last screens and a timed
+   * session stay as they are.
    */
   protected readonly onCanvas = computed(() => this.presentation.session() === 'canvas' && !this.timed()
-    && this.screen().kind !== 'start' && this.screen().kind !== 'end');
+    && (this.screen().kind === 'explanation' || this.screen().kind === 'example'));
+  protected readonly pieces = computed(() => (this.onCanvas() ? canvasPieces(this.screen().blocks) : []));
   /** The display formulas that come back on other steps, per step, to jump there and compare. */
   protected readonly shared = computed(() => sharedFormulas(this.plan().screens));
-  /** The step a link to it points at, lit on the canvas while the pointer or the focus is on the link. */
-  protected readonly glow = signal<number | null>(null);
-  /** Opened on the canvas, or the canvas just chosen: the current card comes into view. */
-  private readonly followCanvas = effect(() => {
-    if (this.onCanvas()) {
-      untracked(() => this.showCurrent());
-    }
-  });
-  protected readonly zooms = [0.5, 0.67, 0.8, 1, 1.15];
-  protected readonly zoom = signal(1);
-  protected readonly zoomPercent = computed(() => Math.round(this.zoom() * 100));
-
-  protected columnTitle(part: number): string {
-    const found = this.plan().parts[part]?.part;
-    if (!found) {
-      return '';
-    }
-    return found.kind === 'notion' ? (found.title ?? '') : this.transloco.translate(`part.${found.kind}`);
-  }
-
-  /** A card clicked or focused becomes the current step: the Trail, the Aside and the keys follow it. */
-  protected pick(at: number): void {
-    if (at !== this.index()) {
-      this.goTo(at, false);
-    }
-  }
-
-  protected zoomBy(by: number): void {
-    const at = this.zooms.indexOf(this.zoom());
-    this.zoom.set(this.zooms[Math.max(0, Math.min(this.zooms.length - 1, at + by))]);
-    this.showCurrent();
-  }
-
-  /** Brings the current card into view, in the middle of the canvas when it can. */
-  protected showCurrent(): void {
-    setTimeout(() => {
-      const card = document.querySelector<HTMLElement>(`.session-canvas [data-screen="${this.index()}"]`);
-      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      card?.scrollIntoView({ block: 'start', inline: 'center', behavior: reduce ? 'instant' : 'smooth' });
+  /** The sheet of the session: each display formula once, in the order of the steps, with the steps that show it. */
+  protected readonly sheet = computed(() => {
+    const found = new Map<string, { formula: string; tex: string; screens: number[] }>();
+    this.plan().screens.forEach((screen, at) => {
+      for (const formula of screen.blocks.flatMap(displayFormulas)) {
+        const key = formula.replace(/\s+/gu, '');
+        const entry = found.get(key) ?? { formula, tex: `$\\displaystyle ${formula.replace(/\s+/gu, ' ')}$`, screens: [] as number[] };
+        if (!entry.screens.includes(at)) {
+          entry.screens.push(at);
+        }
+        found.set(key, entry);
+      }
     });
-  }
-
-  /** A hand on the empty canvas moves it, as in a drawing program; on a card, it selects text as usual. */
-  protected canvasDown(event: PointerEvent): void {
-    const view = event.currentTarget as HTMLElement;
-    const target = event.target as HTMLElement;
-    if (event.button !== 0 || target.closest('.canvas-card')) {
+    return [...found.values()];
+  });
+  protected readonly sheetOpen = signal(false);
+  /** The arrows of the canvas, from each piece to the next. */
+  protected readonly canvasLinks = signal<{ key: string; d: string }[]>([]);
+  private readonly plane = viewChild<ElementRef<HTMLElement>>('plane');
+  /** Drawn again whenever the plane changes size: a formula drawn, a window resized. */
+  private readonly watchPlane = effect((onCleanup) => {
+    const plane = this.plane()?.nativeElement;
+    this.pieces();
+    if (!plane) {
+      this.canvasLinks.set([]);
       return;
     }
-    event.preventDefault();
-    let x = event.clientX;
-    let y = event.clientY;
-    document.documentElement.classList.add('panning');
-    const move = (next: PointerEvent) => {
-      view.scrollBy(x - next.clientX, y - next.clientY);
-      x = next.clientX;
-      y = next.clientY;
-    };
-    const up = () => {
-      removeEventListener('pointermove', move);
-      removeEventListener('pointerup', up);
-      removeEventListener('pointercancel', up);
-      document.documentElement.classList.remove('panning');
-    };
-    addEventListener('pointermove', move);
-    addEventListener('pointerup', up);
-    addEventListener('pointercancel', up);
-  }
+    const observer = new ResizeObserver(() => this.canvasLinks.set(flowArrows(plane)));
+    observer.observe(plane);
+    onCleanup(() => observer.disconnect());
+  });
   /** Everything the session cites, in the list the Documents button opens beside the text. */
   /** The landmarks of the track this session uses, and those the learner pinned in the track. */
   protected readonly landmarkCount = computed(() => (this.opened()?.landmarks.length ?? 0) + this.pinned.pinned().length);
@@ -718,18 +699,11 @@ export class SessionPageComponent {
     storeValue('trail', folded ? 'folded' : 'shown');
   }
 
-  /** Shows a step; on the canvas, brings its card into view, unless the learner just clicked it. */
-  protected goTo(index: number, bringIntoView = true): void {
+  protected goTo(index: number): void {
     if (index > this.gate()) {
       return;
     }
     void this.router.navigate([], { queryParams: { screen: index + 1 }, queryParamsHandling: 'merge', replaceUrl: true });
-    if (this.presentation.session() === 'canvas' && !this.timed()) {
-      if (bringIntoView) {
-        this.showCurrent();
-      }
-      return;
-    }
     scrollTo({ top: 0 });
   }
 

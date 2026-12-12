@@ -3,6 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { BlockView, WalkthroughBlockView } from '../../core/api';
 import { PresentationService } from '../../core/presentation.service';
+import { markChanges } from './stage-changes';
 import { IconComponent } from '../../shared/icon.component';
 import { RichTextComponent } from '../../shared/rich-text.component';
 
@@ -13,8 +14,9 @@ import { RichTextComponent } from '../../shared/rich-text.component';
  * the block list hands over, which keeps this component out of an import cycle with it. A stage
  * shows its graphs and planes first, above the sentences that explain them: the learner looks at
  * the drawing, then reads the move. Its tables come last, below the sentences: the learner reads
- * the move, then checks it in the cells. In the settings, the learner may rather see every stage
- * at once, side by side in a grid, to follow the process with the eyes.
+ * the move, then checks it in the cells, where Boussole lights what changed since the stage
+ * before. In the settings, the learner may rather see every stage
+ * at once, side by side on a canvas, an arrow from each to the next, to follow the process with the eyes.
  */
 @Component({
   selector: 'app-walkthrough-block',
@@ -24,11 +26,11 @@ import { RichTextComponent } from '../../shared/rich-text.component';
     <section class="frame walkthrough">
       <h4 class="frame-title">{{ 'block.walkthrough' | transloco }}@if (walkthrough().title) { — <app-rich-text [text]="walkthrough().title" />}</h4>
       @if (grid()) {
-        <ol class="walkthrough-grid">
+        <ol class="walkthrough-canvas">
           @for (shown of walkthrough().stages; track $index) {
             <li class="walkthrough-stage">
               <h5 class="walkthrough-title"><span class="walkthrough-number">{{ $index + 1 }}</span> <app-rich-text [text]="stageTitle(shown.title, $index + 1)" /></h5>
-              <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: stageOrder(shown.blocks) }" />
+              <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: shownStages()[$index] }" />
             </li>
           }
         </ol>
@@ -56,7 +58,7 @@ import { RichTextComponent } from '../../shared/rich-text.component';
         @if (stage(); as shown) {
           <div class="walkthrough-stage" aria-live="polite">
             <h5 class="walkthrough-title"><span class="walkthrough-number">{{ current() + 1 }}</span> <app-rich-text [text]="stageTitle(shown.title, current() + 1)" /></h5>
-            <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: stageOrder(shown.blocks) }" />
+            <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: shownStages()[current()] }" />
           </div>
         }
       </div>
@@ -69,9 +71,14 @@ export class WalkthroughBlockComponent {
   /** Draws the blocks of a stage. */
   readonly blocks = input.required<TemplateRef<{ $implicit: BlockView[] }>>();
   protected readonly current = signal(0);
-  /** Every stage at once, side by side, when the learner chose so in the settings. */
   private readonly presentation = inject(PresentationService);
-  protected readonly grid = computed(() => this.presentation.walkthrough() === 'grid' && this.walkthrough().stages.length > 1);
+  /** Every stage at once, side by side, joined by arrows, when the learner chose so in the settings. */
+  protected readonly grid = computed(() => this.presentation.walkthrough() === 'canvas' && this.walkthrough().stages.length > 1);
+  /** The blocks of each stage in reading order, the cells of its tables that changed since the stage before lit. */
+  protected readonly shownStages = computed(() => {
+    const stages = this.walkthrough().stages.map((stage) => stageOrder(stage.blocks));
+    return stages.map((blocks, index) => (index === 0 ? blocks : markChanges(stages[index - 1], blocks)));
+  });
   protected readonly stage = computed(() => this.walkthrough().stages[Math.min(this.current(), this.walkthrough().stages.length - 1)]);
 
   protected stageOrder(blocks: BlockView[]): BlockView[] {

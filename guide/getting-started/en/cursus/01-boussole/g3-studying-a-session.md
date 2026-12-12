@@ -54,16 +54,21 @@ Something wider than the window? Hold the middle button of the mouse and drag, o
 with two fingers on a trackpad: the whole step moves. On a wide screen, the settings also offer
 **Whole screen** for the width of a step: long tables then fit whole.
 
-Rather see the whole session at once? The settings offer two other ways to show it. What the session
-says stays the same.
+Rather see the process at a glance? The settings offer two canvases. What the session says stays
+the same.
 
 | Setting | What you see |
 |---|---|
-| How a session shows: **Canvas** | the whole session on one plane, a column per part and a card per step; drag the background to move around |
-| Step by step: **As a grid** | every stage of a step by step side by side, to follow the process at a glance |
+| How a step shows: **As a canvas** | the explanation of the step becomes a plane: each piece (a paragraph, a formula, a table, an algorithm) is a card, joined by arrows in reading order |
+| Step by step: **As a canvas** | every stage of a step by step side by side, joined by arrows; what changes in the tables from one stage to the next is lit |
+
+In a step by step, Boussole also lights the cells of a table that changed since the stage before. A
+symbol of the lexicon, such as $OPT$, shows its definition when you point at it, even inside a
+formula.
 
 A formula that comes back on other steps stays written in full on each. Below the step, **Formulas that
-come back** gives the number of the other steps that use it: a click takes you there.
+come back** gives the number of the other steps that use it: a click takes you there. The **Σ** button in the bar opens the sheet of the session: all its formulas, in
+order, with the steps that use them.
 
 **"Where am I, and how much is left?"** That is what the :term[Trail]{id=trail} is for, on the left: a zone
 per part (warm-up, notions, checkpoint, practice) and a dot per step. The grip on

@@ -8692,96 +8692,76 @@ details.cap-more[open] summary .icon-host {
   }
 }
 
-/* A step by step as a grid, in the settings: every stage at once, side by side, in reading order. */
-.walkthrough-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-  gap: 0.8rem;
-  margin: 0.8rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.walkthrough-grid > .walkthrough-stage {
-  border: 1px solid var(--walk-line);
-}
-
 /*
- * The session on a canvas, in the settings: one column per part, one card per step, on a plane
- * the learner drags by its empty background or scrolls; the current step framed.
+ * A step by step as a canvas, in the settings: every stage at once, side by side in reading order,
+ * an arrow from each to the next; the row scrolls sideways when it is wider than the step.
  */
-.session.canvas-mode {
-  --content-width: none;
-  padding-inline: 0.75rem;
-}
-
-.session-canvas {
-  height: calc(100vh - var(--below-bars) - 7.5rem);
-  overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background-color: color-mix(in srgb, var(--bg) 85%, transparent);
-  background-image: radial-gradient(color-mix(in srgb, var(--muted) 30%, transparent) 1px, transparent 1px);
-  background-size: 22px 22px;
-  cursor: grab;
-  overscroll-behavior: contain;
-}
-
-.canvas-plane {
+.walkthrough-canvas {
   display: flex;
   align-items: flex-start;
   gap: 3rem;
-  width: max-content;
-  padding: 3.5rem 2.5rem 3rem;
+  margin: 0.8rem 0 0;
+  /* Room on both sides, so that the first stage and the last can stand in the middle too. */
+  padding: 0.9rem max(1.5rem, calc(50% - min(13rem, 40vw))) 0.8rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  list-style: none;
 }
 
-.canvas-card[data-screen] {
-  scroll-margin-top: 4.5rem;
-}
-
-.canvas-column {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  width: min(44rem, 80vw);
-}
-
-.canvas-part {
-  margin: 0;
-  padding: 0 0.4rem;
-  font-size: 1.05rem;
-  color: var(--muted);
-}
-
-.canvas-card {
+.walkthrough-canvas > .walkthrough-stage {
   position: relative;
-  max-width: none;
-  margin: 0;
-  padding: 1.2rem 1.4rem 1rem;
+  flex: none;
+  scroll-snap-align: center;
+  width: min(26rem, 80vw);
+  border: 1px solid var(--walk-line);
+}
+
+.walkthrough-canvas > .walkthrough-stage:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 1.4rem;
+  right: -2.6rem;
+  width: 2.2rem;
+  height: 0.9rem;
+  background: var(--walk-ink);
+  clip-path: polygon(0 40%, 70% 40%, 70% 0, 100% 50%, 70% 100%, 70% 60%, 0 60%);
+}
+
+/*
+ * A step drawn as a canvas, in the settings: each piece of its explanation a card, in rows read
+ * left to right, joined by arrows; a step by step or an algorithm takes a whole row.
+ */
+.session.canvas-mode {
+  --content-width: min(110rem, 100%);
+}
+
+.step-canvas {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  align-items: start;
+  gap: 3rem 3.5rem;
+  /* Room on both sides: no card stuck to the edge, and one alone in its row stands in the middle. */
+  padding: 1rem clamp(1rem, 4vw, 4rem) 0.5rem;
+  justify-content: center;
+}
+
+.canvas-piece {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  padding: 1rem 1.2rem 0.6rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
-  cursor: auto;
-  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.canvas-card.current {
-  border-color: var(--subject, var(--walk-ink));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--subject, var(--walk-ink)) 35%, transparent);
+.canvas-piece.wide {
+  grid-column: 1 / -1;
 }
 
-.canvas-card.glow {
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--walk-ink) 55%, transparent);
-}
-
-.canvas-card.locked {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 4rem;
-  color: var(--muted);
-  border-style: dashed;
-  background: transparent;
+.canvas-piece > app-block-list > :first-child {
+  margin-top: 0;
 }
 
 .canvas-number {
@@ -8794,53 +8774,11 @@ details.cap-more[open] summary .icon-host {
   height: 1.6rem;
   padding: 0 0.35rem;
   border-radius: 999px;
-  background: var(--line);
-  color: var(--text, inherit);
+  background: var(--walk-ink);
+  color: var(--surface);
   font-family: var(--mono);
   font-size: 0.8rem;
   font-weight: 700;
-}
-
-.canvas-card.current .canvas-number {
-  background: var(--subject, var(--walk-ink));
-  color: var(--surface);
-}
-
-.canvas-wrap {
-  position: relative;
-}
-
-/* The zoom, over the top right corner of the canvas: never under the buttons of the step. */
-.canvas-tools {
-  position: absolute;
-  top: 0.6rem;
-  right: 0.9rem;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-}
-
-.canvas-tools button {
-  min-width: 44px;
-  min-height: 40px;
-}
-
-.canvas-zoom {
-  min-width: 3.5rem;
-  text-align: center;
-  font-family: var(--mono);
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
-.session.canvas-mode .screen-nav {
-  margin-top: 0;
-  padding-top: 0.5rem;
 }
 
 /* The display formulas that come back on other steps: each step still writes them, and links to the others. */
@@ -8883,4 +8821,113 @@ button.shared-formula-step {
   border-radius: 999px;
   font-family: var(--mono);
   font-size: 0.8rem;
+}
+
+/* A symbol of the lexicon in a formula: pointing at it shows its definition, as a term does. */
+.term.math-term {
+  border-bottom-width: 2px;
+  border-radius: 2px;
+}
+
+/* In a step by step, a cell that changed since the stage before: Boussole sees it by itself. */
+td.cell-changed {
+  background: color-mix(in srgb, var(--walk-ink) 22%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--walk-ink) 70%, transparent);
+  font-weight: 700;
+}
+
+/* The arrows of a canvas, from each card to the next. */
+.canvas-links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.canvas-links path {
+  fill: none;
+  stroke: var(--walk-ink);
+  stroke-width: 2;
+  opacity: 0.75;
+}
+
+.canvas-links marker path {
+  fill: var(--walk-ink);
+  stroke: none;
+  opacity: 1;
+}
+
+/* The sheet of the session: every formula, opened from the bar, over the right side of the page. */
+.sheet-sign {
+  font-weight: 800;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.session-sheet {
+  position: fixed;
+  top: calc(var(--below-bars) + 0.5rem);
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  width: min(34rem, calc(100vw - 2rem));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 18px 50px rgb(0 0 0 / 35%);
+}
+
+.session-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem 1rem 0.4rem;
+}
+
+.session-sheet-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.session-sheet-list {
+  flex: 1;
+  margin: 0;
+  padding: 0.4rem 1rem 1rem;
+  overflow-y: auto;
+  list-style: none;
+  counter-reset: sheet;
+}
+
+.session-sheet-list li {
+  padding: 0.7rem 0.4rem;
+  border-bottom: 1px dashed var(--line);
+}
+
+.session-sheet-list li.here {
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--walk-ink) 12%, transparent);
+}
+
+.session-sheet-formula {
+  overflow-x: auto;
+  padding: 0.2rem 0;
+}
+
+.session-sheet-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+button.shared-formula-step.current {
+  border-color: var(--walk-ink);
+  color: var(--walk-ink);
 }

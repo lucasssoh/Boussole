@@ -1,0 +1,153 @@
+import { BlockView } from '../core/api';
+
+/** A card of a step drawn as a canvas: the blocks it shows, and whether it takes the whole width. */
+export interface CanvasPiece {
+  blocks: BlockView[];
+  wide: boolean;
+}
+
+/** Shorter than this, a text that ends a paragraph group and comes before a formula or a table introduces it. */
+const LEAD = 220;
+
+/**
+ * Cuts the blocks of a step into the cards of a canvas, in reading order: each run of paragraphs,
+ * each display formula, table or code block (with the sentence that introduces it), each figure,
+ * algorithm, recall and step by step. An example is opened: its pieces become cards of their own,
+ * after one that names it. The course is not changed: only the way it is drawn.
+ */
+export function canvasPieces(blocks: readonly BlockView[]): CanvasPiece[] {
+  const pieces: CanvasPiece[] = [];
+  let lead: BlockView[] = [];
+  const push = (shown: BlockView[], wide = false) => {
+    pieces.push({ blocks: [...lead, ...shown], wide });
+    lead = [];
+  };
+  const walk = (list: readonly BlockView[]) => {
+    for (const block of list) {
+      if (block.type === 'prose') {
+        for (const chunk of proseChunks(block.markdown)) {
+          if (chunk.visual) {
+            push([{ type: 'prose', markdown: chunk.text }], chunk.wide);
+          } else {
+            if (lead.length > 0) {
+              push([]);
+            }
+            // The last paragraph, when it introduces what follows, goes with it.
+            const cut = chunk.text.lastIndexOf('\n\n');
+            const last = cut < 0 ? chunk.text : chunk.text.slice(cut + 2);
+            const before = cut < 0 ? '' : chunk.text.slice(0, cut);
+            if (/:\s*$/u.test(last) || (cut < 0 && chunk.text.length <= LEAD)) {
+              if (before) {
+                push([{ type: 'prose', markdown: before }]);
+              }
+              lead = [{ type: 'prose', markdown: last }];
+            } else {
+              push([{ type: 'prose', markdown: chunk.text }]);
+            }
+          }
+        }
+      } else if (block.type === 'example') {
+        if (lead.length > 0) {
+          push([]);
+        }
+        const title = block.label ? `**${block.label}**` : '';
+        if (title) {
+          lead = [{ type: 'prose', markdown: title }];
+        }
+        walk(block.blocks);
+      } else {
+        push([block], block.type === 'walkthrough' || block.type === 'algorithm');
+      }
+    }
+  };
+  walk(blocks);
+  if (lead.length > 0) {
+    push([]);
+  }
+  return pieces;
+}
+
+interface Chunk {
+  text: string;
+  /** A formula, a table or a code block: a card of its own, with what introduces it. */
+  visual: boolean;
+  wide: boolean;
+}
+
+/** The text of a block cut at its blank lines into runs of paragraphs and visual pieces, a code block or a display formula kept whole. */
+export function proseChunks(markdown: string): Chunk[] {
+  const parts: string[] = [];
+  let current: string[] = [];
+  let fence: string | null = null;
+  let display = false;
+  for (const line of markdown.split('\n')) {
+    const trimmed = line.trim();
+    if (fence === null && !display && trimmed === '') {
+      if (current.length > 0) {
+        parts.push(current.join('\n'));
+        current = [];
+      }
+      continue;
+    }
+    current.push(line);
+    const opening = /^(`{3,}|~{3,})/u.exec(trimmed);
+    if (fence !== null) {
+      if (trimmed.startsWith(fence)) {
+        fence = null;
+      }
+    } else if (opening) {
+      fence = opening[1];
+    } else if (trimmed.startsWith('$$') && !(trimmed.length > 2 && trimmed.endsWith('$$'))) {
+      display = !display;
+    } else if (display && trimmed.endsWith('$$')) {
+      display = false;
+    }
+  }
+  if (current.length > 0) {
+    parts.push(current.join('\n'));
+  }
+  const chunks: Chunk[] = [];
+  for (const part of parts) {
+    const head = part.trim();
+    const visual = head.startsWith('$$') || head.startsWith('|') || /^(`{3,}|~{3,})/u.test(head);
+    const columns = head.startsWith('|') ? (head.split('\n')[0].match(/\|/gu)?.length ?? 0) - 1 : 0;
+    const last = chunks[chunks.length - 1];
+    if (!visual && last && !last.visual && !/^#/u.test(head)) {
+      last.text = `${last.text}\n\n${part}`;
+    } else {
+      chunks.push({ text: part, visual, wide: columns > 5 });
+    }
+  }
+  return chunks;
+}
+
+/**
+ * The arrows from each card of a canvas to the next, in the plane's own coordinates: across the
+ * gap when the next card is beside it, down to its top when it starts a new row.
+ */
+export function flowArrows(plane: HTMLElement): { key: string; d: string }[] {
+  const origin = plane.getBoundingClientRect();
+  const cards = Array.from(plane.querySelectorAll<HTMLElement>(':scope > .canvas-piece')).map((card) => {
+    const rect = card.getBoundingClientRect();
+    return { left: rect.left - origin.left, right: rect.right - origin.left, top: rect.top - origin.top, bottom: rect.bottom - origin.top };
+  });
+  const arrows: { key: string; d: string }[] = [];
+  for (let index = 0; index + 1 < cards.length; index++) {
+    const from = cards[index];
+    const to = cards[index + 1];
+    let d: string;
+    if (to.left >= from.right - 1 && Math.abs(to.top - from.top) < 8) {
+      const y = from.top + 24;
+      d = `M ${from.right + 4} ${y} L ${to.left - 6} ${y}`;
+    } else {
+      const x1 = (from.left + from.right) / 2;
+      const x2 = (to.left + to.right) / 2;
+      const y1 = from.bottom + 4;
+      const y2 = to.top - 6;
+      const bend = Math.max(24, (y2 - y1) / 2);
+      d = `M ${x1} ${y1} C ${x1} ${y1 + bend}, ${x2} ${y2 - bend}, ${x2} ${y2}`;
+    }
+    arrows.push({ key: `${index}`, d });
+  }
+  return arrows;
+}

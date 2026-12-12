@@ -55,16 +55,21 @@ ou glisse deux doigts sur le pavé tactile, de côté : toute l'étape se dépla
 réglages proposent aussi **Tout l'écran** pour la largeur d'une étape : les grands tableaux tiennent alors
 en entier.
 
-Tu préfères voir toute la séance d'un coup ? Les réglages proposent deux autres présentations. Le contenu
-de la séance reste le même.
+Tu préfères voir le processus d'un coup d'œil ? Les réglages proposent deux canevas. Le contenu de la
+séance reste le même.
 
 | Réglage | Ce que tu vois |
 |---|---|
-| Présentation d'une séance : **Canevas** | toute la séance sur un plan, une colonne par partie et une carte par étape ; fais glisser le fond pour te déplacer |
-| Pas à pas : **En grille** | toutes les étapes d'un pas à pas côte à côte, pour suivre le processus d'un coup d'œil |
+| Présentation d'une étape : **En canevas** | l'explication de l'étape devient un plan : chaque morceau (un paragraphe, une formule, un tableau, un algorithme) est une carte, et des flèches les relient dans l'ordre de lecture |
+| Pas à pas : **En canevas** | toutes les étapes du pas à pas côte à côte, reliées par des flèches ; ce qui change d'une étape à l'autre dans les tableaux est éclairé |
+
+Dans un pas à pas, Boussole éclaire aussi les cases d'un tableau qui ont changé depuis l'étape d'avant.
+Un symbole du lexique, comme $OPT$, montre sa définition quand tu pointes dessus, même au milieu d'une
+formule.
 
 Une formule qui revient dans d'autres étapes reste écrite en entier dans chacune. Sous l'étape, **Formules
-qui reviennent** donne le numéro des autres étapes qui l'utilisent : un clic t'y emmène.
+qui reviennent** donne le numéro des autres étapes qui l'utilisent : un clic t'y emmène. Le bouton **Σ** de la barre ouvre la fiche de la séance : toutes ses formules, dans l'ordre,
+avec les étapes où elles servent.
 
 **« Où j'en suis, et combien il en reste ? »** C'est le rôle du :term[Tracé]{id=trace}, à gauche : une zone
 par partie (échauffement, notions, point de contrôle, entraînement) et un rond par étape. La poignée sur

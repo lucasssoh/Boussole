@@ -12,7 +12,7 @@ describe('ProseBlockComponent', () => {
     TestBed.configureTestingModule({
       imports: [ProseBlockComponent],
       providers: [
-        { provide: LearnFacade, useValue: { sessionBase: () => '' } },
+        { provide: LearnFacade, useValue: { lexicon: () => [], sessionBase: () => '' } },
         { provide: WebReferences, useValue: { preview: () => Promise.resolve(undefined) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
       ],
@@ -41,7 +41,7 @@ describe('ProseBlockComponent', () => {
     TestBed.configureTestingModule({
       imports: [ProseBlockComponent],
       providers: [
-        { provide: LearnFacade, useValue: { sessionBase: () => '' } },
+        { provide: LearnFacade, useValue: { lexicon: () => [], sessionBase: () => '' } },
         { provide: WebReferences, useValue: { preview: () => Promise.resolve(undefined) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
       ],
@@ -69,7 +69,7 @@ describe('ProseBlockComponent', () => {
     TestBed.configureTestingModule({
       imports: [ProseBlockComponent],
       providers: [
-        { provide: LearnFacade, useValue: { sessionBase: () => '', panel, sourcePath: (file: string) => file } },
+        { provide: LearnFacade, useValue: { lexicon: () => [], sessionBase: () => '', panel, sourcePath: (file: string) => file } },
         { provide: WebReferences, useValue: { preview: () => Promise.resolve(undefined) } },
         { provide: TranslocoService, useValue: { translate: (key: string) => key } },
       ],

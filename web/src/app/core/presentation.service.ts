@@ -1,13 +1,13 @@
 import { Injectable, effect, signal } from '@angular/core';
 import { storedValue, storeValue } from './local-preferences';
 
-/** A session shown one step at a time, or whole, on a canvas the learner moves around. */
+/** A step shown as written, or drawn as a canvas: each piece of its explanation a card, joined by arrows. */
 export type SessionLayout = 'steps' | 'canvas';
 export const SESSION_LAYOUTS: readonly SessionLayout[] = ['steps', 'canvas'];
 
-/** A step by step shown one stage at a time, or every stage at once, side by side. */
-export type WalkthroughLayout = 'one' | 'grid';
-export const WALKTHROUGH_LAYOUTS: readonly WalkthroughLayout[] = ['one', 'grid'];
+/** A step by step shown one stage at a time, or as a canvas: every stage at once, side by side, joined by arrows. */
+export type WalkthroughLayout = 'one' | 'canvas';
+export const WALKTHROUGH_LAYOUTS: readonly WalkthroughLayout[] = ['one', 'canvas'];
 
 /**
  * How a session is drawn, chosen in the settings and kept in this browser. Only the drawing
