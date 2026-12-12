@@ -8691,3 +8691,196 @@ details.cap-more[open] summary .icon-host {
     display: none;
   }
 }
+
+/* A step by step as a grid, in the settings: every stage at once, side by side, in reading order. */
+.walkthrough-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 0.8rem;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.walkthrough-grid > .walkthrough-stage {
+  border: 1px solid var(--walk-line);
+}
+
+/*
+ * The session on a canvas, in the settings: one column per part, one card per step, on a plane
+ * the learner drags by its empty background or scrolls; the current step framed.
+ */
+.session.canvas-mode {
+  --content-width: none;
+  padding-inline: 0.75rem;
+}
+
+.session-canvas {
+  height: calc(100vh - var(--below-bars) - 7.5rem);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background-color: color-mix(in srgb, var(--bg) 85%, transparent);
+  background-image: radial-gradient(color-mix(in srgb, var(--muted) 30%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  cursor: grab;
+  overscroll-behavior: contain;
+}
+
+.canvas-plane {
+  display: flex;
+  align-items: flex-start;
+  gap: 3rem;
+  width: max-content;
+  padding: 3.5rem 2.5rem 3rem;
+}
+
+.canvas-card[data-screen] {
+  scroll-margin-top: 4.5rem;
+}
+
+.canvas-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: min(44rem, 80vw);
+}
+
+.canvas-part {
+  margin: 0;
+  padding: 0 0.4rem;
+  font-size: 1.05rem;
+  color: var(--muted);
+}
+
+.canvas-card {
+  position: relative;
+  max-width: none;
+  margin: 0;
+  padding: 1.2rem 1.4rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: auto;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.canvas-card.current {
+  border-color: var(--subject, var(--walk-ink));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--subject, var(--walk-ink)) 35%, transparent);
+}
+
+.canvas-card.glow {
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--walk-ink) 55%, transparent);
+}
+
+.canvas-card.locked {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 4rem;
+  color: var(--muted);
+  border-style: dashed;
+  background: transparent;
+}
+
+.canvas-number {
+  position: absolute;
+  top: -0.75rem;
+  left: 1rem;
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--line);
+  color: var(--text, inherit);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.canvas-card.current .canvas-number {
+  background: var(--subject, var(--walk-ink));
+  color: var(--surface);
+}
+
+.canvas-wrap {
+  position: relative;
+}
+
+/* The zoom, over the top right corner of the canvas: never under the buttons of the step. */
+.canvas-tools {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.9rem;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.canvas-tools button {
+  min-width: 44px;
+  min-height: 40px;
+}
+
+.canvas-zoom {
+  min-width: 3.5rem;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.session.canvas-mode .screen-nav {
+  margin-top: 0;
+  padding-top: 0.5rem;
+}
+
+/* The display formulas that come back on other steps: each step still writes them, and links to the others. */
+.shared-formulas {
+  margin-top: 1.2rem;
+  padding: 0.6rem 0.9rem;
+  border-top: 1px dashed var(--line);
+  font-size: 0.9rem;
+}
+
+.shared-formulas h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.shared-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  padding: 0.2rem 0;
+}
+
+.shared-formula-text {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.shared-formula-also {
+  color: var(--muted);
+}
+
+button.shared-formula-step {
+  min-width: 2rem;
+  min-height: 2rem;
+  padding: 0 0.5rem;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}

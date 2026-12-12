@@ -31,17 +31,22 @@ import { sessionDocuments } from './session-documents';
 import { typingIn } from './arrow-keys';
 import { Zone, zoneMove, zoneOf } from './zones';
 import { ScreenPanDirective } from './screen-pan.directive';
+import { NgTemplateOutlet } from '@angular/common';
+import { PresentationService } from '../core/presentation.service';
+import { sharedFormulas } from './shared-formulas';
 import { SelectionPillsDirective } from '../shared/selection-pills.directive';
 
 /**
  * The session player: one screen at a time (the goal, then each explanation, example and
- * question, then the end), the plan of the session beside it, and the video or document opened.
+ * question, then the end), or, as the learner chooses in the settings, every step on a canvas
+ * they move around; the plan of the session beside it, and the video or document opened. A
+ * display formula that comes back on other steps links to them.
  * The screen is kept in the address, and in this browser for the next visit. A lesson ends when
  * the learner says so; a review or a mock exam is timed.
  */
 @Component({
   selector: 'app-session-page',
-  imports: [LoadingComponent, IconComponent, RichTextComponent, RouterLink, TranslocoPipe, BlockListComponent, SessionPathComponent, SidePanelComponent, StarsComponent, TrackLanguagesComponent, SelectionPillsDirective, ScreenPanDirective],
+  imports: [LoadingComponent, IconComponent, RichTextComponent, RouterLink, TranslocoPipe, BlockListComponent, SessionPathComponent, SidePanelComponent, StarsComponent, TrackLanguagesComponent, SelectionPillsDirective, ScreenPanDirective, NgTemplateOutlet],
   providers: [SessionRun],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -122,9 +127,66 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
               [title]="(trailFolded() ? 'session.unfoldTrail' : 'session.foldTrail') | transloco"
               (click)="trailFolded() ? showTrail() : foldTrail()"></button>
 
-      <main class="session" tabindex="-1" [attr.lang]="learn.course()?.lang" [appScreenPan]="index()">
+      <main class="session" tabindex="-1" [class.canvas-mode]="onCanvas()" [attr.lang]="learn.course()?.lang" [appScreenPan]="index()">
 
-        @for (shown of [screen()]; track index()) {
+        @if (onCanvas()) {
+          <!-- The whole session on a plane: one column per part, one card per step, in reading order. -->
+          <div class="canvas-wrap">
+          <div class="session-canvas" (pointerdown)="canvasDown($event)">
+            <div class="canvas-plane" [style.zoom]="zoom()">
+              @for (column of plan().parts; track $index; let part = $index) {
+                <section class="canvas-column">
+                  <h2 class="canvas-part"><app-rich-text [text]="columnTitle(part)" /></h2>
+                  @for (at of column.screens; track at) {
+                    @let card = plan().screens[at];
+                    @if (at <= gate()) {
+                      <article appSelectionPills [class]="'screen canvas-card screen-' + card.kind" [class.current]="at === index()"
+                               [class.glow]="at === glow()" [attr.data-screen]="at" (focusin)="pick(at)" (click)="pick(at)">
+                        <span class="canvas-number">{{ at + 1 }}</span>
+                        <app-block-list [blocks]="card.blocks" />
+                        <ng-container *ngTemplateOutlet="sharedLinks; context: { $implicit: at }" />
+                      </article>
+                    } @else {
+                      <div class="canvas-card locked" [attr.data-screen]="at">
+                        <span class="canvas-number">{{ at + 1 }}</span>
+                        <app-icon name="lock" /> {{ 'session.canvasLocked' | transloco }}
+                      </div>
+                    }
+                  }
+                </section>
+              }
+            </div>
+          </div>
+          <div class="canvas-tools" role="group" [attr.aria-label]="'session.canvasZoom' | transloco">
+            <button type="button" data-key="none" [disabled]="zoom() <= zooms[0]" (click)="zoomBy(-1)" [attr.aria-label]="'session.zoomOut' | transloco" [title]="'session.zoomOut' | transloco">−</button>
+            <span class="canvas-zoom">{{ zoomPercent() }} %</span>
+            <button type="button" data-key="none" [disabled]="zoom() >= zooms[zooms.length - 1]" (click)="zoomBy(1)" [attr.aria-label]="'session.zoomIn' | transloco" [title]="'session.zoomIn' | transloco">+</button>
+            <button type="button" data-key="none" (click)="showCurrent()">{{ 'session.canvasCurrent' | transloco }}</button>
+          </div>
+          </div>
+        }
+
+        <ng-template #sharedLinks let-at>
+          @if (shared().get(at); as links) {
+            <aside class="shared-formulas" [attr.aria-label]="'session.sharedTitle' | transloco">
+              <h3>{{ 'session.sharedTitle' | transloco }}</h3>
+              @for (link of links; track link.formula) {
+                <div class="shared-formula">
+                  <span class="shared-formula-text"><app-rich-text [text]="'$' + link.formula + '$'" /></span>
+                  <span class="shared-formula-also">{{ 'session.sharedAlso' | transloco }}</span>
+                  @for (other of link.elsewhere; track other) {
+                    <button type="button" class="shared-formula-step" data-key="none" [disabled]="other > gate()"
+                            [title]="'session.sharedGo' | transloco: { n: other + 1 }"
+                            (mouseenter)="glow.set(other)" (mouseleave)="glow.set(null)" (focus)="glow.set(other)" (blur)="glow.set(null)"
+                            (click)="$event.stopPropagation(); goTo(other)">{{ other + 1 }}</button>
+                  }
+                </div>
+              }
+            </aside>
+          }
+        </ng-template>
+
+        @for (shown of onCanvas() ? [] : [screen()]; track index()) {
         <article appSelectionPills [class]="'screen screen-' + shown.kind">
           @switch (shown.kind) {
             @case ('start') {
@@ -262,6 +324,7 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
                 <p class="frame warning">{{ 'timed.notStarted' | transloco }}</p>
               } @else {
                 <app-block-list [blocks]="shown.blocks" />
+                <ng-container *ngTemplateOutlet="sharedLinks; context: { $implicit: index() }" />
               }
             }
           }
@@ -330,6 +393,84 @@ export class SessionPageComponent {
     return Number.isInteger(wanted) ? Math.min(Math.max(wanted, 0), this.gate()) : 0;
   });
   protected readonly screen = computed<SessionScreen>(() => this.plan().screens[this.index()]);
+
+  private readonly presentation = inject(PresentationService);
+  /**
+   * The session on a canvas, when the learner chose so: every step it may reach, side by side,
+   * the current one framed. Its first and last screens, and a timed session, stay one at a time.
+   */
+  protected readonly onCanvas = computed(() => this.presentation.session() === 'canvas' && !this.timed()
+    && this.screen().kind !== 'start' && this.screen().kind !== 'end');
+  /** The display formulas that come back on other steps, per step, to jump there and compare. */
+  protected readonly shared = computed(() => sharedFormulas(this.plan().screens));
+  /** The step a link to it points at, lit on the canvas while the pointer or the focus is on the link. */
+  protected readonly glow = signal<number | null>(null);
+  /** Opened on the canvas, or the canvas just chosen: the current card comes into view. */
+  private readonly followCanvas = effect(() => {
+    if (this.onCanvas()) {
+      untracked(() => this.showCurrent());
+    }
+  });
+  protected readonly zooms = [0.5, 0.67, 0.8, 1, 1.15];
+  protected readonly zoom = signal(1);
+  protected readonly zoomPercent = computed(() => Math.round(this.zoom() * 100));
+
+  protected columnTitle(part: number): string {
+    const found = this.plan().parts[part]?.part;
+    if (!found) {
+      return '';
+    }
+    return found.kind === 'notion' ? (found.title ?? '') : this.transloco.translate(`part.${found.kind}`);
+  }
+
+  /** A card clicked or focused becomes the current step: the Trail, the Aside and the keys follow it. */
+  protected pick(at: number): void {
+    if (at !== this.index()) {
+      this.goTo(at, false);
+    }
+  }
+
+  protected zoomBy(by: number): void {
+    const at = this.zooms.indexOf(this.zoom());
+    this.zoom.set(this.zooms[Math.max(0, Math.min(this.zooms.length - 1, at + by))]);
+    this.showCurrent();
+  }
+
+  /** Brings the current card into view, in the middle of the canvas when it can. */
+  protected showCurrent(): void {
+    setTimeout(() => {
+      const card = document.querySelector<HTMLElement>(`.session-canvas [data-screen="${this.index()}"]`);
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      card?.scrollIntoView({ block: 'start', inline: 'center', behavior: reduce ? 'instant' : 'smooth' });
+    });
+  }
+
+  /** A hand on the empty canvas moves it, as in a drawing program; on a card, it selects text as usual. */
+  protected canvasDown(event: PointerEvent): void {
+    const view = event.currentTarget as HTMLElement;
+    const target = event.target as HTMLElement;
+    if (event.button !== 0 || target.closest('.canvas-card')) {
+      return;
+    }
+    event.preventDefault();
+    let x = event.clientX;
+    let y = event.clientY;
+    document.documentElement.classList.add('panning');
+    const move = (next: PointerEvent) => {
+      view.scrollBy(x - next.clientX, y - next.clientY);
+      x = next.clientX;
+      y = next.clientY;
+    };
+    const up = () => {
+      removeEventListener('pointermove', move);
+      removeEventListener('pointerup', up);
+      removeEventListener('pointercancel', up);
+      document.documentElement.classList.remove('panning');
+    };
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', up);
+    addEventListener('pointercancel', up);
+  }
   /** Everything the session cites, in the list the Documents button opens beside the text. */
   /** The landmarks of the track this session uses, and those the learner pinned in the track. */
   protected readonly landmarkCount = computed(() => (this.opened()?.landmarks.length ?? 0) + this.pinned.pinned().length);
@@ -577,11 +718,18 @@ export class SessionPageComponent {
     storeValue('trail', folded ? 'folded' : 'shown');
   }
 
-  protected goTo(index: number): void {
+  /** Shows a step; on the canvas, brings its card into view, unless the learner just clicked it. */
+  protected goTo(index: number, bringIntoView = true): void {
     if (index > this.gate()) {
       return;
     }
     void this.router.navigate([], { queryParams: { screen: index + 1 }, queryParamsHandling: 'merge', replaceUrl: true });
+    if (this.presentation.session() === 'canvas' && !this.timed()) {
+      if (bringIntoView) {
+        this.showCurrent();
+      }
+      return;
+    }
     scrollTo({ top: 0 });
   }
 

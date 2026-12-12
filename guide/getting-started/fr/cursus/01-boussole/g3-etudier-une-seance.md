@@ -55,6 +55,17 @@ ou glisse deux doigts sur le pavé tactile, de côté : toute l'étape se dépla
 réglages proposent aussi **Tout l'écran** pour la largeur d'une étape : les grands tableaux tiennent alors
 en entier.
 
+Tu préfères voir toute la séance d'un coup ? Les réglages proposent deux autres présentations. Le contenu
+de la séance reste le même.
+
+| Réglage | Ce que tu vois |
+|---|---|
+| Présentation d'une séance : **Canevas** | toute la séance sur un plan, une colonne par partie et une carte par étape ; fais glisser le fond pour te déplacer |
+| Pas à pas : **En grille** | toutes les étapes d'un pas à pas côte à côte, pour suivre le processus d'un coup d'œil |
+
+Une formule qui revient dans d'autres étapes reste écrite en entier dans chacune. Sous l'étape, **Formules
+qui reviennent** donne le numéro des autres étapes qui l'utilisent : un clic t'y emmène.
+
 **« Où j'en suis, et combien il en reste ? »** C'est le rôle du :term[Tracé]{id=trace}, à gauche : une zone
 par partie (échauffement, notions, point de contrôle, entraînement) et un rond par étape. La poignée sur
 son bord le replie quand tu veux toute la place, et le rouvre.

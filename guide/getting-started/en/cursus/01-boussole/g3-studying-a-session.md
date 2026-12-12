@@ -54,6 +54,17 @@ Something wider than the window? Hold the middle button of the mouse and drag, o
 with two fingers on a trackpad: the whole step moves. On a wide screen, the settings also offer
 **Whole screen** for the width of a step: long tables then fit whole.
 
+Rather see the whole session at once? The settings offer two other ways to show it. What the session
+says stays the same.
+
+| Setting | What you see |
+|---|---|
+| How a session shows: **Canvas** | the whole session on one plane, a column per part and a card per step; drag the background to move around |
+| Step by step: **As a grid** | every stage of a step by step side by side, to follow the process at a glance |
+
+A formula that comes back on other steps stays written in full on each. Below the step, **Formulas that
+come back** gives the number of the other steps that use it: a click takes you there.
+
 **"Where am I, and how much is left?"** That is what the :term[Trail]{id=trail} is for, on the left: a zone
 per part (warm-up, notions, checkpoint, practice) and a dot per step. The grip on
 its edge folds it away when you want all the room, and opens it again.
