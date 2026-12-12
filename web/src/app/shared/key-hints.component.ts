@@ -115,7 +115,9 @@ export class KeyHintsComponent {
     const walkthroughs = step ? inView(step) : [];
     this.focused = keepFocus(this.focused, walkthroughs);
     this.mark(walkthroughs);
-    const side = panel ? visibleTargets(panel) : step ? visibleTargets(step, this.focused) : [];
+    // What has scrolled under the bar of the step is hidden by it.
+    const under = bar ? bar.getBoundingClientRect().bottom : 0;
+    const side = panel ? visibleTargets(panel) : step ? visibleTargets(step, this.focused, under) : [];
     const targets = [...(bar ? visibleTargets(bar) : []), ...side];
     const labels = assignKeys(targets.map((target) => target.kind));
     const hints = targets.flatMap((target, index) => labels[index] === '' ? [] : [{

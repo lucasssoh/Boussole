@@ -2315,7 +2315,8 @@ a.session-card:active {
 
 .screen-bar {
   position: sticky;
-  top: var(--top-bar);
+  /* Its 6px of margin count once it sticks too: it stays where it was, it does not move when the page scrolls. */
+  top: calc(var(--top-bar) + 6px);
   z-index: 10;
   display: flex;
   flex-wrap: wrap;

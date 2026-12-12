@@ -199,9 +199,10 @@ export interface HintTarget {
  * The targets a learner can see and reach right now in `root`, in the order of the page. A control
  * of a role stays labelled while it waits (Next before the answer, dimmed): its key does not move.
  * Of the step by steps, only the one in focus (`focused`) shows its controls; each of the others
- * shows the key that brings the focus to it, on its title.
+ * shows the key that brings the focus to it, on its title. What has scrolled under the bars, above
+ * `top`, is out of sight: a control half under them has its key just below them.
  */
-export function visibleTargets(root: ParentNode, focused: Element | null = null): HintTarget[] {
+export function visibleTargets(root: ParentNode, focused: Element | null = null, top = 0): HintTarget[] {
   const found: HintTarget[] = [];
   for (const element of Array.from(root.querySelectorAll<HTMLElement>(HINT_TARGETS))) {
     // A control left out of the Tab order (the veil behind a panel) or out of the labels is no target.
@@ -223,7 +224,7 @@ export function visibleTargets(root: ParentNode, focused: Element | null = null)
     // A button of no size of its own is seen by what it holds.
     const anchor = (choice && element.labels?.[0]) || sized(element);
     const box = anchor.getBoundingClientRect();
-    if (box.width === 0 || box.height === 0 || box.bottom < 0 || box.right < 0 || box.top > innerHeight || box.left > innerWidth) {
+    if (box.width === 0 || box.height === 0 || box.bottom < top + 12 || box.right < 0 || box.top > innerHeight || box.left > innerWidth) {
       continue;
     }
     if (getComputedStyle(anchor).visibility === 'hidden') {
@@ -231,20 +232,20 @@ export function visibleTargets(root: ParentNode, focused: Element | null = null)
     }
     const probe = document.elementFromPoint(
       Math.min(Math.max(box.left + Math.min(box.width / 2, 12), 0), innerWidth - 1),
-      Math.min(Math.max(box.top + box.height / 2, 0), innerHeight - 1),
+      Math.min(Math.max(box.top + box.height / 2, top), innerHeight - 1),
     );
     if (probe && !(anchor.contains(probe) || probe.contains(anchor))) {
       continue;
     }
-    found.push({ element, kind, off, x: Math.max(box.left, 0), y: Math.max(box.top, 0) });
+    found.push({ element, kind, off, x: Math.max(box.left, 0), y: Math.max(box.top, top) });
   }
   for (const walkthrough of inView(root)) {
     const title = walkthrough.querySelector('.frame-title') ?? walkthrough;
     const box = title.getBoundingClientRect();
     const probe = document.elementFromPoint(Math.min(Math.max(box.left + 12, 0), innerWidth - 1), Math.min(Math.max(box.top + box.height / 2, 0), innerHeight - 1));
     // Under the Trail drawer or a panel, a step by step is out of reach.
-    if (walkthrough !== focused && box.bottom > 0 && box.top < innerHeight && (!probe || walkthrough.contains(probe))) {
-      found.push({ element: walkthrough, kind: { kind: 'focus' }, off: false, x: Math.max(box.left, 0), y: Math.max(box.top, 0) });
+    if (walkthrough !== focused && box.bottom > top + 12 && box.top < innerHeight && (!probe || walkthrough.contains(probe))) {
+      found.push({ element: walkthrough, kind: { kind: 'focus' }, off: false, x: Math.max(box.left, 0), y: Math.max(box.top, top) });
     }
   }
   return found;
