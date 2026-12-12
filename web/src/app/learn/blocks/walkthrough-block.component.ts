@@ -4,6 +4,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { BlockView, WalkthroughBlockView } from '../../core/api';
 import { PresentationService } from '../../core/presentation.service';
 import { markChanges } from './stage-changes';
+import { cardWidth } from '../step-canvas';
 import { IconComponent } from '../../shared/icon.component';
 import { RichTextComponent } from '../../shared/rich-text.component';
 
@@ -33,15 +34,18 @@ import { RichTextComponent } from '../../shared/rich-text.component';
         </div>
         <ol class="walkthrough-canvas" #row (pointerdown)="pan($event)">
           @for (shown of walkthrough().stages; track $index) {
-            @if ($index > 0) {
-              <li class="walkthrough-move" aria-hidden="true">
-                <span class="walkthrough-move-label"><app-rich-text [text]="stageTitle(shown.title, $index + 1)" /></span>
-                <svg class="walkthrough-move-arrow" viewBox="0 0 100 16" preserveAspectRatio="none"><path d="M0 8 H90" /><path d="M86 2 L98 8 L86 14" /></svg>
-              </li>
-            }
-            <li class="walkthrough-stage">
-              <h5 class="walkthrough-title"><span class="walkthrough-number">{{ $index + 1 }}</span> <app-rich-text [text]="stageTitle(shown.title, $index + 1)" /></h5>
-              <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: shownStages()[$index] }" />
+            <!-- A stage and the move that leads to it stay together when the row wraps. -->
+            <li class="walkthrough-step">
+              @if ($index > 0) {
+                <div class="walkthrough-move" aria-hidden="true">
+                  <span class="walkthrough-move-label"><app-rich-text [text]="stageTitle(shown.title, $index + 1)" /></span>
+                  <svg class="walkthrough-move-arrow" viewBox="0 0 100 16" preserveAspectRatio="none"><path d="M0 8 H90" /><path d="M86 2 L98 8 L86 14" /></svg>
+                </div>
+              }
+              <div class="walkthrough-stage" [style.width.rem]="stageWidths()[$index]">
+                <h5 class="walkthrough-title"><span class="walkthrough-number">{{ $index + 1 }}</span> <app-rich-text [text]="stageTitle(shown.title, $index + 1)" /></h5>
+                <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: shownStages()[$index] }" />
+              </div>
             </li>
           }
         </ol>
@@ -91,6 +95,8 @@ export class WalkthroughBlockComponent {
     const stages = this.walkthrough().stages.map((stage) => stageOrder(stage.blocks));
     return stages.map((blocks, index) => (index === 0 ? blocks : markChanges(stages[index - 1], blocks)));
   });
+  /** On the canvas, each stage as wide as what it says asks: a long one wider, a short one narrower. */
+  protected readonly stageWidths = computed(() => this.walkthrough().stages.map((stage) => cardWidth(stage.blocks)));
   protected readonly stage = computed(() => this.walkthrough().stages[Math.min(this.current(), this.walkthrough().stages.length - 1)]);
 
   protected stageOrder(blocks: BlockView[]): BlockView[] {
@@ -110,7 +116,7 @@ export class WalkthroughBlockComponent {
       return;
     }
     const middle = row.getBoundingClientRect().left + row.clientWidth / 2;
-    const stages = Array.from(row.querySelectorAll<HTMLElement>(':scope > .walkthrough-stage'));
+    const stages = Array.from(row.querySelectorAll<HTMLElement>(':scope > .walkthrough-step > .walkthrough-stage'));
     const centres = stages.map((stage) => {
       const box = stage.getBoundingClientRect();
       return box.left + box.width / 2;

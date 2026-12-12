@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BlockView } from '../core/api';
-import { canvasPieces, proseChunks } from './step-canvas';
+import { canvasPieces, cardWidth, proseChunks } from './step-canvas';
 
 const prose = (markdown: string): BlockView => ({ type: 'prose', markdown });
 
@@ -26,5 +26,13 @@ describe('proseChunks', () => {
   it('keeps a display formula with a blank line inside whole, and merges paragraphs', () => {
     const chunks = proseChunks('Un.\n\nDeux.\n\n$$\na\n\nb\n$$');
     expect(chunks.map((chunk) => [chunk.text, chunk.visual])).toEqual([['Un.\n\nDeux.', false], ['$$\na\n\nb\n$$', true]]);
+  });
+});
+
+describe('cardWidth', () => {
+  it('widens a card that says much, and keeps a short one narrow, within bounds', () => {
+    expect(cardWidth([prose('court')])).toBe(22);
+    expect(cardWidth([prose('x'.repeat(1500))])).toBe(33);
+    expect(cardWidth([prose('x'.repeat(9000))])).toBe(48);
   });
 });

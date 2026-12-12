@@ -8708,10 +8708,18 @@ details.cap-more[open] summary .icon-host {
   list-style: none;
 }
 
-.walkthrough-canvas > .walkthrough-stage {
+.walkthrough-step {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+
+.walkthrough-step > .walkthrough-stage {
   position: relative;
   flex: none;
   width: min(26rem, 80vw);
+  max-width: 92vw;
   cursor: auto;
   border: 1px solid var(--walk-line);
 }
@@ -8757,7 +8765,7 @@ details.cap-more[open] summary .icon-host {
 }
 
 /* On the canvas, no frame around a frame: the step by step and the algorithm spread over the whole row. */
-.canvas-piece.wide {
+.canvas-piece.spread {
   padding: 0;
   border: 0;
   background: none;
@@ -8770,20 +8778,112 @@ details.cap-more[open] summary .icon-host {
   background: none;
 }
 
-.canvas-mode .canvas-piece.wide > .canvas-number {
+.canvas-mode .canvas-piece.spread > .canvas-number {
   top: -0.9rem;
   left: 0;
 }
 
-.step-canvas {
+/* The board: a framed window on the plane of the step, as tall as the room between the bars and the buttons. */
+.step-board {
   position: relative;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
-  align-items: start;
-  gap: 3rem 3.5rem;
-  /* Room on both sides: no card stuck to the edge, and one alone in its row stands in the middle. */
-  padding: 1rem clamp(1rem, 4vw, 4rem) 0.5rem;
-  justify-content: center;
+  height: calc(100vh - var(--below-bars) - 7.5rem);
+  min-height: 24rem;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background-color: color-mix(in srgb, var(--bg) 70%, transparent);
+  background-image: radial-gradient(color-mix(in srgb, var(--muted) 35%, transparent) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+  cursor: grab;
+  touch-action: none;
+}
+
+/* The plane: every piece of the step in one row, read from left to right, at its natural size. */
+/*
+ * The plane: every piece of the step in rows read from left to right, as wide as the board, so
+ * that zoomed out the whole step shows at once; a step by step wraps its stages in rows too.
+ */
+.step-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 4rem 4rem;
+  width: max(calc(100% - 4rem), 150rem);
+  transform-origin: 0 0;
+}
+
+.step-canvas > .canvas-piece {
+  width: 26rem;
+  cursor: auto;
+}
+
+.step-canvas > .canvas-piece.spread {
+  flex-basis: 100%;
+  width: auto;
+}
+
+.step-board .walkthrough-canvas {
+  flex-wrap: wrap;
+  row-gap: 3rem;
+}
+
+/* On the board, a step by step is part of the plane: its stages continue the row, no frame, no scroll of its own. */
+.step-board .walkthrough-canvas {
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  cursor: inherit;
+}
+
+.step-board .walkthrough-canvas-nav {
+  display: none;
+}
+
+.board-hint {
+  position: absolute;
+  left: 0.9rem;
+  bottom: 0.9rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+
+.board-tools {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  cursor: auto;
+}
+
+.board-tools button {
+  min-width: 44px;
+  min-height: 40px;
+}
+
+.board-zoom {
+  min-width: 3.5rem;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  color: var(--muted);
 }
 
 .canvas-piece {
@@ -8796,7 +8896,7 @@ details.cap-more[open] summary .icon-host {
   background: var(--surface);
 }
 
-.canvas-piece.wide {
+.canvas-piece.spread {
   grid-column: 1 / -1;
 }
 
@@ -8992,4 +9092,32 @@ button.shared-formula-step.current {
 
 .panning .walkthrough-canvas .walkthrough-stage {
   user-select: none;
+}
+
+/*
+ * The edge of a canvas, as in a drawing program: a framed plane with a dotted ground, so that the
+ * learner sees where it starts and where it stops. The step by step spans the whole width of the step.
+ */
+.walkthrough-canvas {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background-color: color-mix(in srgb, var(--bg) 70%, transparent);
+  background-image: radial-gradient(color-mix(in srgb, var(--muted) 35%, transparent) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+  background-attachment: local;
+}
+
+.walkthrough-canvas {
+  margin-top: 0.5rem;
+  padding-top: 1.4rem;
+  padding-bottom: 1.4rem;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--walk-line) 30%, transparent);
+}
+
+
+.walkthrough-canvas-nav {
+  padding: 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
 }

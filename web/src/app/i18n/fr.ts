@@ -60,6 +60,12 @@ export const FR: Translations = {
     chapters: 'Tous les chapitres',
   },
   session: {
+    boardHint: 'Fais glisser pour te déplacer · Ctrl + molette pour zoomer',
+    boardZoom: 'Zoom du canevas',
+    boardFit: 'Tout voir',
+    boardReset: 'Recentrer',
+    zoomIn: 'Zoomer',
+    zoomOut: 'Dézoomer',
     sheetButton: 'Fiche de la séance : {{ count }} formules',
     sheetTitle: 'Fiche de la séance',
     sheetSteps: 'étapes',

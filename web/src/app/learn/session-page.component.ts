@@ -34,7 +34,7 @@ import { ScreenPanDirective } from './screen-pan.directive';
 import { NgTemplateOutlet } from '@angular/common';
 import { PresentationService } from '../core/presentation.service';
 import { displayFormulas, sharedFormulas } from './shared-formulas';
-import { canvasPieces, flowArrows } from './step-canvas';
+import { canvasPieces, cardWidth, flowArrows } from './step-canvas';
 import { SelectionPillsDirective } from '../shared/selection-pills.directive';
 
 /**
@@ -294,24 +294,34 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
                 <p class="frame warning">{{ 'timed.notStarted' | transloco }}</p>
               } @else {
                 @if (onCanvas()) {
-                  <!-- The step drawn as a plane: each piece a card, arrows in reading order. -->
-                  <div class="step-canvas" #plane>
-                    <svg class="canvas-links" aria-hidden="true">
-                      <defs>
-                        <marker id="canvas-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                          <path d="M0 0 L10 5 L0 10 z" />
-                        </marker>
-                      </defs>
-                      @for (link of canvasLinks(); track link.key) {
-                        <path [attr.d]="link.d" marker-end="url(#canvas-arrow)" />
+                  <!-- The step drawn on a board: one plane, framed, moved by hand and zoomed; each piece a card, arrows in reading order. -->
+                  <div class="step-board" (pointerdown)="boardDown($event)" (wheel)="boardWheel($event)">
+                    <div class="step-canvas" #plane [style.transform]="boardTransform()">
+                      <svg class="canvas-links" aria-hidden="true">
+                        <defs>
+                          <marker id="canvas-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                            <path d="M0 0 L10 5 L0 10 z" />
+                          </marker>
+                        </defs>
+                        @for (link of canvasLinks(); track link.key) {
+                          <path [attr.d]="link.d" marker-end="url(#canvas-arrow)" />
+                        }
+                      </svg>
+                      @for (piece of pieces(); track $index) {
+                        <div class="canvas-piece" [class.spread]="piece.wide" [style.width.rem]="piece.wide ? null : pieceWidth(piece.blocks)" [attr.data-piece]="$index">
+                          <span class="canvas-number" aria-hidden="true">{{ $index + 1 }}</span>
+                          <app-block-list [blocks]="piece.blocks" />
+                        </div>
                       }
-                    </svg>
-                    @for (piece of pieces(); track $index) {
-                      <div class="canvas-piece" [class.wide]="piece.wide" [attr.data-piece]="$index">
-                        <span class="canvas-number" aria-hidden="true">{{ $index + 1 }}</span>
-                        <app-block-list [blocks]="piece.blocks" />
-                      </div>
-                    }
+                    </div>
+                    <p class="board-hint">{{ 'session.boardHint' | transloco }}</p>
+                    <div class="board-tools" role="group" [attr.aria-label]="'session.boardZoom' | transloco">
+                      <button type="button" data-key="none" (click)="zoomBoard(1 / 1.2)" [attr.aria-label]="'session.zoomOut' | transloco" [title]="'session.zoomOut' | transloco">−</button>
+                      <span class="board-zoom">{{ zoomPercent() }} %</span>
+                      <button type="button" data-key="none" (click)="zoomBoard(1.2)" [attr.aria-label]="'session.zoomIn' | transloco" [title]="'session.zoomIn' | transloco">+</button>
+                      <button type="button" data-key="none" (click)="fitBoard()">{{ 'session.boardFit' | transloco }}</button>
+                      <button type="button" data-key="none" (click)="resetBoard()">{{ 'session.boardReset' | transloco }}</button>
+                    </div>
                   </div>
                 } @else {
                   <app-block-list [blocks]="shown.blocks" />
@@ -437,6 +447,93 @@ export class SessionPageComponent {
     return [...found.values()];
   });
   protected readonly sheetOpen = signal(false);
+  /** Where the board's plane is, and how large: moved by hand, zoomed by the buttons or Ctrl and the wheel. */
+  protected readonly board = signal({ x: 32, y: 32, zoom: 1 });
+  protected readonly boardTransform = computed(() => `translate(${this.board().x}px, ${this.board().y}px) scale(${this.board().zoom})`);
+  protected readonly zoomPercent = computed(() => Math.round(this.board().zoom * 100));
+  /** A new step starts in the top left corner, at its natural size. */
+  private readonly resetOnStep = effect(() => {
+    this.index();
+    untracked(() => this.resetBoard());
+  });
+
+  protected pieceWidth(blocks: BlockView[]): number {
+    return cardWidth(blocks, 20, 44);
+  }
+
+  protected resetBoard(): void {
+    this.board.set({ x: 32, y: 32, zoom: 1 });
+  }
+
+  /** The whole step in view: the plane shrunk to the board, never enlarged. */
+  protected fitBoard(): void {
+    const plane = this.plane()?.nativeElement;
+    const view = plane?.parentElement;
+    if (!plane || !view) {
+      return;
+    }
+    const zoom = Math.min(1, (view.clientWidth - 48) / plane.offsetWidth, (view.clientHeight - 48) / plane.offsetHeight);
+    this.board.set({ x: 24, y: 24, zoom: Math.max(0.2, zoom) });
+  }
+
+  protected zoomBoard(by: number, around?: { x: number; y: number }): void {
+    const view = this.plane()?.nativeElement.parentElement;
+    const { x, y, zoom } = this.board();
+    const next = Math.max(0.2, Math.min(2.5, zoom * by));
+    const box = view?.getBoundingClientRect();
+    const px = around && box ? around.x - box.left : (view?.clientWidth ?? 0) / 2;
+    const py = around && box ? around.y - box.top : (view?.clientHeight ?? 0) / 2;
+    // The point under the pointer (or the middle of the board) stays where it is.
+    this.board.set({ x: px - ((px - x) * next) / zoom, y: py - ((py - y) * next) / zoom, zoom: next });
+  }
+
+  /** The wheel moves the plane, as a trackpad does; with Ctrl, it zooms around the pointer. */
+  protected boardWheel(event: WheelEvent): void {
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.ctrlKey || event.metaKey) {
+      this.zoomBoard(event.deltaY < 0 ? 1.1 : 1 / 1.1, { x: event.clientX, y: event.clientY });
+      return;
+    }
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
+    const dx = (event.shiftKey && event.deltaX === 0 ? event.deltaY : event.deltaX) * unit;
+    const dy = (event.shiftKey && event.deltaX === 0 ? 0 : event.deltaY) * unit;
+    this.board.update((board) => ({ ...board, x: board.x - dx, y: board.y - dy }));
+  }
+
+  /** A hand anywhere on the board moves the plane, but on a field, a button or a link; a click that does not move stays a click. */
+  protected boardDown(event: PointerEvent): void {
+    if (event.button !== 0 || (event.target as HTMLElement).closest('input, textarea, select, button, a, [contenteditable], .board-tools')) {
+      return;
+    }
+    const start = { x: event.clientX, y: event.clientY };
+    let last = start;
+    let moving = false;
+    const follow = (next: PointerEvent) => {
+      if (!moving && Math.hypot(next.clientX - start.x, next.clientY - start.y) < 6) {
+        return;
+      }
+      if (!moving) {
+        moving = true;
+        document.documentElement.classList.add('panning');
+        getSelection()?.removeAllRanges();
+      }
+      const dx = next.clientX - last.x;
+      const dy = next.clientY - last.y;
+      last = { x: next.clientX, y: next.clientY };
+      this.board.update((board) => ({ ...board, x: board.x + dx, y: board.y + dy }));
+    };
+    const stop = () => {
+      removeEventListener('pointermove', follow);
+      removeEventListener('pointerup', stop);
+      removeEventListener('pointercancel', stop);
+      document.documentElement.classList.remove('panning');
+    };
+    addEventListener('pointermove', follow);
+    addEventListener('pointerup', stop);
+    addEventListener('pointercancel', stop);
+  }
+
   /** The arrows of the canvas, from each piece to the next. */
   protected readonly canvasLinks = signal<{ key: string; d: string }[]>([]);
   private readonly plane = viewChild<ElementRef<HTMLElement>>('plane');
@@ -448,7 +545,7 @@ export class SessionPageComponent {
       this.canvasLinks.set([]);
       return;
     }
-    const observer = new ResizeObserver(() => this.canvasLinks.set(flowArrows(plane)));
+    const observer = new ResizeObserver(() => this.canvasLinks.set(flowArrows(plane, untracked(() => this.board().zoom))));
     observer.observe(plane);
     onCleanup(() => observer.disconnect());
   });

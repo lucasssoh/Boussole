@@ -123,13 +123,14 @@ export function proseChunks(markdown: string): Chunk[] {
 
 /**
  * The arrows from each card of a canvas to the next, in the plane's own coordinates: across the
- * gap when the next card is beside it, down to its top when it starts a new row.
+ * gap when the next card is beside it, down to its top when it starts a new row. The plane may be
+ * zoomed: its own coordinates are those before the zoom.
  */
-export function flowArrows(plane: HTMLElement): { key: string; d: string }[] {
+export function flowArrows(plane: HTMLElement, zoom = 1): { key: string; d: string }[] {
   const origin = plane.getBoundingClientRect();
   const cards = Array.from(plane.querySelectorAll<HTMLElement>(':scope > .canvas-piece')).map((card) => {
     const rect = card.getBoundingClientRect();
-    return { left: rect.left - origin.left, right: rect.right - origin.left, top: rect.top - origin.top, bottom: rect.bottom - origin.top };
+    return { left: (rect.left - origin.left) / zoom, right: (rect.right - origin.left) / zoom, top: (rect.top - origin.top) / zoom, bottom: (rect.bottom - origin.top) / zoom };
   });
   const arrows: { key: string; d: string }[] = [];
   for (let index = 0; index + 1 < cards.length; index++) {
@@ -150,4 +151,26 @@ export function flowArrows(plane: HTMLElement): { key: string; d: string }[] {
     arrows.push({ key: `${index}`, d });
   }
   return arrows;
+}
+
+/**
+ * How wide a card of a canvas is, in rem, from how much it says: a long stage grows wider rather
+ * than taller, a short one stays narrow, so that the cards of a row end at about the same height.
+ */
+export function cardWidth(blocks: readonly BlockView[], narrowest = 22, widest = 48): number {
+  const length = blocks.reduce((sum, block) => sum + textLength(block), 0);
+  return Math.round(Math.max(narrowest, Math.min(widest, length / 45)));
+}
+
+function textLength(block: BlockView): number {
+  if (block.type === 'prose') {
+    return block.markdown.length;
+  }
+  if (block.type === 'walkthrough') {
+    return block.stages.reduce((sum, stage) => sum + stage.blocks.reduce((inner, child) => inner + textLength(child), 0), 0);
+  }
+  if ('blocks' in block && Array.isArray(block.blocks)) {
+    return (block.blocks as BlockView[]).reduce((sum, child) => sum + textLength(child), 0);
+  }
+  return 600;
 }

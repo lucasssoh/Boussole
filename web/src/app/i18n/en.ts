@@ -58,6 +58,12 @@ export const EN = {
     chapters: 'All the chapters',
   },
   session: {
+    boardHint: 'Drag to move around · Ctrl + wheel to zoom',
+    boardZoom: 'Zoom of the canvas',
+    boardFit: 'See all',
+    boardReset: 'Back to start',
+    zoomIn: 'Zoom in',
+    zoomOut: 'Zoom out',
     sheetButton: 'Sheet of the session: {{ count }} formulas',
     sheetTitle: 'Sheet of the session',
     sheetSteps: 'steps',
