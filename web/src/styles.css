@@ -9220,10 +9220,19 @@ button.shared-formula-step.current {
   align-items: flex-end;
 }
 
+/*
+ * The arrow of a turn stands a few rem inside the edge the two stages share (the left one, or the
+ * right one on a row read backwards), so it always leaves the stage above and reaches the one
+ * below; the move is written on the inner side.
+ */
 .walkthrough-step.turn > .walkthrough-move {
-  padding-inline: 1.5rem;
+  flex-direction: row-reverse;
+  padding-inline: 5rem 0;
+  text-align: left;
 }
 
 .walkthrough-step.turn-right > .walkthrough-move {
-  flex-direction: row-reverse;
+  flex-direction: row;
+  padding-inline: 0 5rem;
+  text-align: right;
 }
