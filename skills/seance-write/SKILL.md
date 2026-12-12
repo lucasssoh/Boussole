@@ -191,8 +191,10 @@ session should be split, and propose how.
   pivot par le pivot », « On barre la colonne de $y$ »), never numbering it (Boussole numbers the
   stages: no « ② », « 2. » or « Pas 2 : »), down to the state after. Inside a stage:
   - the state it leads to, whole (the full table, not only the cells that changed); a `graph`
-    is shown first in the stage, above the sentences, wherever you write it, and keeps the
-    places of the first graph of the walkthrough: put every node in that first graph;
+    or a `plane` is shown first in the stage, above the sentences, wherever you write it, and a
+    graph keeps the places of the first graph of the walkthrough: put every node in that first
+    graph; a table is shown last, below the sentences, wherever you write it, so write the
+    sentences so that they lead to it (« En vert, les états gardés : »);
   - what changed, coloured with `:mark`: `as=pivot` for the pivot, `as=out` for what leaves or
     is struck out (each cell of a removed column or row), `as=in` for what enters or is new,
     `as=focus` for where to look (the column of the ratios, the cell read);

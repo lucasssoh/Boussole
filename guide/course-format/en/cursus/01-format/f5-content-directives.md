@@ -555,8 +555,9 @@ To show what changes, colour it with `:mark`, most often in a cell of a table:
 ~~~
 
 One `:::stage` per move, never two moves at once, and the whole state each time: the full table,
-not only the cells that change. A graph of the stage is always shown first, above its sentences,
-wherever it is written, and its nodes stay where the first graph put them. Here is what the learner sees:
+not only the cells that change. A graph or a plane of the stage is always shown first, above its
+sentences, wherever it is written, and the nodes of a graph stay where the first graph put them.
+A table is always shown last, below the sentences: you read the move, then check it in the cells. Here is what the learner sees:
 
 ::::walkthrough[Recording a change with git]
 :::stage[The file is changed]

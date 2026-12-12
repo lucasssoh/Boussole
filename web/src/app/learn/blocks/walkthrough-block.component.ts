@@ -10,8 +10,9 @@ import { RichTextComponent } from '../../shared/rich-text.component';
  * its title, and a rail of points beside it, one per stage. Every stage stays one click away, so
  * the learner can go back to the state before a move and compare. The blocks of a stage are drawn by the template
  * the block list hands over, which keeps this component out of an import cycle with it. A stage
- * shows its figures first, above the sentences that explain them: the learner looks at the state,
- * then reads the move.
+ * shows its graphs and planes first, above the sentences that explain them: the learner looks at
+ * the drawing, then reads the move. Its tables come last, below the sentences: the learner reads
+ * the move, then checks it in the cells.
  */
 @Component({
   selector: 'app-walkthrough-block',
@@ -43,7 +44,7 @@ import { RichTextComponent } from '../../shared/rich-text.component';
         @if (stage(); as shown) {
           <div class="walkthrough-stage" aria-live="polite">
             <h5 class="walkthrough-title"><span class="walkthrough-number">{{ current() + 1 }}</span> <app-rich-text [text]="stageTitle(shown.title, current() + 1)" /></h5>
-            <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: figuresFirst(shown.blocks) }" />
+            <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: stageOrder(shown.blocks) }" />
           </div>
         }
       </div>
@@ -57,8 +58,8 @@ export class WalkthroughBlockComponent {
   protected readonly current = signal(0);
   protected readonly stage = computed(() => this.walkthrough().stages[Math.min(this.current(), this.walkthrough().stages.length - 1)]);
 
-  protected figuresFirst(blocks: BlockView[]): BlockView[] {
-    return figuresFirst(blocks);
+  protected stageOrder(blocks: BlockView[]): BlockView[] {
+    return stageOrder(blocks);
   }
 
   protected stageTitle(title: string, number: number): string {
@@ -96,8 +97,61 @@ export function stageTitle(title: string, number: number): string {
   return trimmed === '' ? title : trimmed.charAt(0).toLocaleUpperCase() + trimmed.slice(1);
 }
 
-/** The figures of a stage, in their order, then its other blocks, in theirs. */
-export function figuresFirst(blocks: BlockView[]): BlockView[] {
+/**
+ * The blocks of a stage in the order the learner reads them: its graphs and planes, then its
+ * sentences, then its tables, each in the order written. A table is taken out of the text around
+ * it (its rows, outside a code block or a display formula); the rest of the text stays in place.
+ */
+export function stageOrder(blocks: BlockView[]): BlockView[] {
   const figure = (block: BlockView) => block.type === 'graph' || block.type === 'plane';
-  return [...blocks.filter(figure), ...blocks.filter((block) => !figure(block))];
+  const rest: BlockView[] = [];
+  const tables: BlockView[] = [];
+  for (const block of blocks.filter((block) => !figure(block))) {
+    if (block.type !== 'prose') {
+      rest.push(block);
+      continue;
+    }
+    const split = splitTables(block.markdown);
+    if (split.text.trim() !== '') {
+      rest.push(split.tables.length === 0 ? block : { type: 'prose', markdown: split.text });
+    }
+    tables.push(...split.tables.map((markdown): BlockView => ({ type: 'prose', markdown })));
+  }
+  return [...blocks.filter(figure), ...rest, ...tables];
+}
+
+/** The tables of a text, each as its own text, and what is left once they are taken out. */
+export function splitTables(markdown: string): { text: string; tables: string[] } {
+  const text: string[] = [];
+  const tables: string[] = [];
+  let table: string[] = [];
+  let fence: string | null = null;
+  let display = false;
+  const closeTable = () => {
+    if (table.length > 0) {
+      tables.push(table.join('\n'));
+      table = [];
+    }
+  };
+  for (const line of markdown.split('\n')) {
+    const trimmed = line.trim();
+    if (fence === null && !display && trimmed.startsWith('|')) {
+      table.push(line);
+      continue;
+    }
+    closeTable();
+    text.push(line);
+    const opening = /^(`{3,}|~{3,})/.exec(trimmed);
+    if (fence !== null) {
+      if (trimmed.startsWith(fence)) {
+        fence = null;
+      }
+    } else if (opening) {
+      fence = opening[1];
+    } else if ((trimmed.match(/\$\$/g) ?? []).length % 2 === 1) {
+      display = !display;
+    }
+  }
+  closeTable();
+  return { text: text.join('\n').replace(/\n{3,}/g, '\n\n').trim(), tables };
 }

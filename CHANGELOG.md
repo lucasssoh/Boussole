@@ -15,6 +15,7 @@ minor release may break things and says so.
 - **Roles in code:** a code block can give each part of a program a colour of its own, as in a design pattern: ` ```java {roles="Contexte=Porte; État=Etat; État concret=Ouverte, Fermee"} `. Every name a role lists takes its colour in the code, a legend above the code names the roles, and `:role[Etat]` names one in its colour in the text. The colours stay when the track shows its code in black and white. The validator reports `roles` it cannot read (`F053`) and a listed name found nowhere (`F054`); the track *Writing a track by hand* teaches it.
 
 ### Changed
+- **Step by step, the table last:** in each stage, a table now comes below the sentences that explain the move: you read the move, then check it in the cells. Graphs and planes stay above the sentences.
 - **A panel as wide as you need:** drag the grip on the left edge of the right panel (documents, landmarks, the Aside) to widen or narrow it; the arrows do it too once the grip has the focus, and a double click gives back its usual width. Boussole keeps the width in this browser, and the step always keeps room enough beside it.
 - **The Aside as a bubble:** the Aside floats beside the step, away from the edges of the window, with rounded corners and no line. Your question goes on one line, with *Step by step* and the send button beside it; the button stays grey while the field is empty. The model that answers shows in a short name under the field, its full name on hover. On a phone, the bubble comes up from below.
 - **Asking the Aside:** when you send a question, it rises to the top of the conversation and the answer starts just below it, its first lines in view however long it gets.
@@ -50,6 +51,7 @@ minor release may break things and says so.
 - **Maths in every title:** the caption of a graph, a video, a document, a web page or a project, and the title of the side panel, now show their maths like the titles of examples and algorithms already did; a `]` inside the maths of a title (`$[0, 1]$`) no longer cuts it short. Agents are now told to write maths in a title between dollars, never `a^n` left bare.
 
 ### Changed
+- **Step by step, the table last:** in each stage, a table now comes below the sentences that explain the move: you read the move, then check it in the cells. Graphs and planes stay above the sentences.
 - **A chapter waits only for what it needs:** in guided mode, a chapter now opens as soon as one of its first sessions has its prerequisites finished, no longer once the whole chapter before is finished: a review or a side branch left for later no longer closes the rest of the track. The map still draws the chapters in the order their sessions need.
 - **Numbers on the map:** each session of the map of a track shows its number in the track before its title, and each chapter the numbers of its sessions (*1–7*), to find a session from a list or a file at a glance.
 - **The loading compass:** while a page loads, the compass now turns in the middle of the screen, and in the middle of the side panel when a document opens there.
@@ -64,6 +66,7 @@ minor release may break things and says so.
 - **A session from the keyboard:** in a step, every button, link, choice and answer field shows its key; type it to press the button, open the list or write in the field, and go through a session without the mouse. The keys never change from one step to the next: **N** Next and **Shift N** Previous, **C** Check, **U** a nudge, **A** After and **Shift A** Before in a step by step (with several on a step, **W** frames the next one, and its keys stay the same), **D** the documents, **M** the landmarks, **R** Replay, **T** back to the track, and **1**, **2**, **3**… the choices, gaps and lists of a question in order. As in vim, **J** and **K** scroll down and up, the side panel when it is open, and **H** and **L** move the step left and right; held down, they keep going. The header and the Trail have none. While you type an answer, the keys go to your answer; **Esc** leaves the field. *Keys on buttons*, in the settings, hides them; **F** then shows them once.
 
 ### Changed
+- **Step by step, the table last:** in each stage, a table now comes below the sentences that explain the move: you read the move, then check it in the cells. Graphs and planes stay above the sentences.
 - **Calmer frames in a session:** reminders, nudges, notes, tips, warnings, landmarks and algorithms sit on a ground of their colour, without a line around them, and their kind is a small word in colour instead of capitals; *Beyond the course* keeps a fine dashed edge, and the step by step keeps its frame.
 - **Calmer examples:** an example now sits on a ground of its colour, barely tinted, without a line around it, and an algorithm in it on a light ground of its own instead of a second frame; the titles of examples and algorithms read as a sentence, the kind small and in colour, the title in bold, no longer in capitals; the comments of an algorithm make a column just after the code; a document cited in a sentence is a dotted link of the text's size, no longer a button; a table in an example stands in its middle.
 - **One number per stage:** in a step by step, a stage whose title began with its own number (« ② », « 2. », « Pas 2 : ») no longer shows it twice: Boussole keeps the number beside the title and leaves out the one written in it. Agents now write stage titles without a number.
@@ -84,6 +87,7 @@ minor release may break things and says so.
 ## 0.8.1 (November 29 2026)
 
 ### Changed
+- **Step by step, the table last:** in each stage, a table now comes below the sentences that explain the move: you read the move, then check it in the cells. Graphs and planes stay above the sentences.
 - **A wrong answer, calmer:** a wrong choice is now only edged in red, its explanation in plain text, and the correction under the question sits on a plain ground with a red edge, under the heading *What to do*. Your eye goes to the right choice, in green, and to what you had to do, rather than to a block of red.
 
 ## 0.8.0 (November 29 2026)
@@ -158,6 +162,7 @@ minor release may break things and says so.
 - **Stars:** each answer now shows up to 3 stars for how much of it was right: in the correction, under its step on the Trail, in the wrap-up and on each session card. A question met before (a warmup, a quick review) shows blue stars that do not count in the total; a free exercise shows your own estimate, outlined.
 
 ### Changed
+- **Step by step, the table last:** in each stage, a table now comes below the sentences that explain the move: you read the move, then check it in the cells. Graphs and planes stay above the sentences.
 - **The Trail:** a partly right answer is now a full grey dot, between the green of a right answer and the red of a wrong one.
 - **A lighter page:** the background is now the same white as the top bar, with no line between them.
 - **Achievements:** each one is now a figure of its own, a real photo in the metal of its level: bronze, silver, gold, sapphire, then amethyst; an achievement of a single level is in emerald. The last level glows, and the achievements still to reach show in grey on your profile. Hover an achievement to see what it asks and how far you are.
@@ -198,6 +203,7 @@ minor release may break things and says so.
 - **I have finished this session** no longer comes back on a session you have already finished: its last step says you have.
 
 ### Changed
+- **Step by step, the table last:** in each stage, a table now comes below the sentences that explain the move: you read the move, then check it in the cells. Graphs and planes stay above the sentences.
 - **Licence of the contents:** the built-in tracks, the playbooks, the course format and the research notes are shared under CC BY-NC-SA 4.0; the software keeps its licence.
 - **Your tier, at the top right,** shows your points and the next mark (`180 / 240`) rather than the bounds of the division (`0 → 240`).
 - **Tables** take the width they need, beyond the column of text when the screen has room, centred, and never cut a formula in two; only a screen too narrow for them scrolls them.

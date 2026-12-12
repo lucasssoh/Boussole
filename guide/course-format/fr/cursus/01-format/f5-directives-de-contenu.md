@@ -560,9 +560,10 @@ Pour montrer ce qui change, colore-le avec `:mark`, le plus souvent dans une cas
 ~~~
 
 Un `:::stage` par geste, jamais deux gestes d'un coup, et l'état entier à chaque fois : le
-tableau complet, pas seulement les cases qui changent. Un graphe de l'étape s'affiche toujours en
-premier, au-dessus de ses phrases, où qu'il soit écrit, et ses nœuds restent où le premier graphe
-les a placés. Voici ce que voit l'apprenant :
+tableau complet, pas seulement les cases qui changent. Un graphe ou un plan de l'étape s'affiche
+toujours en premier, au-dessus de ses phrases, où qu'il soit écrit, et les nœuds d'un graphe
+restent où le premier graphe les a placés. Un tableau s'affiche toujours en dernier, sous les
+phrases : on lit le geste, puis on le vérifie dans les cases. Voici ce que voit l'apprenant :
 
 ::::walkthrough[Enregistrer un changement avec git]
 :::stage[Le fichier est modifié]
