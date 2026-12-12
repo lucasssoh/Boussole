@@ -10,6 +10,14 @@
   --surface: #fbfcfd;
   /* By day the ground is already white: the edges of the step darken a little instead, and the middle stands out. */
   --stage: radial-gradient(ellipse 75% 65% at 50% 35%, transparent 45%, rgb(30 43 58 / 0.045));
+  --glow: radial-gradient(ellipse 60% 55% at 50% 0%, rgb(11 122 95 / 0.09), transparent 70%),
+    radial-gradient(ellipse 50% 50% at 100% 100%, rgb(194 65 12 / 0.05), transparent 70%);
+  /* The islands of the header and the cards that float, such as the Heading. */
+  --island-bg: rgb(255 255 255 / 0.84);
+  --island-edge: rgb(30 43 58 / 0.08);
+  --island-shadow: 0 8px 24px rgb(30 43 58 / 0.08);
+  --card-bg: rgb(255 255 255 / 0.9);
+  --card-shadow: 0 18px 50px rgb(30 43 58 / 0.08);
   --surface-2: #e6edf2;
   --text: #1e2b3a;
   --muted: #5d6e7e;
@@ -135,6 +143,13 @@
   --surface: #111418;
   /* By night a soft light in the middle of the step, the edges darker. */
   --stage: radial-gradient(ellipse 70% 60% at 50% 35%, #13171c, transparent 75%);
+  --glow: radial-gradient(ellipse 60% 55% at 50% 0%, rgb(63 191 150 / 0.1), transparent 70%),
+    radial-gradient(ellipse 50% 50% at 100% 100%, rgb(232 145 58 / 0.05), transparent 70%);
+  --island-bg: rgb(17 20 24 / 0.78);
+  --island-edge: rgb(255 255 255 / 0.07);
+  --island-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+  --card-bg: rgb(20 24 29 / 0.78);
+  --card-shadow: 0 18px 50px rgb(0 0 0 / 0.4);
   --surface-2: #1a1e23;
   --text: #c9d0d7;
   --muted: #7f8995;
@@ -251,9 +266,10 @@
   --subject-ink: color-mix(in srgb, var(--subject) 50%, #dfe5ea);
 }
 
+/* The light of the page: a soft green glow from the top, a warm touch in the bottom right corner. */
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--glow) fixed, var(--bg);
   color: var(--text);
   font: 500 17px/1.6 var(--font);
 }
@@ -516,17 +532,40 @@ a:focus-visible {
 
 /* Header */
 
+/*
+ * The header floats over the page as three islands, away from the edges: Boussole and its
+ * places, the time, the learner. Between them the page shows, and a click there reaches it.
+ */
 .top-bar {
   position: sticky;
   top: 0;
   z-index: 20;
   display: flex;
-  align-items: center;
-  gap: 1.25rem;
+  align-items: stretch;
+  gap: 0.75rem;
   box-sizing: border-box;
   height: var(--top-bar);
-  padding: 0.4rem 1.25rem;
-  background: var(--surface);
+  padding: 10px 14px 0;
+  pointer-events: none;
+}
+
+.top-island {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--island-edge);
+  border-radius: 18px;
+  background: var(--island-bg);
+  box-shadow: var(--island-shadow);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  pointer-events: auto;
+}
+
+.top-island-player {
+  margin-left: auto;
+  gap: 0.5rem;
 }
 
 .brand {
@@ -621,13 +660,13 @@ a:focus-visible {
  * number alone, and the bar stays half lit, the pointer over it or not. Only what the keyboard
  * reaches lights up, so that the learner sees where they are.
  */
-body:has(.player) .top-bar > * {
+body:has(.player) .top-island > * {
   opacity: 0.55;
   transition: opacity 0.25s;
 }
 
-body:has(.player) .top-bar > :has(:focus-visible),
-body:has(.player) .top-bar > :focus-visible {
+body:has(.player) .top-island > :has(:focus-visible),
+body:has(.player) .top-island > :focus-visible {
   opacity: 1;
 }
 
@@ -686,7 +725,6 @@ body:has(.player) .player-stats .streak {
 
 /* The learner on the right: their rank as a pill, and the streak beside it. */
 .player-stats {
-  margin-left: auto;
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -1300,7 +1338,12 @@ body:has(.player) .player-stats .streak {
 
   .top-bar {
     gap: 0.5rem;
-    padding-inline: 0.75rem;
+    padding-inline: 0.5rem;
+  }
+
+  .top-island {
+    gap: 0.5rem;
+    padding: 0 0.4rem;
   }
 
   .brand-name {
@@ -1322,7 +1365,8 @@ body:has(.player) .player-stats .streak {
 
 /* A narrow phone: the emblem alone, its gauge beneath. The header has no room for the clock. */
 @media (max-width: 480px) {
-  .top-clock {
+  .top-clock,
+  .top-island-clock {
     display: none;
   }
   .player-stats .rank-pill-body {
@@ -2431,7 +2475,7 @@ a.session-card:active {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--stage) fixed, var(--bg);
+  background: var(--stage) fixed, var(--glow) fixed, var(--bg);
   -webkit-mask-image: linear-gradient(transparent, #000 30%);
   mask-image: linear-gradient(transparent, #000 30%);
   pointer-events: none;
@@ -7783,10 +7827,23 @@ a.button.quiet:hover {
   color: var(--text);
 }
 
+/* The Heading sits on a card that floats in the light of the page, like the islands of the header. */
 .cap-page {
   max-width: 46rem;
-  margin: 0 auto;
-  padding-top: 2rem;
+  margin: 1.5rem auto 3rem;
+  padding: 2rem 2.25rem;
+  border: 1px solid var(--island-edge);
+  border-radius: 26px;
+  background: var(--card-bg);
+  box-shadow: var(--card-shadow);
+}
+
+@media (max-width: 640px) {
+  .cap-page {
+    margin: 0.75rem 0.5rem 2rem;
+    padding: 1.25rem 1rem;
+    border-radius: 20px;
+  }
 }
 
 .cap-page > section + section,

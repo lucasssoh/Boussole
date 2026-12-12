@@ -19,7 +19,9 @@ import { CapFacade } from './cap/cap.facade';
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoPipe, SettingsDrawerComponent, ClockComponent, RankPillComponent, PromotionComponent, KeyHintsComponent, IconComponent],
   template: `
+    <!-- Three islands that float over the page: Boussole and its places, the time, the learner. -->
     <header class="top-bar">
+      <div class="top-island top-island-places">
       <a class="brand" routerLink="/">
         <img class="brand-logo" src="favicon.svg" alt="" width="32" height="32" />
         <span class="brand-name">Boussole</span>
@@ -29,7 +31,11 @@ import { CapFacade } from './cap/cap.facade';
         <a routerLink="/cap" routerLinkActive="active" class="cap-link"><app-icon name="heading" />{{ 'cap.name' | transloco }}</a>
         <a routerLink="/ranks" routerLinkActive="active">{{ 'profile.ranks' | transloco }}</a>
       </nav>
-      <app-clock />
+      </div>
+      <div class="top-island top-island-clock">
+        <app-clock />
+      </div>
+      <div class="top-island top-island-player">
       @if (stats.stats(); as current) {
         @let rank = current.culture;
         <a class="player-stats" routerLink="/profile" [attr.aria-label]="'stats.label' | transloco: { rank: rankName(rank.tier, rank.division), level: rank.level, points: points(current.points), streakDays: current.streakDays }">
@@ -42,6 +48,7 @@ import { CapFacade } from './cap/cap.facade';
       }
       <div class="top-actions">
         <app-settings-drawer />
+      </div>
       </div>
     </header>
     <router-outlet />
