@@ -33,7 +33,7 @@ public final class ExpectationMatcher {
     }
 
     private static boolean matchesNumber(NumberExpectation expected, String given) {
-        Optional<Rational> value = Rational.parse(withoutUnit(given.replace('−', '-'), expected.unit()));
+        Optional<Rational> value = Rational.evaluate(withoutUnit(given.replace('−', '-'), expected.unit()));
         return value.isPresent() && expected.values().stream()
                 .anyMatch(accepted -> value.get().subtract(accepted).abs().compareTo(expected.tolerance()) <= 0);
     }

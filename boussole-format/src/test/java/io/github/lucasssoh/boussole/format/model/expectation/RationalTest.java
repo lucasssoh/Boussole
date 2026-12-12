@@ -23,6 +23,21 @@ class RationalTest {
     }
 
     @Test
+    void aCalculationTypedByTheLearnerIsEvaluated() {
+        assertThat(Rational.evaluate("(7*13)/10")).contains(parse("9.1"));
+        assertThat(Rational.evaluate("1 + 2 × 3")).contains(parse("7"));
+        assertThat(Rational.evaluate("(1 + 2) · 3")).contains(parse("9"));
+        assertThat(Rational.evaluate("-(1/2) + 1,5")).contains(parse("1"));
+        assertThat(Rational.evaluate("26 ÷ 2")).contains(parse("13"));
+        assertThat(Rational.evaluate("3/4")).contains(parse("0.75"));
+        assertThat(Rational.evaluate("1/(2-2)")).isEmpty();
+        assertThat(Rational.evaluate("(1+2")).isEmpty();
+        assertThat(Rational.evaluate("1+")).isEmpty();
+        assertThat(Rational.evaluate("quarante")).isEmpty();
+        assertThat(Rational.evaluate("")).isEmpty();
+    }
+
+    @Test
     void comparesAndMeasuresDistance() {
         assertThat(parse("1/3").compareTo(parse("0.33"))).isPositive();
         assertThat(parse("0.3").subtract(parse("1/3")).abs()).isEqualTo(parse("1/30"));

@@ -64,6 +64,18 @@ class ExpectationMatcherTest {
         }
 
         @Test
+        void accepts_the_calculation_that_gives_the_value() {
+            NumberExpectation step = new NumberExpectation(List.of(number("91/10")), number("1/1000"), Optional.empty());
+
+            assertThat(ExpectationMatcher.matches(step, "(7*13)/10")).isTrue();
+            assertThat(ExpectationMatcher.matches(step, "1,3 × 7")).isTrue();
+            assertThat(ExpectationMatcher.matches(step, "7 * 1.3")).isTrue();
+            assertThat(ExpectationMatcher.matches(step, "13/10*7")).isTrue();
+            assertThat(ExpectationMatcher.matches(step, "(7*13)/100")).isFalse();
+            assertThat(ExpectationMatcher.matches(step, "(7*13/10")).isFalse();
+        }
+
+        @Test
         void accepts_a_value_within_the_tolerance() {
             NumberExpectation third = new NumberExpectation(List.of(number("1/3")), number("0.01"), Optional.empty());
 

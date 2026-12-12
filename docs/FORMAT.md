@@ -609,7 +609,7 @@ Une adresse MAC s'écrit avec 6 octets, comme `3c:52:82:1a:9f:04`.
 
 | `type` | `answer` content | Checking |
 |---|---|---|
-| `numeric` | One value per line. Decimal point, or a fraction `3/4`. | Attribute `tolerance` (absolute, default `0`). Attribute `unit` is displayed, not typed. The learner may use a comma. |
+| `numeric` | One value per line. Decimal point, or a fraction `3/4`. | Attribute `tolerance` (absolute, default `0`). Attribute `unit` is displayed, not typed. The learner may use a comma, and may type the calculation instead of its result: `(7*13)/10` or `1,3 × 7` (`+ - * × · / ÷` and parentheses). |
 | `text` | One accepted answer per line. A line starting with `re:` is a regular expression. | Trimmed, spaces collapsed, case ignored. `strict=true` keeps case. |
 | `fill` | One line per gap, `N: …`, where the statement has `[[N]]`. A gap is **typed text** (`1: answer \| other accepted answer`, alternatives separated by a `\|` between spaces), a **number** (`2: number 62` or `2: number 3/4 ±0.01`), or a **choice** in a drop-down list (`3: choice *right \| wrong \| other`, the right option starred). A gap may sit in code too, inline or in a block, to complete a command or a line of a program (`` `ip [[1]] show` ``). Outside the statement of a `fill` exercise, `[[N]]` is shown as written. | Typed gaps like `text` and `numeric`; a choice gap by the option picked. The options of a choice gap are shown shuffled, so their order in the file does not matter. |
 | `order` | A list (`1. item` or `- item`), in the right order, at least two items. | Items are shown shuffled. |
