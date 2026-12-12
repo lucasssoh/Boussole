@@ -169,6 +169,8 @@ export const FR: Translations = {
     themes: { auto: 'Système', light: 'Jour', dark: 'Nuit' },
     language: 'Langue',
     languages: { en: 'English', fr: 'Français' },
+    stepWidth: 'Largeur d’une étape',
+    stepWidths: { narrow: 'Étroite', wide: 'Large', full: 'Tout l’écran' },
     keyHints: 'Touches sur les boutons',
     keyHintChoices: { shown: 'Affichées', hidden: 'Masquées' },
     keyHintsShown: 'Dans une étape, tape la touche d’un bouton pour appuyer dessus.',

@@ -51,7 +51,9 @@ Dans un champ de réponse, les touches vont dans ta réponse ; **Échap** sort d
 sous la roue dentée, masquent les touches : **F** les affiche alors une fois.
 
 Quelque chose dépasse de la fenêtre ? Garde le bouton du milieu de la souris enfoncé et déplace-la,
-ou glisse deux doigts sur le pavé tactile, de côté : toute l'étape se déplace.
+ou glisse deux doigts sur le pavé tactile, de côté : toute l'étape se déplace. Sur un grand écran, les
+réglages proposent aussi **Tout l'écran** pour la largeur d'une étape : les grands tableaux tiennent alors
+en entier.
 
 **« Où j'en suis, et combien il en reste ? »** C'est le rôle du :term[Tracé]{id=trace}, à gauche : une zone
 par partie (échauffement, notions, point de contrôle, entraînement) et un rond par étape. La poignée sur

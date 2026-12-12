@@ -51,7 +51,8 @@ In an answer field, the keys go to your answer; **Esc** leaves the field. The se
 gear, hide the keys: **F** then shows them once.
 
 Something wider than the window? Hold the middle button of the mouse and drag, or swipe sideways
-with two fingers on a trackpad: the whole step moves.
+with two fingers on a trackpad: the whole step moves. On a wide screen, the settings also offer
+**Whole screen** for the width of a step: long tables then fit whole.
 
 **"Where am I, and how much is left?"** That is what the :term[Trail]{id=trail} is for, on the left: a zone
 per part (warm-up, notions, checkpoint, practice) and a dot per step. The grip on

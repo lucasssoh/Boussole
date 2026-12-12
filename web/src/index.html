@@ -17,6 +17,9 @@
       var dark = choice === 'dark' || (choice !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
       if (dark) { document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0b0d10'); }
+      var width = 'wide';
+      try { width = localStorage.getItem('boussole.stepWidth') || 'wide'; } catch (e) {}
+      document.documentElement.setAttribute('data-step-width', width);
     })();
   </script>
 </head>

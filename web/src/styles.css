@@ -1985,6 +1985,16 @@ a.session-card:active {
   .session {
     --content-width: 62rem;
   }
+
+  /* Whole width, in the settings: all the room beside the Trail and the panel, for long tables and chains. */
+  :root[data-step-width='full'] .session {
+    --content-width: max(62rem, 94%);
+  }
+}
+
+/* Narrow, in the settings: short lines, at every width of screen. */
+:root[data-step-width='narrow'] .session {
+  --content-width: 48rem;
 }
 
 /*

@@ -4,10 +4,11 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { LANGUAGES, LanguageService } from './language.service';
 import { THEME_CHOICES, ThemeService } from './theme.service';
 import { KEY_HINTS_CHOICES, KeyHintsService } from './key-hints.service';
+import { STEP_WIDTHS, StepWidthService } from './step-width.service';
 
 /**
- * The gear of the header: a small panel pulled down under it, with the theme, the language and the
- * keys on the buttons.
+ * The gear of the header: a small panel pulled down under it, with the theme, the language, the
+ * width of a step and the keys on the buttons.
  * Opening, the panel comes first and its contents pop in one after the other; closing, they go
  * in the reverse order (--o) and the panel last.
  */
@@ -58,15 +59,25 @@ import { KEY_HINTS_CHOICES, KeyHintsService } from './key-hints.service';
           </div>
         </fieldset>
         <fieldset>
-          <legend class="pop" style="--i: 9; --o: 3">{{ 'settings.keyHints' | transloco }}</legend>
+          <legend class="pop" style="--i: 9; --o: 6">{{ 'settings.stepWidth' | transloco }}</legend>
+          <div class="choice-row">
+            @for (choice of stepWidths; track choice) {
+              <button type="button" class="pop" [style.--i]="10 + $index" [style.--o]="5 - $index" [class.primary]="stepWidth.choice() === choice" [attr.aria-pressed]="stepWidth.choice() === choice" (click)="stepWidth.set(choice)">
+                {{ 'settings.stepWidths.' + choice | transloco }}
+              </button>
+            }
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend class="pop" style="--i: 13; --o: 3">{{ 'settings.keyHints' | transloco }}</legend>
           <div class="choice-row">
             @for (choice of keyHintChoices; track choice) {
-              <button type="button" class="pop" [style.--i]="10 + $index" [style.--o]="2 - $index" [class.primary]="keyHints.choice() === choice" [attr.aria-pressed]="keyHints.choice() === choice" (click)="keyHints.set(choice)">
+              <button type="button" class="pop" [style.--i]="14 + $index" [style.--o]="2 - $index" [class.primary]="keyHints.choice() === choice" [attr.aria-pressed]="keyHints.choice() === choice" (click)="keyHints.set(choice)">
                 {{ 'settings.keyHintChoices.' + choice | transloco }}
               </button>
             }
           </div>
-          <p class="key-hints-note pop" style="--i: 12; --o: 0">
+          <p class="key-hints-note pop" style="--i: 16; --o: 0">
             {{ (keyHints.choice() === 'shown' ? 'settings.keyHintsShown' : 'settings.keyHintsHidden') | transloco }}
             {{ 'settings.keyHintsLeave' | transloco }}
           </p>
@@ -83,4 +94,6 @@ export class SettingsDrawerComponent {
   protected readonly languages = LANGUAGES;
   protected readonly keyHints = inject(KeyHintsService);
   protected readonly keyHintChoices = KEY_HINTS_CHOICES;
+  protected readonly stepWidth = inject(StepWidthService);
+  protected readonly stepWidths = STEP_WIDTHS;
 }

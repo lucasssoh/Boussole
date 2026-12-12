@@ -167,6 +167,8 @@ export const EN = {
     themes: { auto: 'System', light: 'Day', dark: 'Night' },
     language: 'Language',
     languages: { en: 'English', fr: 'Français' },
+    stepWidth: 'Width of a step',
+    stepWidths: { narrow: 'Narrow', wide: 'Wide', full: 'Whole screen' },
     keyHints: 'Keys on buttons',
     keyHintChoices: { shown: 'Shown', hidden: 'Hidden' },
     keyHintsShown: 'In a step, type the key of a button to press it.',
