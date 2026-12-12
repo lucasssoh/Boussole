@@ -8705,14 +8705,12 @@ details.cap-more[open] summary .icon-host {
   /* Room on both sides, so that the first stage and the last can stand in the middle too. */
   padding: 0.9rem max(1.5rem, calc(50% - min(13rem, 40vw))) 0.8rem;
   overflow-x: auto;
-  scroll-snap-type: x proximity;
   list-style: none;
 }
 
 .walkthrough-canvas > .walkthrough-stage {
   position: relative;
   flex: none;
-  scroll-snap-align: center;
   width: min(26rem, 80vw);
   cursor: auto;
   border: 1px solid var(--walk-line);
@@ -8972,4 +8970,26 @@ td.cell-changed {
 button.shared-formula-step.current {
   border-color: var(--walk-ink);
   color: var(--walk-ink);
+}
+
+/* Above the canvas of a step by step: Before and After bring the next stage to the middle. */
+.walkthrough-canvas-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0.6rem 0 0;
+}
+
+.walkthrough-canvas-nav button {
+  min-height: 36px;
+  padding: 0.25rem 0.9rem;
+}
+
+.walkthrough-canvas .walkthrough-stage {
+  user-select: text;
+}
+
+.panning .walkthrough-canvas .walkthrough-stage {
+  user-select: none;
 }

@@ -121,6 +121,7 @@ export const FR: Translations = {
     walkthrough: 'Pas à pas',
     walkthroughBefore: 'Avant',
     walkthroughAfter: 'Après',
+    walkthroughCanvasHint: 'Fais glisser pour te déplacer',
     walkthroughCount: '{{n}} sur {{total}}',
     example: 'Exemple',
     recall: 'Rappel',

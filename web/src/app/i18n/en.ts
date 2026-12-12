@@ -119,6 +119,7 @@ export const EN = {
     walkthrough: 'Step by step',
     walkthroughBefore: 'Before',
     walkthroughAfter: 'After',
+    walkthroughCanvasHint: 'Drag to move around',
     walkthroughCount: '{{n}} of {{total}}',
     example: 'Example',
     recall: 'Reminder',

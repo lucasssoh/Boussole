@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, TemplateRef, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, TemplateRef, computed, inject, input, signal, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { BlockView, WalkthroughBlockView } from '../../core/api';
@@ -26,7 +26,12 @@ import { RichTextComponent } from '../../shared/rich-text.component';
     <section class="frame walkthrough">
       <h4 class="frame-title">{{ 'block.walkthrough' | transloco }}@if (walkthrough().title) { — <app-rich-text [text]="walkthrough().title" />}</h4>
       @if (grid()) {
-        <ol class="walkthrough-canvas" (pointerdown)="pan($event)">
+        <div class="walkthrough-canvas-nav">
+          <button type="button" data-key="before" (click)="slide(-1)"><app-icon name="arrow-left" [size]="16" /> {{ 'block.walkthroughBefore' | transloco }}</button>
+          <span class="walkthrough-count">{{ 'block.walkthroughCanvasHint' | transloco }}</span>
+          <button type="button" data-key="after" (click)="slide(1)">{{ 'block.walkthroughAfter' | transloco }} <app-icon name="arrow-right" [size]="16" /></button>
+        </div>
+        <ol class="walkthrough-canvas" #row (pointerdown)="pan($event)">
           @for (shown of walkthrough().stages; track $index) {
             @if ($index > 0) {
               <li class="walkthrough-move" aria-hidden="true">
@@ -96,16 +101,53 @@ export class WalkthroughBlockComponent {
     return stageTitle(title, number);
   }
 
-  /** A hand on the empty canvas, between the stages, moves the row sideways, as in a drawing program. */
-  protected pan(event: PointerEvent): void {
-    const row = event.currentTarget as HTMLElement;
-    if (event.button !== 0 || (event.target as HTMLElement).closest('.walkthrough-stage')) {
+  private readonly row = viewChild<ElementRef<HTMLElement>>('row');
+
+  /** Before and After on the canvas: the stage before or after the one in the middle comes to the middle. */
+  protected slide(by: number): void {
+    const row = this.row()?.nativeElement;
+    if (!row) {
       return;
     }
-    event.preventDefault();
-    let x = event.clientX;
-    document.documentElement.classList.add('panning');
+    const middle = row.getBoundingClientRect().left + row.clientWidth / 2;
+    const stages = Array.from(row.querySelectorAll<HTMLElement>(':scope > .walkthrough-stage'));
+    const centres = stages.map((stage) => {
+      const box = stage.getBoundingClientRect();
+      return box.left + box.width / 2;
+    });
+    let nearest = 0;
+    centres.forEach((centre, index) => {
+      if (Math.abs(centre - middle) < Math.abs(centres[nearest] - middle)) {
+        nearest = index;
+      }
+    });
+    const target = stages[Math.max(0, Math.min(stages.length - 1, nearest + by))];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    row.scrollBy({ left: target.getBoundingClientRect().left + target.offsetWidth / 2 - middle, behavior: reduce ? 'instant' : 'smooth' });
+  }
+
+  /**
+   * A hand on the canvas moves the row sideways, as in a drawing program, from anywhere but a
+   * field, a button or a link. A click that does not move stays a click; text is not selected on the way.
+   */
+  protected pan(event: PointerEvent): void {
+    const row = event.currentTarget as HTMLElement;
+    if (event.button !== 0 || (event.target as HTMLElement).closest('input, textarea, select, button, a, [contenteditable]')) {
+      return;
+    }
+    const start = event.clientX;
+    let x = start;
+    let moving = false;
     const follow = (next: PointerEvent) => {
+      if (!moving && Math.abs(next.clientX - start) < 6) {
+        return;
+      }
+      if (!moving) {
+        moving = true;
+        document.documentElement.classList.add('panning');
+        getSelection()?.removeAllRanges();
+      }
+      next.preventDefault();
       row.scrollLeft -= next.clientX - x;
       x = next.clientX;
     };
@@ -115,7 +157,7 @@ export class WalkthroughBlockComponent {
       removeEventListener('pointercancel', stop);
       document.documentElement.classList.remove('panning');
     };
-    addEventListener('pointermove', follow);
+    addEventListener('pointermove', follow, { passive: false });
     addEventListener('pointerup', stop);
     addEventListener('pointercancel', stop);
   }
