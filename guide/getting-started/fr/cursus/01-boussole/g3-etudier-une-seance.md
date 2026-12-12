@@ -40,8 +40,12 @@ appuyer dessus. Les touches restent les mêmes d'une étape à l'autre :
 | **R** | Partie + |
 | **T** | retour au parcours, en haut à gauche de l'étape |
 | autres lettres | les liens de la leçon, dans l'ordre |
-| **J** / **K** | défiler vers le bas / le haut, le panneau de côté s'il est ouvert |
+| **J** / **K** | défiler vers le bas / le haut, du côté encadré |
 | **H** / **L** | se déplacer à gauche / à droite |
+| **Alt + Maj + H** / **L** | passer à l'étape / au panneau de côté, l'aparté s'il n'y en a pas ; **AltGr** ou les flèches marchent aussi |
+
+Avec le panneau de côté ouvert, un cadre montre le côté qui a le clavier : l'étape ou le panneau.
+Les touches des boutons et le défilement vont de ce côté.
 
 Dans un champ de réponse, les touches vont dans ta réponse ; **Échap** sort du champ. Les réglages,
 sous la roue dentée, masquent les touches : **F** les affiche alors une fois.

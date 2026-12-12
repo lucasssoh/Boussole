@@ -40,8 +40,12 @@ The keys stay the same from one step to the next:
 | **R** | Replay |
 | **T** | back to the track, at the top left of the step |
 | other letters | the links of the lesson, in order |
-| **J** / **K** | scroll down / up, the side panel when it is open |
+| **J** / **K** | scroll down / up, on the framed side |
 | **H** / **L** | move left / right |
+| **Alt + Shift + H** / **L** | go to the step / to the side panel, the Aside if none is open; **AltGr** or the arrows work too |
+
+With the side panel open, a frame shows the side that has the keyboard: the step or the panel.
+The keys of the buttons and the scrolling go to that side.
 
 In an answer field, the keys go to your answer; **Esc** leaves the field. The settings, under the
 gear, hide the keys: **F** then shows them once.

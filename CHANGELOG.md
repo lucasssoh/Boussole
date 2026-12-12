@@ -7,6 +7,7 @@ minor release may break things and says so.
 ## Unreleased
 
 ### Added
+- **The keyboard, from the step to the panel:** **Alt + Shift + L** gives the keyboard to the side panel (the Aside, the documents, the landmarks), opening the Aside if nothing is open; **Alt + Shift + H** gives it back to the step. **AltGr** or the arrows work too, even from the Aside's field. A frame in the track's colour shows the side in focus, and the keys of the buttons and the scrolling go to it. A panel you open takes the keyboard; the landmarks leave it where it was.
 - **Fair practice questions in the Aside:** the choices of a practice question all look alike, a value next to values, and none carries its reason: the right answer is no longer the only one that explains itself.
 - **Points, regions and lines on two axes:** a session can now draw a plane, `:::plane[Les états du sac]{x=0..7 y=0..10}`, with the same unit on both axes: points (`A "(3, 4)" @ 3,4`), arrows and segments between them, filled rectangles and polygons, and lines such as `line y = 1.4x`, `!` making one stand out. The validator reports a line it cannot read (`F055`) and a point beyond the axes (`P017`); the track *Writing a track by hand* teaches it, and the Aside draws one when a picture on two axes helps.
 - **Images in the Aside:** ask the Aside for an image, an intuition, or why a notion is written the way it is, and it answers with a figure first, then two or three sentences: a graph Boussole draws, a table whose cells are coloured, or a step by step.

@@ -107,13 +107,16 @@ export class KeyHintsComponent {
       this.mark([]);
       return;
     }
-    // The bar above the step and the step itself: neither the header nor the Trail nor the side panel.
+    // The bar above the step, and the side that has the keyboard: the step, or the side panel
+    // (Alt + Shift + H or L); never the header nor the Trail.
     const bar = document.querySelector('.player > .screen-bar');
-    const step = document.querySelector('main.session');
+    const panel = document.querySelector('.player.zone-panel app-side-panel');
+    const step = panel ? null : document.querySelector('main.session');
     const walkthroughs = step ? inView(step) : [];
     this.focused = keepFocus(this.focused, walkthroughs);
     this.mark(walkthroughs);
-    const targets = [...(bar ? visibleTargets(bar) : []), ...(step ? visibleTargets(step, this.focused) : [])];
+    const side = panel ? visibleTargets(panel) : step ? visibleTargets(step, this.focused) : [];
+    const targets = [...(bar ? visibleTargets(bar) : []), ...side];
     const labels = assignKeys(targets.map((target) => target.kind));
     const hints = targets.flatMap((target, index) => labels[index] === '' ? [] : [{
       element: target.element,

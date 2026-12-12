@@ -28,7 +28,7 @@ import { LandmarksPanelComponent } from './landmarks-panel.component';
   selector: 'app-side-panel',
   imports: [AssistantPanelComponent, IconComponent, LandmarksPanelComponent, LoadingComponent, MarkdownDocumentComponent, NgTemplateOutlet, RichTextComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'side-panel', '[class.floating]': "shown()?.kind === 'assistant'", '(document:keydown.escape)': 'onEscape()' },
+  host: { class: 'side-panel', tabindex: '-1', '[class.floating]': "shown()?.kind === 'assistant'", '(document:keydown.escape)': 'onEscape()' },
   template: `
     <!-- The grip on the panel's edge: drag it, or use the arrows once it has the focus; a double click gives back the width of the page. -->
     <div class="panel-grip" role="separator" tabindex="0" aria-orientation="vertical"

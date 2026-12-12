@@ -29,6 +29,7 @@ import { PinnedLandmarks } from './landmarks';
 import { MarkdownRenderer } from '../shared/markdown-renderer';
 import { sessionDocuments } from './session-documents';
 import { typingIn } from './arrow-keys';
+import { Zone, zoneMove, zoneOf } from './zones';
 import { ScreenPanDirective } from './screen-pan.directive';
 import { SelectionPillsDirective } from '../shared/selection-pills.directive';
 
@@ -50,6 +51,10 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
     '[class.trail-folded]': 'trailFolded()',
     '[class.code-plain]': 'opened()?.codeColors === false',
     '(document:keydown)': 'onKey($event)',
+    '(document:focusin)': 'follow($event.target)',
+    '(document:pointerdown)': 'follow($event.target)',
+    '[class.zone-step]': "learn.panel() !== null && learn.zone() === 'step'",
+    '[class.zone-panel]': "learn.panel() !== null && learn.zone() === 'panel'",
     '[style.--subject]': 'color()',
     '[style.--panel-width]': 'panelWidth.css()',
     '[class.panel-resizing]': 'panelWidth.dragging()',
@@ -115,7 +120,7 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
               [title]="(trailFolded() ? 'session.unfoldTrail' : 'session.foldTrail') | transloco"
               (click)="trailFolded() ? showTrail() : foldTrail()"></button>
 
-      <main class="session" [attr.lang]="learn.course()?.lang" [appScreenPan]="index()">
+      <main class="session" tabindex="-1" [attr.lang]="learn.course()?.lang" [appScreenPan]="index()">
 
         @for (shown of [screen()]; track index()) {
         <article appSelectionPills [class]="'screen screen-' + shown.kind">
@@ -578,15 +583,58 @@ export class SessionPageComponent {
     scrollTo({ top: 0 });
   }
 
-  /** The right and left arrow keys change screen, unless the learner is typing. */
+  /**
+   * Alt + Shift (or AltGr) with H or L, or the arrows, moves the keyboard between the step and the
+   * panel, even from the field of the Aside. The right and left arrow keys change screen, while the
+   * step has the keyboard and the learner is not typing.
+   */
   protected onKey(event: KeyboardEvent): void {
-    if (event.altKey || event.ctrlKey || event.metaKey || typingIn(event.target)) {
+    const zone = zoneMove(event);
+    if (zone) {
+      event.preventDefault();
+      this.moveTo(zone);
+      return;
+    }
+    if (event.altKey || event.ctrlKey || event.metaKey || typingIn(event.target) || (this.learn.panel() && this.learn.zone() !== 'step')) {
       return;
     }
     if (event.key === 'ArrowRight' && this.index() < this.gate() && !(this.timed() && !this.run.started())) {
       this.goTo(this.index() + 1);
     } else if (event.key === 'ArrowLeft' && this.index() > 0) {
       this.goTo(this.index() - 1);
+    }
+  }
+
+  /**
+   * Gives the keyboard to a side. The panel, when none is open, opens the Aside; it puts the cursor
+   * in the Aside's field, or the focus on the document. The step takes the focus back from the panel.
+   */
+  private moveTo(zone: Zone): void {
+    if (zone === 'panel' && this.learn.panel() === null) {
+      // The Aside puts the cursor in its field by itself once shown.
+      this.learn.panel.set({ kind: 'assistant' });
+      return;
+    }
+    this.learn.zone.set(zone);
+    const panel = document.querySelector<HTMLElement>('app-side-panel');
+    const active = document.activeElement;
+    if (zone === 'panel') {
+      if (panel && !panel.contains(active)) {
+        (panel.querySelector<HTMLElement>('textarea') ?? panel).focus({ preventScroll: true });
+      }
+    } else {
+      if (active instanceof HTMLElement && panel?.contains(active)) {
+        active.blur();
+      }
+      document.querySelector<HTMLElement>('main.session')?.focus({ preventScroll: true });
+    }
+  }
+
+  /** A click or the focus on one side gives it the keyboard; the bar above the step leaves it where it is. */
+  protected follow(target: EventTarget | null): void {
+    const zone = zoneOf(target);
+    if (zone && this.learn.panel() !== null) {
+      this.learn.zone.set(zone);
     }
   }
 

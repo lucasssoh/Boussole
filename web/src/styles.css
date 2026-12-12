@@ -2978,6 +2978,44 @@ a.session-card:active {
   box-shadow: var(--bubble-shadow);
 }
 
+/*
+ * With the panel open, the side that has the keyboard (Alt + Shift + H or L) is framed in the colour
+ * of the track, as a window manager frames the window in focus. The step and the panel take the
+ * focus without the browser's own ring: the frame says it.
+ */
+.player {
+  --zone-ring: color-mix(in srgb, var(--subject-ink) 70%, transparent);
+}
+
+.player main.session:focus,
+.side-panel:focus {
+  outline: none;
+}
+
+.player.zone-step main.session {
+  box-shadow: inset 0 0 0 2px var(--zone-ring);
+}
+
+.player.zone-panel .side-panel {
+  box-shadow: inset 0 0 0 2px var(--zone-ring);
+}
+
+.player.zone-panel .side-panel.floating {
+  box-shadow: 0 0 0 2px var(--zone-ring), var(--bubble-shadow);
+}
+
+.player main.session,
+.side-panel {
+  transition: box-shadow 0.15s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .player main.session,
+  .side-panel {
+    transition: none;
+  }
+}
+
 .side-panel.floating .panel-grip {
   left: -12px;
 }

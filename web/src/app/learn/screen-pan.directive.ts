@@ -10,7 +10,7 @@ import { scrollDirection, scrollStep, scrollableIn } from './scroll-keys';
  * keeps scrolling up and down. Back in place at each new step.
  *
  * The keys of vim scroll too (scroll-keys.ts): `j` and `k` up and down, `h` and `l` sideways,
- * moving the screen as a swipe does; with the side panel open, they scroll the panel instead.
+ * moving the screen as a swipe does; while the side panel has the keyboard, they scroll the panel instead.
  */
 @Directive({ selector: '[appScreenPan]' })
 export class ScreenPanDirective {
@@ -133,10 +133,10 @@ export class ScreenPanDirective {
     return panRange(screen, view, this.offset);
   }
 
-  /** A scroll key: the side panel if it is open, else the page, and the screen sideways. */
+  /** A scroll key: the side panel if it has the keyboard, else the page, and the screen sideways. */
   private scrollBy([x, y]: readonly [number, number], repeat: boolean): void {
     const behavior: ScrollBehavior = repeat || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-    const panel = document.querySelector('app-side-panel');
+    const panel = document.querySelector('.player.zone-panel app-side-panel');
     if (panel) {
       const box = scrollableIn(panel, y !== 0 ? 'y' : 'x');
       if (box) {

@@ -3,6 +3,7 @@ import { BoussoleApi } from '../core/boussole-api';
 import { Course, CourseSummary, LexiconTerm, Session } from '../core/api';
 import { LanguageService } from '../core/language.service';
 import { storeValue, storedText } from '../core/local-preferences';
+import { Zone, zoneAfter } from './zones';
 
 /**
  * What opens beside the text: a YouTube video, a video file of the sources, a document or a web
@@ -29,6 +30,8 @@ export class LearnFacade {
   readonly course = signal<Course | null>(null);
   readonly session = signal<Session | null>(null);
   readonly panel = signal<SidePanel | null>(null);
+  /** The side of the session that has the keyboard: the step, or the panel beside it (zones.ts). */
+  readonly zone = signal<Zone>('step');
   /** The last document, page or video shown beside the text in this session, marked in the list. */
   readonly lastShown = signal<SidePanel | null>(null);
   readonly unreachable = signal(false);
@@ -52,6 +55,10 @@ export class LearnFacade {
       if (panel && panel.kind !== 'documents' && panel.kind !== 'landmarks' && panel.kind !== 'assistant') {
         untracked(() => this.lastShown.set(panel));
       }
+    });
+    effect(() => {
+      const panel = this.panel();
+      untracked(() => this.zone.set(zoneAfter(panel, this.zone())));
     });
   }
 
