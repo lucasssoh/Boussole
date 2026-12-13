@@ -374,6 +374,11 @@ web/src/app/
   right, and its stars (`SessionProgress`, computed by the server from the progress kept). A session whose
   `prerequisites` are not finished (`CourseOverview.waitingFor`) is locked in guided mode (it stays
   on its first screen, which links to them) and only advised after them in free mode.
+- **The search** of the header (`SessionSearchComponent`, `/` or Ctrl+K from anywhere) finds a
+  session in every track and opens it: an exact ID first, then the IDs that begin so in the order
+  of their numbers, then the words of the title, case and accents ignored (`searchSessions()`).
+  It reads the tracks and their sessions at each opening (`LearnFacade.searchableSessions()`:
+  `GET /api/subjects`, then each track), with no endpoint of its own.
 - **The session player** shows **one screen at a time**, never the whole session
   (`sessionPlan()`): the goal, then within each part (warm-up, each notion, checkpoint,
   practice) the explanation, the worked example and each question on a screen of their own,

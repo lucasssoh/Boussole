@@ -43,6 +43,7 @@ The keys stay the same from one step to the next:
 | **J** / **K** | scroll down / up, on the framed side |
 | **H** / **L** | move left / right |
 | **Alt + Shift + H** / **L** | go to the step / to the side panel, the Aside if none is open; **AltGr** or the arrows work too |
+| **/** or **Ctrl + K** | find a session of any track, by its ID (`s111`) or words of its title; also the magnifier of the header |
 
 With the side panel open, a frame shows the side that has the keyboard: the step or the panel.
 The keys of the buttons and the scrolling go to that side.

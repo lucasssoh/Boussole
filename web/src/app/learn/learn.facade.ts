@@ -3,6 +3,7 @@ import { BoussoleApi } from '../core/boussole-api';
 import { Course, CourseSummary, LexiconTerm, Session } from '../core/api';
 import { LanguageService } from '../core/language.service';
 import { storeValue, storedText } from '../core/local-preferences';
+import { SearchableSession } from './session-search';
 import { Zone, zoneAfter } from './zones';
 
 /**
@@ -71,6 +72,18 @@ export class LearnFacade {
     if (this.subjects() === null) {
       void this.loadSubjects().catch(() => undefined);
     }
+  }
+
+  /**
+   * Every written session of every track, for the search: the tracks, then each of them in the
+   * language the learner follows it in, all at once. A track that fails to load is left out.
+   */
+  async searchableSessions(): Promise<SearchableSession[]> {
+    const subjects = await this.api.subjects(this.interfaceLanguage.current());
+    const courses = await Promise.all(subjects.map((subject) => this.api.course(subject.id, this.trackLanguage(subject.id)).catch(() => null)));
+    return courses.flatMap((course, index) => course === null ? [] : course.chapters.flatMap((chapter) => chapter.sessions
+      .filter((entry) => entry.written)
+      .map((entry) => ({ subject: course.id, subjectName: course.name, builtIn: subjects[index].builtIn, id: entry.id, title: entry.title }))));
   }
 
   async openCourse(subject: string): Promise<void> {

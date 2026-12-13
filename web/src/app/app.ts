@@ -14,10 +14,11 @@ import { KeyHintsComponent } from './shared/key-hints.component';
 import { ClockComponent } from './shared/clock.component';
 import { IconComponent } from './shared/icon.component';
 import { CapFacade } from './cap/cap.facade';
+import { SessionSearchComponent } from './learn/session-search.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoPipe, SettingsDrawerComponent, ClockComponent, RankPillComponent, PromotionComponent, KeyHintsComponent, IconComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoPipe, SettingsDrawerComponent, ClockComponent, RankPillComponent, PromotionComponent, KeyHintsComponent, IconComponent, SessionSearchComponent],
   template: `
     <!-- Three islands that float over the page: Boussole and its places, the time, the learner. -->
     <header class="top-bar">
@@ -47,6 +48,7 @@ import { CapFacade } from './cap/cap.facade';
         </a>
       }
       <div class="top-actions">
+        <app-session-search />
         <app-settings-drawer />
       </div>
       </div>

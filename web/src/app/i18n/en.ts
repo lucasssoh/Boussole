@@ -581,6 +581,14 @@ export const EN = {
       importance: { key: 'Essential', useful: 'Useful', none: 'Out of the exam' },
     },
   },
+  search: {
+    open: 'Find a session (/)',
+    title: 'Find a session',
+    placeholder: 'Session ID or words of its title',
+    results: 'Sessions found',
+    hint: 'Type an ID such as s111, or words of a title.',
+    none: 'No session found. Try its ID, such as s111.',
+  },
   panel: {
     resize: 'Drag to widen or narrow the panel; double click for its usual width',
     close: 'Close',

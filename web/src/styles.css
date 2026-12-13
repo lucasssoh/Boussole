@@ -5093,6 +5093,192 @@ input:disabled {
   }
 }
 
+/*
+ * The search of the header: a field pulled down under the magnifier, the sessions found below it,
+ * each with its ID in the colour of its track. The panel hangs from the actions of the header.
+ */
+.top-island-player .top-actions {
+  position: relative;
+}
+
+.search-trigger {
+  gap: 0.35rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 0.6rem;
+  color: var(--muted);
+}
+
+.search-key {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.3rem;
+  height: 1.3rem;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  font: 800 0.75rem var(--mono);
+  color: var(--muted);
+}
+
+.session-search {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  right: 0;
+  z-index: 51;
+  display: grid;
+  width: min(34rem, calc(100vw - 1rem));
+  overflow: hidden;
+  border: 3px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.16);
+  transform-origin: top right;
+  animation: pull-down 0.3s var(--spring);
+}
+
+body:has(.player) .top-island > :has(.session-search) {
+  opacity: 1;
+}
+
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.4rem 0.4rem 0.9rem;
+  border-bottom: 2px solid var(--line);
+  color: var(--muted);
+}
+
+.search-field input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+  font: 700 1.05rem var(--font);
+}
+
+.search-field input:focus-visible {
+  outline: none;
+}
+
+.search-close {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  justify-content: center;
+  color: var(--muted);
+}
+
+.search-results {
+  display: grid;
+  align-content: start;
+  max-height: min(60vh, 28rem);
+  overflow-y: auto;
+  padding: 0.35rem;
+  overscroll-behavior: contain;
+}
+
+.search-result {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.4rem 0.6rem;
+  border-radius: 12px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.search-result.active {
+  background: var(--surface-2);
+}
+
+.search-id {
+  flex: 0 0 auto;
+  min-width: 3.2rem;
+  padding: 0.2rem 0.45rem;
+  border-radius: 8px;
+  background: var(--subject);
+  color: var(--on-subject);
+  font: 800 0.85rem var(--mono);
+  text-align: center;
+}
+
+.search-text {
+  display: grid;
+  min-width: 0;
+}
+
+.search-session-title,
+.search-track {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-session-title {
+  font-weight: 800;
+}
+
+.search-track {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.search-note {
+  margin: 0;
+  padding: 0.8rem 0.6rem;
+  color: var(--muted);
+}
+
+/* On a phone the key means nothing: the magnifier alone. */
+@media (max-width: 720px) {
+  .search-key {
+    display: none;
+  }
+}
+
+/*
+ * A narrow phone has no room left in the header: the magnifier floats at the bottom right, and
+ * the search takes the width of the screen. Without the blur of the actions, which would hold a
+ * fixed box inside them.
+ */
+@media (max-width: 480px) {
+  body:not(:has(.player)) .top-island-player .top-actions {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  body:not(:has(.player)) button.search-trigger {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    z-index: 30;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border: 1px solid var(--island-edge);
+    border-radius: 50%;
+    background: var(--island-bg);
+    box-shadow: var(--island-shadow);
+    color: var(--text);
+  }
+
+  body:not(:has(.player)) .session-search {
+    position: fixed;
+    top: calc(var(--top-bar) + 0.4rem);
+    right: auto;
+    left: 0.5rem;
+    width: calc(100vw - 1rem);
+  }
+}
+
 /* Settings: a small panel pulled down under the gear */
 
 app-settings-drawer {

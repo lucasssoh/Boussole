@@ -52,6 +52,7 @@ package "learn" {
     subjects, course, session, panel : Signal
     +trackLanguage(subject) : string
     +chooseTrackLanguage(subject, language)
+    +searchableSessions() : every written session of every track
   }
   class SessionRun <<per session page>> {
     spentSeconds, remainingSeconds : Signal
@@ -69,6 +70,8 @@ package "learn" {
     +replay()
   }
   class "sessionPlan()" as SessionPlan <<start, explanation, example, question…, end>>
+  class SessionSearchComponent <<the magnifier of the header, / or Ctrl+K: a session found by its ID or the words of its title, in every track; arrows, Enter, Escape>>
+  class "searchSessions()" as SessionSearch <<exact ID, then IDs that begin so by number, then words of the title, accents ignored>>
   class PairPageComponent <<page /pair: a code typed, or one shown to accept>>
   class SessionPathComponent <<the session as a path of nodes, stars on a plate under answered ones>>
   class StarsComponent <<3 stars in relief: gold, blue (met before), outlined (own estimate); arrive one by one; dotted above the first time in a replay>>
@@ -171,6 +174,8 @@ package "shared" {
 }
 
 SubjectListComponent --> LearnFacade
+SessionSearchComponent --> LearnFacade : searchableSessions()
+SessionSearchComponent ..> SessionSearch
 CoursePageComponent --> TrackLanguagesComponent : follow in
 SessionPageComponent --> TrackLanguagesComponent : switch, same place
 QuestionFooterComponent ..> IconComponent : hint, arrows

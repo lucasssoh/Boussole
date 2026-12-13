@@ -43,6 +43,7 @@ appuyer dessus. Les touches restent les mêmes d'une étape à l'autre :
 | **J** / **K** | défiler vers le bas / le haut, du côté encadré |
 | **H** / **L** | se déplacer à gauche / à droite |
 | **Alt + Maj + H** / **L** | passer à l'étape / au panneau de côté, l'aparté s'il n'y en a pas ; **AltGr** ou les flèches marchent aussi |
+| **/** ou **Ctrl + K** | trouver une séance de n'importe quel parcours, par son identifiant (`s111`) ou des mots de son titre ; aussi la loupe de l'en-tête |
 
 Avec le panneau de côté ouvert, un cadre montre le côté qui a le clavier : l'étape ou le panneau.
 Les touches des boutons et le défilement vont de ce côté.

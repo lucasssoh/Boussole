@@ -583,6 +583,14 @@ export const FR: Translations = {
       importance: { key: 'Indispensable', useful: 'Utile', none: 'Hors examen' },
     },
   },
+  search: {
+    open: 'Trouver une séance (/)',
+    title: 'Trouver une séance',
+    placeholder: 'Identifiant ou mots du titre',
+    results: 'Séances trouvées',
+    hint: 'Tape un identifiant comme s111, ou des mots du titre.',
+    none: 'Aucune séance trouvée. Essaie son identifiant, comme s111.',
+  },
   panel: {
     resize: 'Fais glisser pour élargir ou rétrécir le panneau ; double-clic pour sa largeur habituelle',
     close: 'Fermer',
