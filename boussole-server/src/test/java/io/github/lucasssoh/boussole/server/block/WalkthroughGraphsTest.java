@@ -13,6 +13,7 @@ import io.github.lucasssoh.boussole.format.model.block.WalkthroughStage;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
@@ -37,7 +38,7 @@ class WalkthroughGraphsTest {
         WalkthroughBlock walkthrough = new WalkthroughBlock("La table MAC", List.of(
                 new WalkthroughStage("A émet", List.<Block>of(star("A", "S", "C", "B")), AT),
                 new WalkthroughStage("B répond", List.<Block>of(star("B", "S", "C", "A")), AT),
-                new WalkthroughStage("Sans C", List.<Block>of(star("B", "S", "A")), AT)), AT);
+                new WalkthroughStage("Sans C", List.<Block>of(star("B", "S", "A")), AT)), OptionalInt.empty(), AT);
 
         BlockView.Walkthrough view = (BlockView.Walkthrough) BlockViewMapper.forContent("").block(walkthrough);
 
@@ -49,7 +50,7 @@ class WalkthroughGraphsTest {
     void a_graph_with_a_node_the_first_one_has_not_is_placed_on_its_own() {
         WalkthroughBlock walkthrough = new WalkthroughBlock("Un nœud de plus", List.of(
                 new WalkthroughStage("Trois", List.<Block>of(star("A", "S", "B")), AT),
-                new WalkthroughStage("Quatre", List.<Block>of(star("D", "S", "A", "B")), AT)), AT);
+                new WalkthroughStage("Quatre", List.<Block>of(star("D", "S", "A", "B")), AT)), OptionalInt.empty(), AT);
 
         BlockView.Walkthrough view = (BlockView.Walkthrough) BlockViewMapper.forContent("").block(walkthrough);
 

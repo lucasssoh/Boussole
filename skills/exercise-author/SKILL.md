@@ -293,6 +293,27 @@ the stars follow from the weight ticked.
   unless fixing it is the exercise).
 - The solution still explains the reasoning; the rubric does not replace it.
 
+## Time
+
+**Every exercise says its time, `minutes=N`: the time a learner needs at a normal pace**, from
+reading the statement to the answer checked. Do the exercise yourself first, then count:
+
+- a hand simulation (an algorithm run on data, a table filled step by step): 1 to 2 minutes per
+  step of the algorithm, so a dynamic programme over 4 tasks is 8 to 12 minutes, not 3;
+- a proof to write on paper: 5 to 15 minutes; a whole problem, more;
+- a value to compute in one or two lines: 2 to 4 minutes;
+- a few gaps to type or to pick: 1 per typed gap, 0.5 per choice;
+- a single-choice `mcq`: 1 to 2 minutes; reading the statement: 200 words a minute.
+
+```markdown
+::::exercise{#s111-a2 type=fill minutes=12}
+```
+
+Without `minutes`, Boussole estimates from the statement, the answer and the solution
+(FORMAT.md §5.7), and `boussole validate` warns (`P018`) on an exercise it estimates at 10 minutes
+or more: that estimate is the least sure. An `:::example` and a `::::walkthrough` take `minutes`
+too (the `seance-write` playbook).
+
 ## Check
 
 Run `boussole validate .`: every exercise needs exactly one `solution`, an `answer` of its type

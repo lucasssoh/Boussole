@@ -55,7 +55,7 @@ Your agent asks what you want to be able to do, looks for open sources (official
 university courses, open textbooks) and shows them to you before making the plan. Every source
 keeps its address and licence; in the sessions, a :term[link]{id=link} opens it beside the text.
 
-::::exercise{#g2-a1 type=order}
+::::exercise{#g2-a1 type=order minutes=2}
 Put the steps in order, from an empty folder to an open track.
 
 :::answer

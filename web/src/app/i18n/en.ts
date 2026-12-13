@@ -58,6 +58,7 @@ export const EN = {
     chapters: 'All the chapters',
   },
   session: {
+    readingTime: '{{minutes}} min read',
     boardHint: 'Drag to move around · wheel to zoom',
     boardZoom: 'Zoom of the canvas',
     boardFit: 'See all',

@@ -21,6 +21,7 @@ import { TrackLanguagesComponent } from './track-languages.component';
 import { SessionPathComponent } from './session-path.component';
 import { BlockView, Prerequisite, SessionPart } from '../core/api';
 import { SessionScreen, sessionPlan } from './session-screens';
+import { shownMinutes, stepMinutes } from './step-time';
 import { FirstAnswer, SessionRun } from './session-run';
 import { StarsComponent } from './stars.component';
 import { MAX_STARS, StarTone, averageStars, blockStarTone, starSummary } from './stars';
@@ -293,6 +294,9 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
               @if (timed() && !run.started()) {
                 <p class="frame warning">{{ 'timed.notStarted' | transloco }}</p>
               } @else {
+                @if (shown.kind === 'explanation') {
+                  <p class="step-time"><span class="tag">{{ 'session.readingTime' | transloco: { minutes: readingMinutes(shown.blocks) } }}</span></p>
+                }
                 @if (onCanvas()) {
                   <!-- The step drawn on a board: one plane, framed, moved by hand and zoomed; each piece a card, arrows in reading order. -->
                   <div class="step-board" (pointerdown)="boardDown($event)" (wheel)="boardWheel($event)">
@@ -685,6 +689,10 @@ export class SessionPageComponent {
     return blocking < 0 ? screens.length - 1 : blocking;
   });
   protected readonly roundedQuestionMinutes = computed(() => Math.round(this.opened()?.questionMinutes ?? 0));
+  /** The time an explanation takes to read, shown above it, so that the learner can plan the step. */
+  protected readingMinutes(blocks: BlockView[]): number {
+    return shownMinutes(stepMinutes(blocks));
+  }
   protected readonly remaining = computed(() => clock(this.run.remainingSeconds() ?? 0));
 
   constructor() {

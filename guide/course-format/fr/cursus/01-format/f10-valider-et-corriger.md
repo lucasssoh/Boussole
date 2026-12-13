@@ -213,7 +213,7 @@ souvent son ancien `id`.
 :::::
 
 :::::practice
-::::exercise{#f10-p1 type=free}
+::::exercise{#f10-p1 type=free minutes=25}
 À toi d'écrire : la séance `s2` des bases de Git, « Le premier commit », dans
 `cursus/01-premiers-pas/s2-premier-commit.md`. Il lui faut un en-tête, un échauffement sur `s1`,
 une notion avec son exemple et une question, puis un point de contrôle. Lance `boussole validate`

@@ -53,7 +53,7 @@ final class ExerciseDirectiveParser implements DirectiveParser {
                 parts.hints(),
                 parts.solution(directive, context),
                 RubricReader.read(type, parts.rubrics(), context),
-                directive.attributes().positiveInteger("minutes"),
+                directive.attributes().minutes(),
                 directive.attributes().flag("hook"),
                 directive.attributes().flag("paper"),
                 context.position(directive.line())));

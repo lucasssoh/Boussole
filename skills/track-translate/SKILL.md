@@ -38,6 +38,8 @@ choices, feedback, hints, solutions, captions, lexicon terms and definitions, la
 - what a question asks: the same choices in the same order, the same ones ticked `[x]`, the same
   gaps `[[N]]` and their kind, the same items to order and pairs to match, the same numbers;
 - code, commands, file names, maths and URLs, unless they are prose.
+- the attributes of a directive (`minutes=`, `type=`, `paper=`…): the time a block takes does not
+  change with the language.
 
 Each session you translate keeps its `written_by` lines and gets yours, `role: translated`, with
 your exact model ID, your tool and today's date.

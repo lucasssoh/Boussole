@@ -114,49 +114,50 @@ d'exemple, et une durée qui est un vrai temps limite.
 
 ## Le bon nombre de questions {#minutes}
 
-**Combien de questions pour cinq minutes ?** Boussole estime le temps de chaque question :
+**Combien de questions pour cinq minutes ?** On additionne le temps de chaque question. Un
+exercice dit le sien avec `minutes=N` (séance f6) : `::::exercise{#r9-q2 type=text minutes=3}`.
+Sans lui, Boussole l'estime : un QCM prend 1 minute, ou 1,5 avec `multiple=true` ; un exercice, le
+temps de lire son énoncé et la moitié de sa solution, plus sa réponse :
 
-| Question | Minutes estimées |
+| Réponse | Minutes estimées |
 |---|---|
-| `mcq` | 1, ou 1,5 avec `multiple=true` |
-| `order`, `match` | 2 |
-| `numeric`, `text` | 3 |
+| `order`, `match` | 0,5 par élément ou par paire, 2 au moins |
+| `numeric`, `text` | 2 |
 | `fill` | 1 par trou à taper, 0,5 par trou à liste, 1 au moins |
-| `free` | 8 |
+| `free` | 8, ou 10 avec `paper=true` |
 
-Le total doit tomber entre 80 % et 110 % de la durée (`P008` sinon). Quand une question prend
-plus ou moins de temps que son type, `minutes=N` le dit : `::::mcq{#r9-q2 minutes=2}`.
+Le total doit tomber entre 80 % et 110 % de la durée (`P008` sinon).
 
 :::example[Compter les minutes de r9]
 | Question | Type | Minutes |
 |---|---|---|
 | `s1-a1` | `mcq` | 1 |
-| `s2-a2` | `order` | 2 |
+| `s2-a2` | `order`, `minutes=2` | 2 |
 | `r9-q1` | `mcq` | 1 |
 | **Total** | | **4** |
 
 La durée est de 5 minutes : il faut entre 4 (80 %) et 5,5 (110 %). Avec 4, `r9` passe. Une
-question `text` de plus (3 minutes) ferait 7 : trop, le validateur signalerait `P008`.
+question `text` de `minutes=3` de plus ferait 7 : trop, le validateur signalerait `P008`.
 :::
 
 ::::exercise{#f9-a3 type=numeric unit=minutes}
-Une révision contient 4 QCM simples, 2 exercices `order` et un `fill` à 2 trous à liste. Combien
-de minutes Boussole estime-t-il ?
+Une révision contient 4 QCM simples, 2 exercices `order` de `minutes=2` et un `fill` de
+`minutes=1`. Combien de minutes Boussole compte-t-il ?
 
 :::answer
 9
 :::
 
 :::hint
-Compte type par type : les QCM, puis les `order`, puis le `fill`.
+Compte question par question : les QCM, puis les `order`, puis le `fill`.
 :::
 
 :::hint
-4 × 1, puis 2 × 2, puis 2 × 0,5 (et au moins 1 pour un `fill`).
+4 × 1 pour les QCM, puis 2 × 2, puis 1 : chaque exercice compte ses `minutes`.
 :::
 
 :::solution
-4 × 1 + 2 × 2 + 2 × 0,5 = 4 + 4 + 1 = **9** minutes.
+4 × 1 + 2 × 2 + 1 = 4 + 4 + 1 = **9** minutes.
 :::
 ::::
 
@@ -238,7 +239,7 @@ côté (`F046`)** jusqu'à ce que l'apprenant déverrouille le parcours.
 
 :::::checkpoint
 ::::mcq{#f9-c1}
-Ta révision de 5 minutes compte trois exercices `text`. Que fais-tu ?
+Ta révision de 5 minutes compte trois exercices `text` de `minutes=3`. Que fais-tu ?
 
 - [x] Tu gardes un exercice `text` et tu ajoutes deux QCM
 - [ ] Tu gardes les trois exercices `text`, sans rien ajouter
@@ -247,7 +248,7 @@ Ta révision de 5 minutes compte trois exercices `text`. Que fais-tu ?
   > 9 minutes dépassent encore 6,6, le maximum pour 6 minutes.
 
 :::hint
-Un exercice `text` compte 3 minutes, un QCM 1.
+Chaque exercice `text` compte ses 3 minutes, un QCM 1.
 :::
 
 :::solution

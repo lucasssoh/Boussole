@@ -11,6 +11,9 @@ import java.util.Set;
  */
 public record DirectiveAttributes(Map<String, String> values) {
 
+    public static final String MINUTES = "minutes";
+    static final int MAX_MINUTES = 240;
+
     public static DirectiveAttributes none() {
         return new DirectiveAttributes(Map.of());
     }
@@ -46,6 +49,27 @@ public record DirectiveAttributes(Map<String, String> values) {
         } catch (NumberFormatException e) {
             throw new InvalidAttributeException(name, "must be a whole number, not `" + value.get() + "`");
         }
+    }
+
+    /**
+     * {@code minutes}: the time a block takes at a normal pace, which overrides the estimate; a whole
+     * number from 1 to {@value #MAX_MINUTES}, the longest session.
+     */
+    public OptionalInt minutes() {
+        Optional<String> value = text(MINUTES);
+        if (value.isEmpty()) {
+            return OptionalInt.empty();
+        }
+        try {
+            int number = Integer.parseInt(value.get());
+            if (number >= 1 && number <= MAX_MINUTES) {
+                return OptionalInt.of(number);
+            }
+        } catch (NumberFormatException e) {
+            // reported below
+        }
+        throw new InvalidAttributeException(MINUTES, "is the time it takes at a normal pace, a whole number of minutes from 1 to "
+                + MAX_MINUTES + " such as `minutes=5`, not `" + value.get() + "`");
     }
 
     public boolean flag(String name) {

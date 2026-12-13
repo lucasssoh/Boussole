@@ -23,6 +23,9 @@ written_by:
 - an explanation, an example or a question per step;
 - a wrap-up at the end.
 
+Each step shows how long it takes at a normal pace, so you can plan it: beside a question, beside
+an example, above an explanation ("3 min read").
+
 **Next** and **Previous**, or the arrow keys, move from one step to the other.
 
 No mouse needed: in the step, every button, link and choice shows its key. Type it to press it.

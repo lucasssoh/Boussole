@@ -60,6 +60,7 @@ export const FR: Translations = {
     chapters: 'Tous les chapitres',
   },
   session: {
+    readingTime: '{{minutes}} min de lecture',
     boardHint: 'Fais glisser pour te déplacer · molette pour zoomer',
     boardZoom: 'Zoom du canevas',
     boardFit: 'Tout voir',

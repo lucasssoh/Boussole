@@ -303,7 +303,7 @@ a notion.
 
 **Timed sessions** (`kind: review` or `exam`) only ask questions, against the clock: an optional
 introduction, then exercises, MCQs and `::ref`s, with no notion and no `example`. Their questions'
-estimated times (§5.6) add up to the time allowed. In an exam, hints are not shown and the corrections
+estimated times (§5.7) add up to the time allowed. In an exam, hints are not shown and the corrections
 come when the time is up or the learner ends the exam; in a review, hints are available before
 each answer and the correction right after it.
 
@@ -331,10 +331,10 @@ each answer and the correction right after it.
 
 | Directive | Kind | Meaning |
 |---|---|---|
-| `example` | container | A worked example, solution included and visible. One per notion. |
+| `example` | container | A worked example, solution included and visible. One per notion. `minutes=N`: the time it takes at a normal pace, when it differs from the estimate (§5.7). |
 | `recall` | container | A reminder of a term or prerequisite, just before it is needed. |
 | `landmark` | container | What the whole track keeps coming back to: the program of the running example, a figure, a table, an algorithm. `{#id}` required, unique in the track; the label is its title (`F050` without a title or content). Shown where it is written, then kept in view in a panel beside the steps of its session and of every session that lists it in `landmarks`. One or two per track: what the learner would otherwise scroll back to find. |
-| `walkthrough` | container | An explanation shown **one stage at a time**, for anything that goes from one state to another: a pivot, a phase that ends and the next that starts, a proof in steps, a packet going through the layers. It holds only `stage` parts, at least two; the label is its title (`F051` otherwise). The learner moves from one stage to the next and back with *Before* and *After*, or jumps to any stage from the points beside it. |
+| `walkthrough` | container | An explanation shown **one stage at a time**, for anything that goes from one state to another: a pivot, a phase that ends and the next that starts, a proof in steps, a packet going through the layers. It holds only `stage` parts, at least two; the label is its title (`F051` otherwise). The learner moves from one stage to the next and back with *Before* and *After*, or jumps to any stage from the points beside it. `minutes=N` as for an `example`. |
 | `stage` | container | One stage of a `walkthrough`: `:::stage[the move it shows]`, a title without a number (Boussole numbers the stages, and leaves out « ② », « 2. » or « Step 2 : » written first), then the state it leads to (a table, a system, a figure) and the sentences on the move. Its `graph` and `plane` blocks are shown first, above the rest, in their order, and its tables last, below its sentences, in theirs; its graphs keep the places of the walkthrough's first graph when all their nodes are in it, so the figure never turns around from one stage to the next. Only inside a `walkthrough` (`F051`). |
 | `note`, `tip`, `warning`, `beyond` | container | Callouts. `beyond` holds what does **not** come from the documents of the track, and says where it comes from: a web source (`:link`) or general knowledge. |
 | `term` | inline | Hover definition from the lexicon. `{id=…}` is optional when the text equals a term or alias, ignoring case (`:term[Dépôt]` finds the term `dépôt`). |
@@ -558,21 +558,13 @@ Where each directive may appear:
 
 Every exercise has an `id` that is **unique in the subject and never reused**. An exercise or a
 MCQ may also have `minutes=N`, the time it takes at a normal pace when it differs from the
-estimate of its type. A `free` exercise may have `paper=true`: it is answered away from the
+estimate (§5.7). A `free` exercise may have `paper=true`: it is answered away from the
 screen, on paper as at the exam or in the learner's own editor, so the interface shows no text
 area, only its time and the button to the solution. `hook=true` marks a **hook**: a guess, in the warmup, on what the session is
 about to teach; it earns no points and is not counted in *first try* (`F043` elsewhere than in a
-warmup). The time each type takes:
+warmup).
 
-| Question | Estimated minutes |
-|---|---|
-| `mcq` | 1, or 1.5 with `multiple=true` |
-| `order`, `match` | 2 |
-| `numeric`, `text` | 3 |
-| `fill` | 1 per typed gap, 0.5 per choice gap (at least 1) |
-| `free` | 8 |
-
-These estimates size timed sessions. The convention is
+The convention for IDs is
 `<session>-<letter><n>`: `s11-a1` (À toi), `s11-w1` (warmup), `s11-c1` (checkpoint),
 `s11-p1` (practice), and `r19-q1` for a question written in a review or an exam (`q`, since
 those have no parts). The validator checks the syntax of an ID (`F004`) and that it is unique
@@ -660,6 +652,52 @@ a later session.
 again a question of an earlier session, and how a review asks again the questions of a
 chapter.
 
+### 5.7 Time at a normal pace
+
+Each step shows the time it takes at a normal pace, so that the learner can plan it: beside the
+ID of a question, beside the title of an example, above an explanation (*3 min read*), in whole
+minutes, at least 1. Boussole estimates it from what the step holds. `minutes=N` on an
+`exercise`, a `mcq`, an `example` or a `walkthrough` replaces the estimate: a whole number from 1
+to 240 (`F027` otherwise).
+
+**Write `minutes` on every exercise, example and walkthrough.** Only the author knows the work a
+block asks. Rules of thumb:
+
+- reading: 200 words a minute, more for formulas and tables;
+- a hand simulation (an algorithm run on data, a table filled step by step): 1 to 2 minutes per
+  step of the algorithm;
+- a proof or a model to write on paper: 5 to 15 minutes;
+- a choice among a few options: about 1 minute.
+
+What is read, when no `minutes` is given:
+
+| Content | Estimated minutes |
+|---|---|
+| Prose | 1 per 200 words |
+| A formula in a sentence (`$…$`) | 0.05 more each |
+| A line of a formula set apart (`$$…$$`) | 0.2 |
+| A row of a table | 0.15 |
+| A line of code | 0.05 |
+| A line of an `algorithm` | 0.1 |
+| An image, a `mermaid` diagram, a `graph`, a `plane` | 0.3 |
+| A `walkthrough` | what its stages hold, and 0.25 per stage to compare it with the one before |
+| An `example`, a `recall`, a `landmark`, a callout | what it holds |
+| A `video`, a `pdf`, a `link`, a `project` | nothing: it opens beside the text, and the learner may leave it |
+
+A `mcq` takes 1 minute, or 1.5 with `multiple=true`, its reading included. An `exercise` takes the
+time to read its statement, the time of its answer, and half the time to read its `solution`: the
+solution shows the work the question asks, which the learner does before reading it.
+
+| Answer | Estimated minutes |
+|---|---|
+| `order`, `match` | 0.5 per item or pair, at least 2 |
+| `numeric`, `text` | 2 |
+| `fill` | 1 per typed gap or number, 0.5 per choice gap, at least 1 |
+| `free` | 8, or 10 with `paper=true` |
+
+The estimates of the questions also size timed sessions (§5.3, `P008`). An exercise estimated at 10
+minutes or more without `minutes` is reported (`P018`): it is the estimate least sure.
+
 ---
 
 ## 6. Validation
@@ -728,6 +766,7 @@ chapter.
 | `P015` | warning | A `mcq` whose right choice stands out: it is the only one to give a reason (« : … », « car », « parce que »…), or it is much longer than every wrong one (half as long again, and 15 characters more). |
 | `P016` | warning | An `exercise` or a `mcq` whose statement sends the learner to another session (« l'atelier de s51 ») or to another question (« le tableau final de l'exercice s24-p1 ») for its data: the statement gives what the question needs and names its origin in words, since the learner does not know sessions by their IDs, or the track keeps it in view with a `landmark`. Only IDs with a digit are looked for, outside formulas and code. |
 | `P017` | warning | A point or a corner of a shape of a `plane` beyond its axes: it is cut from the drawing. |
+| `P018` | warning | An `exercise` without `minutes` estimated at 10 minutes or more (§5.7): a free answer, many gaps, a solution that unrolls a long work. Do it, then write the time it took at a normal pace, `minutes=N`. |
 
 `P001`, `P002`, `P006` and `P007` apply to lessons only; `P004` does not apply to exams, which
 show no hints.

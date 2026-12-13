@@ -76,13 +76,16 @@ package "block" {
     +blocks(List<Block>) : List<BlockView>
   }
   interface BlockView <<sealed, JSON type>>
+  note right of BlockView : minutes on what is read (prose, example, walkthrough,\nrecall, callout, landmark, graph, plane, algorithm)\nand on each question: the interface adds up a step
   class "BlockView.Landmark" as LandmarkView <<record>> {
     id, title
     blocks : List<BlockView>
+    minutes : double
   }
   class "BlockView.Walkthrough" as WalkthroughView <<record>> {
     title
     stages : List<StageView>
+    minutes : double
   }
   class "BlockView.Project" as ProjectView <<record>> {
     label, folder
@@ -90,10 +93,12 @@ package "block" {
   class "BlockView.Plane" as PlaneView <<record: in the units of the axes; segments with their places, a rectangle as four corners>> {
     label, x, y, xLabel, yLabel
     points, segments, shapes, lines
+    minutes : double
   }
   class "BlockView.Algorithm" as AlgorithmView <<record>> {
     label : String
     lines : List<AlgorithmLineView>
+    minutes : double
   }
   interface InputView <<sealed, JSON kind; free: paper, rubric>>
   class HintsView <<record>>

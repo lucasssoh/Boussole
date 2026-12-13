@@ -66,7 +66,8 @@ public enum DiagnosticCode {
     P014(WARNING, "notion that cites no source"),
     P015(WARNING, "MCQ whose right choice stands out"),
     P016(WARNING, "question that sends the learner elsewhere for its data"),
-    P017(WARNING, "plane item beyond its axes");
+    P017(WARNING, "plane item beyond its axes"),
+    P018(WARNING, "long exercise that does not say its time");
 
     private final DiagnosticSeverity severity;
     private final String summary;

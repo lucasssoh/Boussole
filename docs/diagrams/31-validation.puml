@@ -49,6 +49,7 @@ package "validate" {
     class SingleExampleRule <<P002>>
     class PartOrderRule <<P003>>
     class HintPresenceRule <<P004>>
+    class ExerciseTimeRule <<P018>>
     class DeclaredTermsRule <<P005>>
     class ClosingRule <<P006>>
     class QuickCheckRule <<P007>>
@@ -106,6 +107,8 @@ ValidationRule <|.. NotionExerciseRule
 ValidationRule <|.. SingleExampleRule
 ValidationRule <|.. PartOrderRule
 ValidationRule <|.. HintPresenceRule
+ValidationRule <|.. ExerciseTimeRule
+ExerciseTimeRule ..> QuestionTimeEstimator : estimate
 ValidationRule <|.. DeclaredTermsRule
 ValidationRule <|.. ClosingRule
 ValidationRule <|.. QuickCheckRule

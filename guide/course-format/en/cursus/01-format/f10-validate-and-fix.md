@@ -212,7 +212,7 @@ often keeps its old `id`.
 :::::
 
 :::::practice
-::::exercise{#f10-p1 type=free}
+::::exercise{#f10-p1 type=free minutes=25}
 Your turn to write: session `s2` of Git basics, "The first commit", in
 `cursus/01-first-steps/s2-first-commit.md`. It needs a front matter, a warmup on `s1`, a notion
 with its example and a question, then a checkpoint. Run `boussole validate` until `no problem`.

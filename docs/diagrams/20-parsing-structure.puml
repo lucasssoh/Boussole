@@ -58,6 +58,7 @@ package "parse" {
   class DirectiveAttributes <<record>> {
     +text(name) / required(name)
     +positiveInteger(name) / flag(name)
+    +minutes() : OptionalInt
   }
   class InvalidAttributeException
 }
@@ -81,10 +82,10 @@ package "parse.directive" {
   }
   class CheckedDirective <<record>>
   class DirectivePlaces <<constants>>
-  class ExampleDirectiveParser
+  class ExampleDirectiveParser <<minutes>>
   class RecallDirectiveParser
   class LandmarkDirectiveParser
-  class WalkthroughDirectiveParser <<stage parts>>
+  class WalkthroughDirectiveParser <<stage parts, minutes>>
   class CalloutDirectiveParser
   class VideoDirectiveParser
   class PdfDirectiveParser

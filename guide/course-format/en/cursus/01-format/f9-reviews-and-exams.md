@@ -113,49 +113,50 @@ duration that is a real time limit.
 
 ## The right number of questions {#minutes}
 
-**How many questions for five minutes?** Boussole estimates the time of each question:
+**How many questions for five minutes?** Add up the time of each question. An exercise says its
+own with `minutes=N` (session f6): `::::exercise{#r9-q2 type=text minutes=3}`. Without it, Boussole
+estimates: an MCQ takes 1 minute, or 1.5 with `multiple=true`; an exercise, the time to read its
+statement and half its solution, plus its answer:
 
-| Question | Estimated minutes |
+| Answer | Estimated minutes |
 |---|---|
-| `mcq` | 1, or 1.5 with `multiple=true` |
-| `order`, `match` | 2 |
-| `numeric`, `text` | 3 |
+| `order`, `match` | 0.5 per item or pair, at least 2 |
+| `numeric`, `text` | 2 |
 | `fill` | 1 per typed gap, 0.5 per list gap, at least 1 |
-| `free` | 8 |
+| `free` | 8, or 10 with `paper=true` |
 
-The total must fall between 80 % and 110 % of the duration (`P008` otherwise). When a question
-takes more or less time than its type, `minutes=N` says so: `::::mcq{#r9-q2 minutes=2}`.
+The total must fall between 80 % and 110 % of the duration (`P008` otherwise).
 
 :::example[Counting the minutes of r9]
 | Question | Type | Minutes |
 |---|---|---|
 | `s1-a1` | `mcq` | 1 |
-| `s2-a2` | `order` | 2 |
+| `s2-a2` | `order`, `minutes=2` | 2 |
 | `r9-q1` | `mcq` | 1 |
 | **Total** | | **4** |
 
 The duration is 5 minutes: it takes between 4 (80 %) and 5.5 (110 %). With 4, `r9` passes. One
-more `text` question (3 minutes) would make 7: too much, the validator would report `P008`.
+more `text` question of `minutes=3` would make 7: too much, the validator would report `P008`.
 :::
 
 ::::exercise{#f9-a3 type=numeric unit=minutes}
-A review holds 4 single-answer MCQs, 2 `order` exercises and a `fill` with 2 list gaps. How many
-minutes does Boussole estimate?
+A review holds 4 single-answer MCQs, 2 `order` exercises of `minutes=2` and a `fill` of
+`minutes=1`. How many minutes does Boussole count?
 
 :::answer
 9
 :::
 
 :::hint
-Count type by type: the MCQs, then the `order`s, then the `fill`.
+Count question by question: the MCQs, then the `order`s, then the `fill`.
 :::
 
 :::hint
-4 × 1, then 2 × 2, then 2 × 0.5 (and at least 1 for a `fill`).
+4 × 1 for the MCQs, then 2 × 2, then 1: each exercise counts its `minutes`.
 :::
 
 :::solution
-4 × 1 + 2 × 2 + 2 × 0.5 = 4 + 4 + 1 = **9** minutes.
+4 × 1 + 2 × 2 + 1 = 4 + 4 + 1 = **9** minutes.
 :::
 ::::
 
@@ -237,7 +238,7 @@ the track.
 
 :::::checkpoint
 ::::mcq{#f9-c1}
-Your review of 5 minutes has three `text` exercises. What do you do?
+Your review of 5 minutes has three `text` exercises of `minutes=3`. What do you do?
 
 - [x] Keep one `text` exercise and add two MCQs
 - [ ] Keep all three `text` exercises, adding nothing
@@ -246,7 +247,7 @@ Your review of 5 minutes has three `text` exercises. What do you do?
   > 9 minutes is still more than 6.6, the maximum for 6 minutes.
 
 :::hint
-A `text` exercise counts 3 minutes, an MCQ 1.
+Each `text` exercise counts its 3 minutes, an MCQ 1.
 :::
 
 :::solution

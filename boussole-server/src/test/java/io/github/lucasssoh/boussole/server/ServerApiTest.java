@@ -296,6 +296,16 @@ class ServerApiTest {
     }
 
     @Test
+    void each_block_read_in_a_session_carries_its_time() throws Exception {
+        String session = get("/api/subjects/reseaux/sessions/s11").body();
+
+        assertThat(session)
+                .containsPattern("\\{\"type\":\"prose\",\"markdown\":\"(?:[^\"\\\\]|\\\\.)*\",\"minutes\":0\\.\\d+}")
+                .containsPattern("\\{\"type\":\"example\",\"label\":\"Ce que vaut la hiérarchie\",\"blocks\":\\[.*?],\"minutes\":\\d")
+                .contains("{\"depth\":2,\"text\":\"jeter le datagramme\"}],\"minutes\":0.6");
+    }
+
+    @Test
     void serves_the_documents_of_the_subject_only() throws Exception {
         assertThat(get("/api/subjects/reseaux/files/sources/Reseaux_Cours_Intro_2026.pdf").headers().firstValue("Content-Type"))
                 .contains("application/pdf");
@@ -340,7 +350,7 @@ class ServerApiTest {
 
         assertThat(answer.statusCode()).isEqualTo(200);
         assertThat(answer.body()).contains(
-                "\"blocks\":[{\"type\":\"prose\",\"markdown\":\"Le circuit virtuel **établit** un chemin d'abord.\"}]",
+                "\"blocks\":[{\"type\":\"prose\",\"markdown\":\"Le circuit virtuel **établit** un chemin d'abord.\",\"minutes\":0.035}]",
                 "\"rawText\":\"Le circuit virtuel", "::::mcq{#practice}",
                 "\"practice\":{\"statement\":\"Qui garde un état par communication ?\",\"choices\":[\"Le datagramme\",\"Le circuit virtuel\"],"
                         + "\"correct\":[1],\"explanation\":\"Le circuit virtuel, une entrée par circuit.\"}",

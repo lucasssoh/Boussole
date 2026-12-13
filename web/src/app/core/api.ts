@@ -188,19 +188,29 @@ export type BlockView =
   | ExerciseBlockView
   | MissingRefBlockView;
 
+/**
+ * A block that takes time to read: its minutes at a normal pace, unrounded, so that a step adds up
+ * its blocks (`learn/step-time.ts`). A question has its minutes too.
+ */
+export interface TimedBlock {
+  minutes: number;
+}
+
 export interface ProseBlockView {
   type: 'prose';
   markdown: string;
+  /** As for a {@link TimedBlock}; absent on a piece the interface cuts from a text, already counted in it. */
+  minutes?: number;
 }
 
-export interface ExampleBlockView {
+export interface ExampleBlockView extends TimedBlock {
   type: 'example';
   label: string;
   blocks: BlockView[];
 }
 
 /** What the track keeps coming back to: shown in place, and kept in view beside the steps. */
-export interface LandmarkBlockView {
+export interface LandmarkBlockView extends TimedBlock {
   type: 'landmark';
   id: string;
   title: string;
@@ -208,7 +218,7 @@ export interface LandmarkBlockView {
 }
 
 /** An explanation shown one stage at a time: each stage a state, and the move that leads to it. */
-export interface WalkthroughBlockView {
+export interface WalkthroughBlockView extends TimedBlock {
   type: 'walkthrough';
   title: string;
   stages: WalkthroughStageView[];
@@ -219,12 +229,12 @@ export interface WalkthroughStageView {
   blocks: BlockView[];
 }
 
-export interface RecallBlockView {
+export interface RecallBlockView extends TimedBlock {
   type: 'recall';
   blocks: BlockView[];
 }
 
-export interface CalloutBlockView {
+export interface CalloutBlockView extends TimedBlock {
   type: 'callout';
   kind: 'note' | 'tip' | 'warning' | 'beyond';
   blocks: BlockView[];
@@ -263,7 +273,7 @@ export interface PagePreview {
 
 /** A small graph drawn by Boussole; places are in grid units, one unit between neighbours. */
 /** Pseudo-code, one line per step; the interface numbers the lines. */
-export interface AlgorithmBlockView {
+export interface AlgorithmBlockView extends TimedBlock {
   type: 'algorithm';
   /** Empty when the algorithm has no title. */
   label: string;
@@ -271,7 +281,7 @@ export interface AlgorithmBlockView {
   lines: { depth: number; text: string }[];
 }
 
-export interface GraphBlockView {
+export interface GraphBlockView extends TimedBlock {
   type: 'graph';
   label: string;
   nodes: GraphNodeView[];
@@ -298,7 +308,7 @@ export interface GraphEdgeView {
 }
 
 /** A plane with its axes, in the units of the axes: Boussole draws it (plane-drawing.ts). */
-export interface PlaneBlockView {
+export interface PlaneBlockView extends TimedBlock {
   type: 'plane';
   label: string;
   x: PlaneRangeView;

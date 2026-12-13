@@ -31,7 +31,7 @@ are about the teaching contract and matter to the learner.
 | F023 | gaps `[[n]]` and answer lines differ | one answer line per gap |
 | F024, F025 | answer not a number, or invalid `re:` | write `2.5` or `3/4`; fix the regex |
 | F026 | container not closed | close it with as many colons as it opened with |
-| F027 | unknown or missing attribute | see the directive's attributes in FORMAT.md §5.5–5.6 |
+| F027 | unknown, missing or invalid attribute | see the directive's attributes in FORMAT.md §5.5–5.7; `minutes` is a whole number of minutes from 1 to 240 |
 | F030 | reference to an ID that does not exist | add the term to the lexicon, or fix the ID |
 | F031 | source file or page not found | use the exact file name in the sources folder and a real page |
 | F039 | a document from the web without its licence | read the licence on its page and write it in `licence`; when the page gives none, write `all rights reserved` and make sure the file is a source note, not a copy |
@@ -58,6 +58,7 @@ are about the teaching contract and matter to the learner.
 | P006, P007 | the session does not follow `learner.yaml` | close it as `closing` asks; add the quick MCQ before the example |
 | P011 | a `graph` of more than 12 nodes | split it into two graphs, or keep only what the explanation needs |
 | P017 | a point or a corner of a `plane` beyond its axes | widen `x=` or `y=` until it fits, or move the point |
+| P018 | an exercise without `minutes` looks long (10 minutes or more by its statement, its answer and its solution) | do it yourself, then write the time it takes at a normal pace, `minutes=N` (`exercise-author`: 1 to 2 minutes per step of a hand simulation, 5 to 15 for a proof on paper). Never shorten the exercise to silence it |
 | P014 | a notion cites no source | point to the page it relies on (`:pdf[…]{src=… page=…}`), or the web source (`:link`); put what comes from elsewhere in a `:::beyond` that says where |
 | P013 | `subject.yaml` without `level` or `domain` | write them as the `cursus-plan` playbook says, and show them to the learner |
 | P012 | a session without `written_by` | add your line: `- model: <your exact model ID>`, `tool: <the tool you run in>`, `date: <today>`; never guess another author |

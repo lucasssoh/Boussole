@@ -4,7 +4,7 @@ import { drawPlane, ticks } from './plane-drawing';
 
 const plane = (over: Partial<PlaneBlockView> = {}): PlaneBlockView => ({
   type: 'plane', label: '', x: { from: 0, to: 10 }, y: { from: 0, to: 10 }, xLabel: null, yLabel: null,
-  points: [], segments: [], shapes: [], lines: [], ...over,
+  points: [], segments: [], shapes: [], lines: [], minutes: 0.3, ...over,
 });
 
 describe('drawPlane', () => {

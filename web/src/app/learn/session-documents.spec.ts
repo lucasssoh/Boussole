@@ -20,7 +20,7 @@ describe('sessionDocuments', () => {
   it('gathers the pages of a document cited in blocks and in sentences, in page order, with the screens citing them', () => {
     const plan = sessionPlan([part([
       prose('Trois écritures (:pdf[transparent 2]{src=cours.pdf page=2}).'),
-      { type: 'example', label: 'Exemple', blocks: [pdf('Les trois formes', 'sources/cours.pdf', 2)] },
+      { type: 'example', label: 'Exemple', blocks: [pdf('Les trois formes', 'sources/cours.pdf', 2)], minutes: 1 },
       pdf('Le paradigme', 'sources/cours.pdf', 1),
     ])]);
     const [document] = sessionDocuments(plan, [], reading);

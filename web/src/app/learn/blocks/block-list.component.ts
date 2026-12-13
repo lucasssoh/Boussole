@@ -16,12 +16,14 @@ import { ProjectBlockComponent } from './project-block.component';
 import { ProseBlockComponent } from './prose-block.component';
 import { VideoBlockComponent } from './video-block.component';
 import { WalkthroughBlockComponent } from './walkthrough-block.component';
+import { shownMinutes } from '../step-time';
 
 /**
  * Shows a list of blocks, each with the component of its type. The switch mirrors the sealed
  * Block of boussole-format: a new block type is one more case here. Blocks that only hold other
  * blocks (example, landmark, recall, callout) are drawn here, around a nested list; a walkthrough
- * gets the nested list as a template, for the stage it shows. An example, a
+ * gets the nested list as a template, for the stage it shows. An example shows its time beside its
+ * title, as a question does. An example, a
  * graph, a plane or an algorithm has a button that keeps it in view beside the steps of the track.
  */
 @Component({
@@ -37,7 +39,7 @@ import { WalkthroughBlockComponent } from './walkthrough-block.component';
         @case ('example') {
           <section class="frame example pinnable">
             <app-pin-button [title]="block.label || ('block.example' | transloco)" [blocks]="block.blocks" />
-            <h4 class="frame-title named"><span class="frame-kind">{{ 'block.example' | transloco }}</span>@if (block.label) { <app-rich-text class="frame-label" [text]="block.label" />}</h4>
+            <h4 class="frame-title named"><span class="frame-kind">{{ 'block.example' | transloco }}</span>@if (block.label) { <app-rich-text class="frame-label" [text]="block.label" />}<span class="tag frame-time">{{ 'question.minutes' | transloco: { minutes: shown(block.minutes) } }}</span></h4>
             <app-block-list [blocks]="block.blocks" />
           </section>
         }
@@ -111,4 +113,5 @@ export class BlockListComponent {
   readonly blocks = input.required<BlockView[]>();
   /** The gaps of the fill exercise whose statement these blocks are, if any. */
   readonly fill = input<FillGaps | null>(null);
+  protected readonly shown = shownMinutes;
 }

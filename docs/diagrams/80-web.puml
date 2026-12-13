@@ -70,6 +70,7 @@ package "learn" {
     +replay()
   }
   class "sessionPlan()" as SessionPlan <<start, explanation, example, question…, end>>
+  class "step-time.ts" as StepTime <<stepMinutes(): the minutes of the blocks of a step added up; shownMinutes(): whole, at least 1>>
   class SessionSearchComponent <<the magnifier of the header, / or Ctrl+K: a session found by its ID or the words of its title, in every track; arrows, Enter, Escape>>
   class "searchSessions()" as SessionSearch <<exact ID, then IDs that begin so by number, then words of the title, accents ignored>>
   class PairPageComponent <<page /pair: a code typed, or one shown to accept>>
@@ -129,7 +130,7 @@ package "learn.question" {
   class ExerciseBlockComponent
   class QuestionFooterComponent <<hints, then one answer>>
   class QuestionCorrectionComponent <<why, beside the question>>
-  class QuestionHeaderComponent
+  class QuestionHeaderComponent <<ID, time, solved>>
   class QuestionState {
     progress, result, hints, solution : Signal
     picked, value, order, pairs, gaps, met : Signal
@@ -190,6 +191,9 @@ CourseMapComponent ..> ChapterColor
 SessionPageComponent --> LearnFacade
 SessionPageComponent *-- SessionRun : provides
 SessionPageComponent ..> SessionPlan : screens
+SessionPageComponent ..> StepTime : the time above an explanation
+BlockListComponent ..> StepTime : the time of an example
+QuestionHeaderComponent ..> StepTime : the time of a question
 SessionPageComponent ..> ServerSettingsService : free navigation?
 SessionPageComponent --> SessionPathComponent
 SessionPageComponent ..> SelectionPillsDirective : the screen

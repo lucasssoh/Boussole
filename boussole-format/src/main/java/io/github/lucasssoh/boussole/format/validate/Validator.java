@@ -4,6 +4,7 @@ import io.github.lucasssoh.boussole.format.diagnostic.DiagnosticCollector;
 import io.github.lucasssoh.boussole.format.validate.rule.ClosingRule;
 import io.github.lucasssoh.boussole.format.validate.rule.DeclaredTermsRule;
 import io.github.lucasssoh.boussole.format.validate.rule.DuplicateIdRule;
+import io.github.lucasssoh.boussole.format.validate.rule.ExerciseTimeRule;
 import io.github.lucasssoh.boussole.format.validate.rule.FillGapsRule;
 import io.github.lucasssoh.boussole.format.validate.rule.AuthorshipRule;
 import io.github.lucasssoh.boussole.format.validate.rule.HintPresenceRule;
@@ -69,6 +70,7 @@ public final class Validator {
                 new SingleExampleRule(),
                 new PartOrderRule(),
                 new HintPresenceRule(),
+                new ExerciseTimeRule(),
                 new AuthorshipRule(),
                 new TrackProfileRule(),
                 new CitationRule(),

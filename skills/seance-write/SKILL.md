@@ -88,6 +88,29 @@ Size the content to the planned `duration`, timed at a normal pace: about 15 min
 the closing to fit a time**; if the content clearly exceeds the duration, tell the learner the
 session should be split, and propose how.
 
+**Every exercise, example and walkthrough says its time: `minutes=N`.** Each step shows the
+learner how long it takes, so that they can plan it. Without `minutes`, Boussole estimates from
+the words and the answer, and misses the work a question hides (FORMAT.md §5.7). Count at a
+normal pace, for this learner, after doing the work yourself:
+
+| What the block asks | Minutes |
+|---|---|
+| Reading | 1 per 200 words, more for formulas and tables |
+| A worked example read and followed | its reading, plus 1 per calculation to check |
+| A walkthrough | about 1 per stage, 2 for a stage with a table or a calculation to follow |
+| A choice among a few options (`mcq`) | 1 to 2 |
+| A short value or a few gaps to type | 2 to 4 |
+| A hand simulation (an algorithm run on data, a table filled step by step) | 1 to 2 per step of the algorithm |
+| A proof, a model or a program to write on paper or in an editor | 5 to 15, more for a whole problem |
+
+```markdown
+:::example[Le tableau final]{minutes=4}
+::::walkthrough[Passer de la phase 1 à la phase 2]{minutes=6}
+::::exercise{#s111-a2 type=fill minutes=12}
+```
+
+Then check that the times of the session add up to about its `duration`.
+
 ## Writing rules
 
 - **Language**: the `lang` of `subject.yaml`, everywhere in the content. Directive names stay in

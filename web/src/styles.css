@@ -4522,6 +4522,18 @@ mark.mark-focus {
   margin: 1rem 0;
 }
 
+/* The time a step takes, as discreet as that of a question: above an explanation, beside the title of an example. */
+.step-time {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 0.4rem;
+}
+
+.frame-title .frame-time {
+  align-self: center;
+  letter-spacing: normal;
+}
+
 .question-header {
   display: flex;
   flex-wrap: wrap;

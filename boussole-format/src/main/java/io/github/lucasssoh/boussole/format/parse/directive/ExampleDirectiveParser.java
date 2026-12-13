@@ -6,11 +6,11 @@ import io.github.lucasssoh.boussole.format.parse.ParseContext;
 import java.util.Optional;
 import java.util.Set;
 
-/** {@code :::example[title]}: a worked example. */
+/** {@code :::example[title]{minutes=N}}: a worked example, and the time it takes when it differs from the estimate. */
 final class ExampleDirectiveParser implements DirectiveParser {
 
     private static final DirectiveSpec SPEC =
-            new DirectiveSpec("example", DirectiveKind.CONTAINER, Set.of(), Set.of(), DirectivePlaces.FLOW);
+            new DirectiveSpec("example", DirectiveKind.CONTAINER, Set.of(), Set.of("minutes"), DirectivePlaces.FLOW);
 
     @Override
     public DirectiveSpec spec() {
@@ -20,6 +20,7 @@ final class ExampleDirectiveParser implements DirectiveParser {
     @Override
     public Optional<Block> parse(CheckedDirective directive, ParseContext context) {
         return Optional.of(new ExampleBlock(
-                directive.label(), context.blocks(directive.children(), SPEC.name()), context.position(directive.line())));
+                directive.label(), context.blocks(directive.children(), SPEC.name()), directive.attributes().minutes(),
+                context.position(directive.line())));
     }
 }

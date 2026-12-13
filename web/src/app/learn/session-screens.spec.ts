@@ -2,7 +2,7 @@ import { BlockView, SessionPart } from '../core/api';
 import { sessionPlan } from './session-screens';
 
 const prose = (markdown: string): BlockView => ({ type: 'prose', markdown });
-const example: BlockView = { type: 'example', label: '', blocks: [] };
+const example: BlockView = { type: 'example', label: '', blocks: [], minutes: 1 };
 const mcq = (id: string): BlockView => ({
   type: 'mcq', id, multiple: false, statement: [], choices: ['a', 'b'], order: [1, 0], minutes: 1,
   hints: { total: 0, revealed: [] }, progress: { attempts: 0, solved: false, lastVerdict: null, answeredHere: null, answeredStars: null }, reused: false, hook: false,

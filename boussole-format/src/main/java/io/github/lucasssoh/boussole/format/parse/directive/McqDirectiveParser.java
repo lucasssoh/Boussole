@@ -38,7 +38,7 @@ final class McqDirectiveParser implements DirectiveParser {
                 read.choices(),
                 parts.hints(),
                 parts.solution(directive, context),
-                directive.attributes().positiveInteger("minutes"),
+                directive.attributes().minutes(),
                 directive.attributes().flag("hook"),
                 context.position(directive.line())));
     }

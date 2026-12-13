@@ -3,6 +3,7 @@ id: f6
 objectives:
   - Écrire un QCM avec ses retours, ses coups de pouce et sa solution.
   - Écrire un exercice à réponse numérique ou textuelle.
+  - Dire combien de temps prend chaque question, exemple et pas à pas, avec `minutes`.
 terms: [nudge, identifier, notion]
 prerequisites: [boussole-format.format.f4]
 written_by:
@@ -202,6 +203,52 @@ Les trois attributs sont dans le texte sous le tableau des types, et dans le tab
 :::solution
 `tolerance=0.01` (un écart absolu), `unit=Mo` (affichée, pas tapée), `strict=true` (pour un
 exercice `text`).
+:::
+::::
+
+## Le temps d'une étape {#time}
+
+**Combien de temps va prendre cette étape ?** Chaque étape l'affiche, pour que l'apprenant
+s'organise : à côté de l'identifiant d'une question, à côté du titre d'un exemple, au-dessus d'une
+explication. Boussole l'estime d'après ce que l'étape contient : la lecture à 200 mots par minute,
+plus pour les formules et les tableaux ; pour un exercice, sa réponse et la moitié du temps de
+lecture de sa solution. Une estimation ne voit pas le travail qu'une question cache, alors
+l'auteur l'écrit : `minutes=N` sur chaque `exercise`, `mcq`, `example` et `walkthrough`, un nombre
+entier de 1 à 240.
+
+| Ce que le bloc demande | Minutes |
+|---|---|
+| un choix parmi quelques options | 1 à 2 |
+| une valeur courte à calculer | 2 à 4 |
+| une simulation à la main | 1 à 2 par étape de l'algorithme |
+| une preuve sur papier | 5 à 15 |
+
+:::example[Les temps de s2]{minutes=1}
+```markdown
+:::example[Ton premier commit]{minutes=3}
+::::exercise{#s2-a3 type=numeric minutes=2}
+```
+
+L'exemple prend 3 minutes à suivre ; l'exercice, 2. Un exercice sans `minutes` que Boussole estime
+à 10 minutes ou plus est signalé par le validateur (`P018`) : fais-le, puis écris son temps.
+:::
+
+::::mcq{#f6-a5}
+Un exercice demande de dérouler un algorithme à la main sur 5 tâches, une étape par tâche. Qu'écris-tu ?
+
+- [x] `minutes=8`, après l'avoir fait toi-même
+- [ ] Rien : Boussole estime chaque exercice
+  > Son estimation compte les mots et la réponse, pas le travail que la question cache.
+- [ ] `minutes=2`, le temps d'une réponse numérique
+  > 2 minutes, c'est le temps de taper une valeur, pas de la calculer en 5 étapes.
+
+:::hint
+Compte 1 à 2 minutes par étape de l'algorithme.
+:::
+
+:::solution
+**`minutes=8`** : 5 étapes à 1 à 2 minutes chacune font 5 à 10 minutes. Fais d'abord l'exercice
+toi-même, puis écris le temps qu'il t'a pris à un rythme normal.
 :::
 ::::
 

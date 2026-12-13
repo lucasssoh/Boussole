@@ -50,7 +50,7 @@ describe('the learner answer as the Aside reads it', () => {
   });
 
   it('finds the questions of a session and leaves out those with nothing given', () => {
-    const blocks: BlockView[] = [{ type: 'prose', markdown: 'x' }, mcq, { type: 'example', label: 'e', blocks: [exercise('t', { kind: 'text' })] }];
+    const blocks: BlockView[] = [{ type: 'prose', markdown: 'x' }, mcq, { type: 'example', label: 'e', blocks: [exercise('t', { kind: 'text' })], minutes: 1 }];
     const questions = questionsOf(blocks);
     expect([...questions.keys()]).toEqual(['q1', 't']);
     const answers = learnerAnswers(questions, new Map([

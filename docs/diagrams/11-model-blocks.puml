@@ -26,10 +26,12 @@ class PdfInlineDirective <<record>> {
 }
 class ExampleBlock <<record>> {
   label : String
+  minutes : OptionalInt
 }
 class RecallBlock <<record>>
 class WalkthroughBlock <<record>> {
   title : String
+  minutes : OptionalInt
 }
 class WalkthroughStage <<record>> {
   title : String
@@ -171,6 +173,12 @@ class QuestionTimeEstimator <<utility>> {
   +{static} minutes(ExerciseBlock) : double
   +{static} minutes(McqBlock) : double
 }
+note right of QuestionTimeEstimator : an exercise: its statement read,\nits answer by what it asks,\nhalf its solution read
+class ReadingTimeEstimator <<utility>> {
+  +{static} minutes(Block) : double
+  +{static} minutes(List<Block>) : double
+}
+note right of ReadingTimeEstimator : 200 words a minute, more for formulas,\ntables, code, figures; each stage
 class SourceReference <<record>>
 interface Answer <<sealed>>
 note bottom of Answer : see 12-model-answers
@@ -237,4 +245,7 @@ ExerciseSolution o-- "*" Block : content
 BlockWalker ..> Block : walks nested
 QuestionTimeEstimator ..> ExerciseBlock : estimates
 QuestionTimeEstimator ..> McqBlock : estimates
+QuestionTimeEstimator ..> ReadingTimeEstimator : statement, solution
+ReadingTimeEstimator ..> Block : estimates
+ReadingTimeEstimator ..> QuestionTimeEstimator : a question
 @enduml

@@ -7,6 +7,9 @@ import java.util.List;
 /**
  * A block as the interface receives it. A question never carries its answer, its hints not yet
  * revealed, or its solution: they are asked for separately, when the learner may see them.
+ * {@code minutes} is the time a block takes at a normal pace, unrounded, so that the interface adds
+ * up the blocks of a step: {@code ReadingTimeEstimator} for what is read, {@code QuestionTimeEstimator}
+ * for a question. A video, a document, a web page or a project opened beside the text has none.
  */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "type")
 @JsonSubTypes({
@@ -30,28 +33,28 @@ import java.util.List;
 public sealed interface BlockView {
 
     /** Markdown, rendered by the interface. */
-    record Prose(String markdown) implements BlockView {
+    record Prose(String markdown, double minutes) implements BlockView {
     }
 
-    record Example(String label, List<BlockView> blocks) implements BlockView {
+    record Example(String label, List<BlockView> blocks, double minutes) implements BlockView {
     }
 
     /** What the track keeps coming back to: shown in place, and kept in view beside the steps. */
-    record Landmark(String id, String title, List<BlockView> blocks) implements BlockView {
+    record Landmark(String id, String title, List<BlockView> blocks, double minutes) implements BlockView {
     }
 
     /** An explanation shown one stage at a time. */
-    record Walkthrough(String title, List<StageView> stages) implements BlockView {
+    record Walkthrough(String title, List<StageView> stages, double minutes) implements BlockView {
     }
 
     record StageView(String title, List<BlockView> blocks) {
     }
 
-    record Recall(List<BlockView> blocks) implements BlockView {
+    record Recall(List<BlockView> blocks, double minutes) implements BlockView {
     }
 
     /** {@code kind} is {@code note}, {@code tip} or {@code warning}. */
-    record Callout(String kind, List<BlockView> blocks) implements BlockView {
+    record Callout(String kind, List<BlockView> blocks, double minutes) implements BlockView {
     }
 
     /**
@@ -77,7 +80,7 @@ public sealed interface BlockView {
      * A graph to draw: each node at its place in grid units, {@code width} and {@code height} the
      * extent of those places; {@code text} is what a node shows, its label or else its ID.
      */
-    record Graph(String label, List<GraphNodeView> nodes, List<GraphEdgeView> edges, double width, double height)
+    record Graph(String label, List<GraphNodeView> nodes, List<GraphEdgeView> edges, double width, double height, double minutes)
             implements BlockView {
     }
 
@@ -94,7 +97,7 @@ public sealed interface BlockView {
      * null when there are none; a line without a label shows its equation.
      */
     record Plane(String label, PlaneRangeView x, PlaneRangeView y, String xLabel, String yLabel, List<PlanePointView> points,
-            List<PlaneSegmentView> segments, List<PlaneShapeView> shapes, List<PlaneLineView> lines) implements BlockView {
+            List<PlaneSegmentView> segments, List<PlaneShapeView> shapes, List<PlaneLineView> lines, double minutes) implements BlockView {
     }
 
     record PlaneRangeView(double from, double to) {
@@ -118,7 +121,7 @@ public sealed interface BlockView {
     }
 
     /** Pseudo-code, one line per step, numbered by the interface; {@code label} is empty without a title. */
-    record Algorithm(String label, List<AlgorithmLineView> lines) implements BlockView {
+    record Algorithm(String label, List<AlgorithmLineView> lines, double minutes) implements BlockView {
     }
 
     /** {@code text} may hold {@code $…$} math and end with a comment after {@code //} or {@code ▷}. */

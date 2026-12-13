@@ -3,6 +3,7 @@ id: f6
 objectives:
   - Write an MCQ with its feedback, nudges and solution.
   - Write an exercise with a numeric or a text answer.
+  - Say how long each question, example and walkthrough takes, with `minutes`.
 terms: [nudge, identifier, notion]
 prerequisites: [boussole-format.format.f4]
 written_by:
@@ -203,6 +204,52 @@ The three attributes are in the text under the table of types, and in the table 
 :::solution
 `tolerance=0.01` (an absolute gap), `unit=MB` (shown, not typed), `strict=true` (for a `text`
 exercise).
+:::
+::::
+
+## The time of a step {#time}
+
+**How long will this step take?** Each step shows it, so that the learner can plan: beside the ID
+of a question, beside the title of an example, above an explanation. Boussole estimates it from
+what the step holds: reading at 200 words a minute, more for formulas and tables; for an exercise,
+its answer and half the time to read its solution. An estimate does not see the work a question
+hides, so the author writes it: `minutes=N` on every `exercise`, `mcq`, `example` and
+`walkthrough`, a whole number from 1 to 240.
+
+| What the block asks | Minutes |
+|---|---|
+| a choice among a few options | 1 to 2 |
+| a short value to compute | 2 to 4 |
+| a hand simulation | 1 to 2 per step of the algorithm |
+| a proof on paper | 5 to 15 |
+
+:::example[The times of s2]{minutes=1}
+```markdown
+:::example[Your first commit]{minutes=3}
+::::exercise{#s2-a3 type=numeric minutes=2}
+```
+
+The example takes 3 minutes to follow; the exercise, 2. An exercise without `minutes` that
+Boussole estimates at 10 minutes or more is reported by the validator (`P018`): do it, then write
+its time.
+:::
+
+::::mcq{#f6-a5}
+An exercise asks to run an algorithm by hand on 5 tasks, one step per task. What do you write?
+
+- [x] `minutes=8`, after doing it yourself
+- [ ] Nothing: Boussole estimates every exercise
+  > Its estimate counts the words and the answer, not the work the question hides.
+- [ ] `minutes=2`, the time of a numeric answer
+  > 2 minutes is the time to type a value, not to compute it through 5 steps.
+
+:::hint
+Count 1 to 2 minutes per step of the algorithm.
+:::
+
+:::solution
+**`minutes=8`**: 5 steps at 1 to 2 minutes each make 5 to 10 minutes. Do the exercise yourself
+first, then write the time it took at a normal pace.
 :::
 ::::
 

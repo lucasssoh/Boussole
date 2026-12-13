@@ -56,7 +56,7 @@ officielle, cours d'université, manuels libres) et te les montre avant de faire
 source garde son adresse et sa licence ; dans les séances, un :term[lien]{id=lien} l'ouvre à côté
 du texte.
 
-::::exercise{#g2-a1 type=order}
+::::exercise{#g2-a1 type=order minutes=2}
 Remets les étapes dans l'ordre, du dossier vide au parcours ouvert.
 
 :::answer

@@ -15,14 +15,15 @@ import java.util.Set;
  * {@code ::::walkthrough[title]} holding {@code :::stage[title]} parts: an explanation shown one
  * stage at a time, each stage a state of the table, the system or the figure, and the move that
  * leads to it. It may also sit in an {@code :::example} or in the {@code :::solution} of a question, so
- * that the correction unrolls the resolution one move at a time.
+ * that the correction unrolls the resolution one move at a time. {@code minutes=N} gives the time it
+ * takes when it differs from the estimate.
  */
 final class WalkthroughDirectiveParser implements DirectiveParser {
 
     static final String STAGE = "stage";
 
     private static final DirectiveSpec SPEC = new DirectiveSpec(
-            "walkthrough", DirectiveKind.CONTAINER, Set.of(), Set.of(), DirectivePlaces.union(DirectivePlaces.FLOW, Set.of("example", "solution")));
+            "walkthrough", DirectiveKind.CONTAINER, Set.of(), Set.of("minutes"), DirectivePlaces.union(DirectivePlaces.FLOW, Set.of("example", "solution")));
 
     @Override
     public DirectiveSpec spec() {
@@ -49,7 +50,7 @@ final class WalkthroughDirectiveParser implements DirectiveParser {
             context.report(DiagnosticCode.F051, directive.line(), "a walkthrough needs at least two stages, it has " + stages.size()
                     + ": one :::stage[…] per state, from the first to the last");
         }
-        return Optional.of(new WalkthroughBlock(title, List.copyOf(stages), context.position(directive.line())));
+        return Optional.of(new WalkthroughBlock(title, List.copyOf(stages), directive.attributes().minutes(), context.position(directive.line())));
     }
 
     private static Optional<WalkthroughStage> stage(RawNode.Container part, ParseContext context) {

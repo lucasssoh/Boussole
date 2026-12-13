@@ -17,22 +17,25 @@ must fill that time, no more, no less.
 ## 1. Size it to the time
 
 Each question takes an estimated time at a normal pace: **choosing** an answer is quicker than
-**building** one.
+**building** one. Without `minutes`, an exercise takes the time to read its statement, the time of
+its answer below, and half the time to read its solution (FORMAT.md §5.7).
 
 | Question | Minutes |
 |---|---|
 | `mcq`, one answer | 1 |
 | `mcq`, `multiple=true` | 1.5 |
-| `order`, `match` | 2 |
-| `numeric`, `text` | 3 |
-| `fill` | 1 per typed gap, 0.5 per choice gap (at least 1) |
-| `free` | 8 |
+| `order`, `match` | 0.5 per item or pair, at least 2 |
+| `numeric`, `text` | 2 |
+| `fill` | 1 per typed gap or number, 0.5 per choice gap (at least 1) |
+| `free` | 8, or 10 with `paper=true` |
 
-A question that needs more (a long calculation, a whole problem) says so with `minutes=N`. Add
+**Every exercise you write says its time, `minutes=N`**, as the `exercise-author` playbook
+counts it: a hand simulation 1 to 2 minutes per step of the algorithm, a proof on paper 5 to 15.
+`boussole validate` warns (`P018`) on an exercise estimated at 10 minutes or more without it. Add
 questions until their total is **90 to 100 % of `duration`**: `boussole validate .` warns
 (`P008`) below 80 % or above 110 %.
 
-Example: a 20-minute review → 14 single-choice MCQs and 2 numeric exercises (14 + 6 = 20).
+Example: a 20-minute review → 14 single-choice MCQs and 2 exercises of `minutes=3` (14 + 6 = 20).
 
 ## 2. Choose the questions
 

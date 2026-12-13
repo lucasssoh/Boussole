@@ -18,7 +18,7 @@ describe('sharedFormulas', () => {
   });
 
   it('finds formulas inside a step by step and ignores short ones and those shown once', () => {
-    const walk: BlockView = { type: 'walkthrough', title: '', stages: [{ title: 'a', blocks: [{ type: 'prose', markdown: '$$E_k = E_{k-1} \\cup (E_{k-1}+p)$$' }] }] };
+    const walk: BlockView = { type: 'walkthrough', title: '', stages: [{ title: 'a', blocks: [{ type: 'prose', markdown: '$$E_k = E_{k-1} \\cup (E_{k-1}+p)$$' }] }], minutes: 1 };
     const shared = sharedFormulas([
       { kind: 'example', part: 0, blocks: [walk] },
       screen('$$E_k = E_{k-1} \\cup (E_{k-1}+p)$$ et $$x=1$$'),

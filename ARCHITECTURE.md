@@ -345,7 +345,10 @@ ScheduledEvent ─► ReminderPolicy ─► ReminderPlanner ─► ReminderSched
 **Durations are estimates, except for timed sessions.** The `duration` of a lesson is its content
 timed at a normal pace; a lesson ends with its closing, never with a timer. Reviews and exams
 (`kind: review`, `exam`) are timed: their duration is the time allowed, and their questions are
-sized to fill it. The player records the time actually spent,
+sized to fill it. Each block has its own time at a normal pace, which the step shows: the
+`minutes` the author wrote, or else an estimate of `boussole-format` (`ReadingTimeEstimator` for what
+is read, `QuestionTimeEstimator` for a question; FORMAT.md §5.7); the server sends it unrounded on
+each block, and the interface adds up the blocks of a step. The player records the time actually spent,
 and the planner (V2) plans with the learner's measured pace, which varies from day to day,
 rather than with the estimate alone.
 

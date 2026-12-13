@@ -27,6 +27,7 @@ import io.github.lucasssoh.boussole.format.model.block.McqChoice;
 import io.github.lucasssoh.boussole.format.model.block.PdfBlock;
 import io.github.lucasssoh.boussole.format.model.block.ProseBlock;
 import io.github.lucasssoh.boussole.format.model.block.QuestionTimeEstimator;
+import io.github.lucasssoh.boussole.format.model.block.ReadingTimeEstimator;
 import io.github.lucasssoh.boussole.format.model.block.RecallBlock;
 import io.github.lucasssoh.boussole.format.model.block.FileVideoSource;
 import io.github.lucasssoh.boussole.format.model.block.VideoBlock;
@@ -75,12 +76,14 @@ public final class BlockViewMapper {
 
     public BlockView block(Block block) {
         return switch (block) {
-            case ProseBlock prose -> new BlockView.Prose(prose.markdown());
-            case ExampleBlock example -> new BlockView.Example(example.label(), blocks(example.content()));
-            case RecallBlock recall -> new BlockView.Recall(blocks(recall.content()));
-            case LandmarkBlock landmark -> new BlockView.Landmark(landmark.id(), landmark.title(), blocks(landmark.content()));
+            case ProseBlock prose -> new BlockView.Prose(prose.markdown(), ReadingTimeEstimator.minutes(prose));
+            case ExampleBlock example -> new BlockView.Example(example.label(), blocks(example.content()), ReadingTimeEstimator.minutes(example));
+            case RecallBlock recall -> new BlockView.Recall(blocks(recall.content()), ReadingTimeEstimator.minutes(recall));
+            case LandmarkBlock landmark -> new BlockView.Landmark(landmark.id(), landmark.title(), blocks(landmark.content()),
+                    ReadingTimeEstimator.minutes(landmark));
             case WalkthroughBlock walkthrough -> walkthrough(walkthrough);
-            case CalloutBlock callout -> new BlockView.Callout(callout.kind().name().toLowerCase(Locale.ROOT), blocks(callout.content()));
+            case CalloutBlock callout -> new BlockView.Callout(callout.kind().name().toLowerCase(Locale.ROOT), blocks(callout.content()),
+                    ReadingTimeEstimator.minutes(callout));
             case VideoBlock video -> new BlockView.Video(video.label(),
                     video.source() instanceof YoutubeVideoSource youtube ? youtube.youtubeId() : null,
                     video.source() instanceof FileVideoSource local ? SourcePaths.of(sourcesDir, local.file().file()) : null,
@@ -92,7 +95,8 @@ public final class BlockViewMapper {
             case GraphBlock graph -> graph(graph);
             case PlaneBlock plane -> plane(plane);
             case AlgorithmBlock algorithm -> new BlockView.Algorithm(algorithm.label(),
-                    algorithm.lines().stream().map(line -> new BlockView.AlgorithmLineView(line.depth(), line.text())).toList());
+                    algorithm.lines().stream().map(line -> new BlockView.AlgorithmLineView(line.depth(), line.text())).toList(),
+                    ReadingTimeEstimator.minutes(algorithm));
             case McqBlock mcq -> mcq(mcq, false);
             case ExerciseBlock exercise -> exercise(exercise, false);
             case ExerciseRefBlock ref -> reused(ref);
@@ -118,7 +122,7 @@ public final class BlockViewMapper {
                                 ? graph(graph, first.get())
                                 : block(block))
                         .toList()))
-                .toList());
+                .toList(), ReadingTimeEstimator.minutes(walkthrough));
     }
 
     private static BlockView.Plane plane(PlaneBlock plane) {
@@ -149,7 +153,7 @@ public final class BlockViewMapper {
                 .toList();
         return new BlockView.Plane(plane.label(), new BlockView.PlaneRangeView(plane.x().from(), plane.x().to()),
                 new BlockView.PlaneRangeView(plane.y().from(), plane.y().to()), plane.xLabel().orElse(null), plane.yLabel().orElse(null),
-                points, segments, shapes, lines);
+                points, segments, shapes, lines, ReadingTimeEstimator.minutes(plane));
     }
 
     private static BlockView.Graph graph(GraphBlock graph) {
@@ -167,7 +171,7 @@ public final class BlockViewMapper {
                 .toList();
         double width = places.values().stream().mapToDouble(GraphPlacement.Point::x).max().orElse(0);
         double height = places.values().stream().mapToDouble(GraphPlacement.Point::y).max().orElse(0);
-        return new BlockView.Graph(graph.label(), nodes, edges, width, height);
+        return new BlockView.Graph(graph.label(), nodes, edges, width, height, ReadingTimeEstimator.minutes(graph));
     }
 
     private BlockView reused(ExerciseRefBlock ref) {

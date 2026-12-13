@@ -126,7 +126,7 @@ describe('an answer as the learner reads it', () => {
       text: 'raw',
       blocks: [
         { type: 'prose', markdown: 'Soit `(i, c)` et \\(x\\).' },
-        { type: 'walkthrough', title: 't', stages: [{ title: 's', blocks: [{ type: 'prose', markdown: '`K[i][c] = 0`' }] }] },
+        { type: 'walkthrough', title: 't', stages: [{ title: 's', blocks: [{ type: 'prose', markdown: '`K[i][c] = 0`' }] }], minutes: 1 },
       ],
       practice: { question: { statement: 'Que vaut \\(K[0][c]\\) ?', choices: ['`0`', '`c + 1`'], correct: [0], explanation: '' }, picked: [], checked: false, closed: false },
     });
@@ -136,7 +136,7 @@ describe('an answer as the learner reads it', () => {
       text: 'raw',
       blocks: [
         { type: 'prose', markdown: 'Soit $(i, c)$ et $x$.' },
-        { type: 'walkthrough', title: 't', stages: [{ title: 's', blocks: [{ type: 'prose', markdown: '$K[i][c] = 0$' }] }] },
+        { type: 'walkthrough', title: 't', stages: [{ title: 's', blocks: [{ type: 'prose', markdown: '$K[i][c] = 0$' }] }], minutes: 1 },
       ],
       practice: { question: { statement: 'Que vaut $K[0][c]$ ?', choices: ['`0`', '$c + 1$'], correct: [0], explanation: '' }, picked: [], checked: false, closed: false },
     });

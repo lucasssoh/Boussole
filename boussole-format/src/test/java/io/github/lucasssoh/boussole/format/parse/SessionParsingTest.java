@@ -18,6 +18,7 @@ import io.github.lucasssoh.boussole.format.model.expectation.TextExpectation;
 import io.github.lucasssoh.boussole.format.model.answer.OrderAnswer;
 import io.github.lucasssoh.boussole.format.model.expectation.Rational;
 import io.github.lucasssoh.boussole.format.model.block.Block;
+import io.github.lucasssoh.boussole.format.model.block.ExampleBlock;
 import io.github.lucasssoh.boussole.format.model.block.ExerciseBlock;
 import io.github.lucasssoh.boussole.format.model.block.ProseBlock;
 import io.github.lucasssoh.boussole.format.model.block.FileVideoSource;
@@ -909,6 +910,70 @@ class SessionParsingTest {
 
         private Rational rational(String text) {
             return Rational.parse(text).orElseThrow();
+        }
+    }
+
+    @Nested
+    class Times {
+
+        @Test
+        void anExampleOrAWalkthroughMaySayTheTimeItTakes() {
+            SessionContent session = parse("""
+                    :::example[Le tableau rempli]{minutes=4}
+                    Texte.
+                    :::
+
+                    ::::walkthrough[Deux étapes]{minutes=6}
+                    :::stage[La première]
+                    A.
+                    :::
+
+                    :::stage[La seconde]
+                    B.
+                    :::
+                    ::::
+                    """);
+
+            assertThat(session.blocks().filter(ExampleBlock.class::isInstance).map(ExampleBlock.class::cast))
+                    .singleElement().satisfies(example -> assertThat(example.minutes()).hasValue(4));
+            assertThat(session.blocks().filter(WalkthroughBlock.class::isInstance).map(WalkthroughBlock.class::cast))
+                    .singleElement().satisfies(walkthrough -> assertThat(walkthrough.minutes()).hasValue(6));
+            assertThat(diagnostics.list()).isEmpty();
+        }
+
+        @Test
+        void aTimeIsAWholeNumberOfMinutes() {
+            parse("""
+                    :::example[Aucun temps]{minutes=0}
+                    Texte.
+                    :::
+
+                    ::::walkthrough[En toutes lettres]{minutes=cinq}
+                    :::stage[La première]
+                    A.
+                    :::
+
+                    :::stage[La seconde]
+                    B.
+                    :::
+                    ::::
+
+                    ::::exercise{#s1-a1 type=free minutes=300}
+                    Démontre-le.
+
+                    :::solution
+                    Ainsi.
+                    :::
+                    ::::
+                    """);
+
+            assertThat(messages(DiagnosticCode.F027)).containsExactly(
+                    "`example`: `minutes` is the time it takes at a normal pace, a whole number of minutes from 1 to 240"
+                            + " such as `minutes=5`, not `0`",
+                    "`walkthrough`: `minutes` is the time it takes at a normal pace, a whole number of minutes from 1 to 240"
+                            + " such as `minutes=5`, not `cinq`",
+                    "`exercise`: `minutes` is the time it takes at a normal pace, a whole number of minutes from 1 to 240"
+                            + " such as `minutes=5`, not `300`");
         }
     }
 }
