@@ -121,51 +121,155 @@ export function proseChunks(markdown: string): Chunk[] {
   return chunks;
 }
 
+export interface Box {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+  /** Where a link into a wide card should land (its first real card/title), not the whole middle. */
+  aimLeft?: number;
+  aimRight?: number;
+  aimTop?: number;
+}
+
 /**
- * The arrows from each card of a canvas to the next, in the plane's own coordinates: across the
- * gap when the next card is beside it (to the right or, on a row read backwards, to the left), down
- * to its top when it starts a new row. The plane may be
- * zoomed: its own coordinates are those before the zoom.
+ * The arrows between cards, from measured boxes in one coordinate space (the plane's). A link on
+ * the same row goes from the side of one card to the facing side of the next, at mid-height of the
+ * smaller, with a margin so it never crosses a title. A turn, or a link into a new row, goes from
+ * the bottom middle of a card to the top middle of the target anchor, as a soft Bézier (like the
+ * Track map). Every link targets a real box.
  */
-export function flowArrows(plane: HTMLElement, zoom = 1): { key: string; d: string }[] {
-  const origin = plane.getBoundingClientRect();
-  const cards = Array.from(plane.querySelectorAll<HTMLElement>('.canvas-piece'))
-    .sort((one, other) => Number(one.dataset['piece']) - Number(other.dataset['piece']))
-    .map((card) => {
-      const rect = card.getBoundingClientRect();
-      return { left: (rect.left - origin.left) / zoom, right: (rect.right - origin.left) / zoom, top: (rect.top - origin.top) / zoom, bottom: (rect.bottom - origin.top) / zoom };
-    });
+export function flowLinks(boxes: readonly Box[]): { key: string; d: string }[] {
   const arrows: { key: string; d: string }[] = [];
-  for (let index = 0; index + 1 < cards.length; index++) {
-    const from = cards[index];
-    const to = cards[index + 1];
+  for (let index = 0; index + 1 < boxes.length; index++) {
+    const from = boxes[index];
+    const to = boxes[index + 1];
+    const toLeft = to.aimLeft ?? to.left;
+    const toRight = to.aimRight ?? to.right;
+    const toTop = to.aimTop ?? to.top;
+    const toMid = (toLeft + toRight) / 2;
+    const sameRow = Math.abs(to.top - from.top) < 12;
     let d: string;
-    const y = Math.max(from.top, to.top) + 24;
-    if (Math.abs(to.top - from.top) < 8 && to.left >= from.right - 1) {
-      d = `M ${from.right + 4} ${y} L ${to.left - 6} ${y}`;
-    } else if (Math.abs(to.top - from.top) < 8 && to.right <= from.left + 1) {
-      d = `M ${from.left - 4} ${y} L ${to.right + 6} ${y}`;
+    if (sameRow && to.left >= from.right - 2) {
+      const y = Math.max(from.top, to.top) + Math.min(from.bottom - from.top, to.bottom - to.top) / 2;
+      d = `M ${from.right + 8} ${y} L ${to.left - 8} ${y}`;
+    } else if (sameRow && to.right <= from.left + 2) {
+      const y = Math.max(from.top, to.top) + Math.min(from.bottom - from.top, to.bottom - to.top) / 2;
+      d = `M ${from.left - 8} ${y} L ${to.right + 8} ${y}`;
     } else {
-      // A new row: down from the card to the one below it, on the same side, as the zigzag turns.
       const x1 = (from.left + from.right) / 2;
-      const x2 = (to.left + to.right) / 2;
-      const y1 = from.bottom + 4;
-      const y2 = to.top - 6;
-      const bend = Math.max(24, (y2 - y1) / 2);
-      d = `M ${x1} ${y1} C ${x1} ${y1 + bend}, ${x2} ${y2 - bend}, ${x2} ${y2}`;
+      const y1 = from.bottom + 8;
+      const x2 = toMid;
+      const y2 = toTop - 10;
+      const bend = Math.max(28, (y2 - y1) * 0.55);
+      d = `M ${x1} ${y1} C ${x1} ${y1 + bend} ${x2} ${y2 - bend} ${x2} ${y2}`;
     }
     arrows.push({ key: `${index}`, d });
   }
   return arrows;
 }
 
+function boxOf(card: HTMLElement, origin: DOMRect, zoom: number): Box {
+  const rect = card.getBoundingClientRect();
+  const target = card.matches('.spread') ? (card.querySelector<HTMLElement>('.walkthrough-stage, .frame-title') ?? card) : card;
+  const aim = target.getBoundingClientRect();
+  return {
+    left: (rect.left - origin.left) / zoom,
+    right: (rect.right - origin.left) / zoom,
+    top: (rect.top - origin.top) / zoom,
+    bottom: (rect.bottom - origin.top) / zoom,
+    aimLeft: (aim.left - origin.left) / zoom,
+    aimRight: (aim.right - origin.left) / zoom,
+    aimTop: (aim.top - origin.top) / zoom,
+  };
+}
+
+/**
+ * The arrows from each card of a canvas to the next, measured from the real boxes in the DOM
+ * (one place). The plane may be zoomed: coordinates are unscaled.
+ */
+export function flowArrows(plane: HTMLElement, zoom = 1): { key: string; d: string }[] {
+  const origin = plane.getBoundingClientRect();
+  const boxes = Array.from(plane.querySelectorAll<HTMLElement>('.canvas-piece'))
+    .sort((one, other) => Number(one.dataset['piece']) - Number(other.dataset['piece']))
+    .map((card) => boxOf(card, origin, zoom));
+  return flowLinks(boxes);
+}
+
+/** Arrows between stages of a walkthrough canvas, measured from real DOM boxes. */
+export function walkthroughArrows(row: HTMLElement, zoom = 1): { key: string; d: string }[] {
+  const origin = row.getBoundingClientRect();
+  const boxes = Array.from(row.querySelectorAll<HTMLElement>('.walkthrough-stage[data-at]'))
+    .sort((one, other) => Number(one.dataset['at'] ?? 0) - Number(other.dataset['at'] ?? 0))
+    .map((stage) => boxOf(stage, origin, zoom));
+  return flowLinks(boxes);
+}
+
+/**
+ * The top of each row of a zigzag, from the measured height of its cards: every card of a row
+ * shares that top, and the space before the next row is its tallest card plus a fixed margin.
+ */
+export function rowTops(rows: readonly { items: number[] }[], heights: readonly number[], gap: number): number[] {
+  let top = 0;
+  return rows.map((row) => {
+    const at = top;
+    top += Math.max(0, ...row.items.map((index) => heights[index] ?? 0)) + gap;
+    return at;
+  });
+}
+
+/**
+ * The empty space between cards of a row, from their measured boxes. Consecutive cards must not
+ * overlap, and the gap must hold the arrows (8 on each side).
+ */
+export function cardGaps(boxes: readonly Box[]): number[] {
+  return boxes.slice(1).map((to, index) => to.left - boxes[index].right);
+}
+
+/** Whether a card holds a table, a display formula or code, even inside a frame, and must grow to its content. */
+export function needsRoom(blocks: readonly BlockView[]): boolean {
+  return blocks.some((block) => {
+    if (block.type === 'prose') {
+      return /(^|\n)\s*(\||\$\$|```|~~~)/u.test(block.markdown);
+    }
+    if (block.type === 'example' || block.type === 'landmark' || block.type === 'recall' || block.type === 'callout') {
+      return needsRoom(block.blocks);
+    }
+    if (block.type === 'walkthrough') {
+      return block.stages.some((stage) => needsRoom(stage.blocks));
+    }
+    return false;
+  });
+}
 /**
  * How wide a card of a canvas is, in rem, from how much it says: a long stage grows wider rather
  * than taller, a short one stays narrow, so that the cards of a row end at about the same height.
+ * A card with a table, a display formula or code grows to the room that content needs.
  */
 export function cardWidth(blocks: readonly BlockView[], narrowest = 22, widest = 48): number {
+  const wide = widestFor(blocks);
   const length = blocks.reduce((sum, block) => sum + textLength(block), 0);
-  return Math.round(Math.max(narrowest, Math.min(widest, length / 45)));
+  return Math.round(Math.max(narrowest, Math.min(wide, length / 45)));
+}
+
+/** The widest a card may grow: wider when it holds a table, a display formula or code. */
+function widestFor(blocks: readonly BlockView[]): number {
+  let wide = 48;
+  for (const block of blocks) {
+    if (block.type === 'prose') {
+      const text = block.markdown;
+      if (/(^|\n)\s*\|/u.test(text)) {
+        const columns = Math.max(0, ...text.split('\n').filter((line) => line.trim().startsWith('|')).map((line) => (line.match(/\|/gu)?.length ?? 1) - 1));
+        wide = Math.max(wide, Math.min(72, 18 + columns * 7));
+      }
+      if (/(^|\n)\s*(\$\$|```|~~~)/u.test(text)) {
+        wide = Math.max(wide, 56);
+      }
+    } else if (block.type === 'walkthrough' || block.type === 'algorithm' || block.type === 'graph' || block.type === 'plane') {
+      wide = Math.max(wide, 56);
+    }
+  }
+  return wide;
 }
 
 function textLength(block: BlockView): number {

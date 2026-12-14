@@ -35,7 +35,7 @@ import { ScreenPanDirective } from './screen-pan.directive';
 import { NgTemplateOutlet } from '@angular/common';
 import { PresentationService } from '../core/presentation.service';
 import { displayFormulas, sharedFormulas } from './shared-formulas';
-import { canvasPieces, cardWidth, flowArrows, zigzagRows, zigzagStarts } from './step-canvas';
+import { canvasPieces, cardWidth, flowArrows, rowTops, zigzagRows, zigzagStarts } from './step-canvas';
 import { SelectionPillsDirective } from '../shared/selection-pills.directive';
 
 /**
@@ -312,10 +312,10 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
                         }
                       </svg>
                       @for (row of pieceRows(); track $index) {
-                        <div class="step-row" [class.reverse]="row.reverse" [style.margin-left.rem]="rowStarts()[$index]">
+                        <div class="step-row" [class.reverse]="row.reverse" [style.margin-left.rem]="rowStarts()[$index]" [style.margin-top.rem]="rowY()[$index]">
                           @for (at of row.items; track at) {
                             @let piece = pieces()[at];
-                            <div class="canvas-piece" [class.spread]="piece.wide" [style.width.rem]="piece.wide ? null : pieceWidth(piece.blocks)" [attr.data-piece]="at">
+                            <div class="canvas-piece" [class.spread]="piece.wide" [attr.data-piece]="at">
                               <span class="canvas-number" aria-hidden="true">{{ at + 1 }}</span>
                               <app-block-list [blocks]="piece.blocks" />
                             </div>
@@ -460,21 +460,30 @@ export class SessionPageComponent {
   protected readonly board = signal({ x: 32, y: 32, zoom: 1 });
   protected readonly boardTransform = computed(() => `translate(${this.board().x}px, ${this.board().y}px) scale(${this.board().zoom})`);
   protected readonly zoomPercent = computed(() => Math.round(this.board().zoom * 100));
-  /** A new step starts in the top left corner, at its natural size. */
+  /** A new step opens on its whole content, centred, so nothing starts cut off. */
   private readonly resetOnStep = effect(() => {
     this.index();
     untracked(() => this.resetBoard());
   });
 
-  /** The cards of the board in rows that zigzag, as wide as the plane (150rem, 4rem between two cards). */
-  protected readonly pieceRows = computed(() => zigzagRows(this.pieces().map((piece) => (piece.wide ? null : this.pieceWidth(piece.blocks))), 146, 4));
-
-  /** Where each row of the board starts, so that each turn falls under the end of the row above. */
-  protected readonly rowStarts = computed(() => zigzagStarts(this.pieceRows(), this.pieceRows().map((row) => {
-    const pieces = row.items.map((at) => this.pieces()[at]);
-    return pieces.some((piece) => piece.wide) ? null : pieces.reduce((sum, piece) => sum + this.pieceWidth(piece.blocks), 0) + 4 * (pieces.length - 1);
-  })));
-
+  /** The measured widths and heights of the cards, in rem: the final layout uses what the cards really occupy. */
+  protected readonly cardWidths = signal<number[]>([]);
+  protected readonly cardHeights = signal<number[]>([]);
+  /** Rows of zigzag: the estimated widths only hold until the cards have been measured. */
+  protected readonly pieceRows = computed(() => zigzagRows(this.pieces().map((piece, at) => (piece.wide ? null : this.cardWidths()[at] || this.pieceWidth(piece.blocks))), 146, 4));
+  /** Where each row starts, from the measured width of the cards of the row above (the estimates only last until they are measured). */
+  protected readonly rowStarts = computed(() => {
+    const widths = this.cardWidths();
+    return zigzagStarts(this.pieceRows(), this.pieceRows().map((row) => {
+      const pieces = row.items.map((at) => this.pieces()[at]);
+      if (pieces.some((piece) => piece.wide)) {
+        return null;
+      }
+      return pieces.reduce((sum, piece, index) => sum + (widths[row.items[index]] || this.pieceWidth(piece.blocks)), 0) + 4 * (pieces.length - 1);
+    }));
+  });
+  /** A row's top comes from the tallest measured card before it. */
+  protected readonly rowY = computed(() => rowTops(this.pieceRows(), this.cardHeights(), 4));
   protected pieceWidth(blocks: BlockView[]): number {
     return cardWidth(blocks, 20, 44);
   }
@@ -565,17 +574,56 @@ export class SessionPageComponent {
   /** The arrows of the canvas, from each piece to the next. */
   protected readonly canvasLinks = signal<{ key: string; d: string }[]>([]);
   private readonly plane = viewChild<ElementRef<HTMLElement>>('plane');
-  /** Drawn again whenever the plane changes size: a formula drawn, a window resized. */
+  /** Drawn again whenever the plane changes size: a formula drawn, a window resized. The first time it gets a size, fit the whole step in view. */
   private readonly watchPlane = effect((onCleanup) => {
     const plane = this.plane()?.nativeElement;
     this.pieces();
+    const index = this.index();
     if (!plane) {
       this.canvasLinks.set([]);
+      this.cardWidths.set([]);
+      this.cardHeights.set([]);
       return;
     }
-    const observer = new ResizeObserver(() => this.canvasLinks.set(flowArrows(plane, untracked(() => this.board().zoom))));
+    let fittedFor = -1;
+    const read = () => {
+      const zoom = untracked(() => this.board().zoom);
+      this.canvasLinks.set(flowArrows(plane, zoom));
+      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      const count = this.pieces().length;
+      const widths = new Array<number>(count).fill(0);
+      const heights = new Array<number>(count).fill(4);
+      for (const card of Array.from(plane.querySelectorAll<HTMLElement>('.canvas-piece'))) {
+        const at = Number(card.dataset['piece']);
+        if (Number.isInteger(at) && at < count) {
+          const rect = card.getBoundingClientRect();
+          widths[at] = rect.width / zoom / rem;
+          heights[at] = rect.height / zoom / rem;
+        }
+      }
+      this.cardWidths.set(widths);
+      this.cardHeights.set(heights);
+      if (fittedFor !== index && plane.querySelector('.canvas-piece')) {
+        fittedFor = index;
+        requestAnimationFrame(() => this.fitBoard());
+      }
+    };
+    const observer = new ResizeObserver(read);
     observer.observe(plane);
+    for (const card of Array.from(plane.querySelectorAll<HTMLElement>('.canvas-piece'))) {
+      observer.observe(card);
+    }
+    plane.ownerDocument.fonts?.ready.then(read).catch(() => undefined);
+    read();
     onCleanup(() => observer.disconnect());
+  });
+  /** Zoom changes the numbers the same boxes give, so redraw from the boxes already measured. */
+  private readonly redrawLinks = effect(() => {
+    const zoom = this.board().zoom;
+    const plane = this.plane()?.nativeElement;
+    if (plane) {
+      this.canvasLinks.set(flowArrows(plane, zoom));
+    }
   });
   /** Everything the session cites, in the list the Documents button opens beside the text. */
   /** The landmarks of the track this session uses, and those the learner pinned in the track. */

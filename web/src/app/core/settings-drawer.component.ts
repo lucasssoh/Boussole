@@ -5,7 +5,7 @@ import { LANGUAGES, LanguageService } from './language.service';
 import { THEME_CHOICES, ThemeService } from './theme.service';
 import { KEY_HINTS_CHOICES, KeyHintsService } from './key-hints.service';
 import { STEP_WIDTHS, StepWidthService } from './step-width.service';
-import { PresentationService, SESSION_LAYOUTS, WALKTHROUGH_LAYOUTS } from './presentation.service';
+import { PresentationService, SESSION_LAYOUTS } from './presentation.service';
 
 /**
  * The gear of the header: a small panel pulled down under it, with the theme, the language, the
@@ -81,26 +81,15 @@ import { PresentationService, SESSION_LAYOUTS, WALKTHROUGH_LAYOUTS } from './pre
           <p class="key-hints-note pop" style="--i: 16; --o: 4">{{ 'settings.sessionLayoutNotes.' + presentation.session() | transloco }}</p>
         </fieldset>
         <fieldset>
-          <legend class="pop" style="--i: 17; --o: 4">{{ 'settings.walkthroughLayout' | transloco }}</legend>
-          <div class="choice-row">
-            @for (choice of walkthroughLayouts; track choice) {
-              <button type="button" class="pop" [style.--i]="18 + $index" [style.--o]="4 - $index" [class.primary]="presentation.walkthrough() === choice" [attr.aria-pressed]="presentation.walkthrough() === choice" (click)="presentation.walkthrough.set(choice)">
-                {{ 'settings.walkthroughLayouts.' + choice | transloco }}
-              </button>
-            }
-          </div>
-          <p class="key-hints-note pop" style="--i: 20; --o: 3">{{ 'settings.walkthroughLayoutNotes.' + presentation.walkthrough() | transloco }}</p>
-        </fieldset>
-        <fieldset>
-          <legend class="pop" style="--i: 21; --o: 3">{{ 'settings.keyHints' | transloco }}</legend>
+          <legend class="pop" style="--i: 17; --o: 3">{{ 'settings.keyHints' | transloco }}</legend>
           <div class="choice-row">
             @for (choice of keyHintChoices; track choice) {
-              <button type="button" class="pop" [style.--i]="22 + $index" [style.--o]="2 - $index" [class.primary]="keyHints.choice() === choice" [attr.aria-pressed]="keyHints.choice() === choice" (click)="keyHints.set(choice)">
+              <button type="button" class="pop" [style.--i]="18 + $index" [style.--o]="2 - $index" [class.primary]="keyHints.choice() === choice" [attr.aria-pressed]="keyHints.choice() === choice" (click)="keyHints.set(choice)">
                 {{ 'settings.keyHintChoices.' + choice | transloco }}
               </button>
             }
           </div>
-          <p class="key-hints-note pop" style="--i: 24; --o: 0">
+          <p class="key-hints-note pop" style="--i: 20; --o: 0">
             {{ (keyHints.choice() === 'shown' ? 'settings.keyHintsShown' : 'settings.keyHintsHidden') | transloco }}
             {{ 'settings.keyHintsLeave' | transloco }}
           </p>
@@ -121,5 +110,4 @@ export class SettingsDrawerComponent {
   protected readonly stepWidths = STEP_WIDTHS;
   protected readonly presentation = inject(PresentationService);
   protected readonly sessionLayouts = SESSION_LAYOUTS;
-  protected readonly walkthroughLayouts = WALKTHROUGH_LAYOUTS;
 }

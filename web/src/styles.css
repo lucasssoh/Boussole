@@ -3654,10 +3654,13 @@ a.session-card:active {
 }
 
 .prose pre {
-  overflow-x: auto;
   padding: 0.75rem 1rem;
   border-radius: 14px;
   background: var(--surface-2);
+}
+
+.session:not(.canvas-mode) .prose pre {
+  overflow-x: auto;
 }
 
 .prose pre code {
@@ -3934,9 +3937,14 @@ a.session-card:active {
 }
 
 .prose .katex-display {
+  padding: 0.25rem 0;
+}
+
+.session:not(.canvas-mode) .prose .katex-display,
+.landmarks-panel .prose .katex-display,
+.markdown-document .prose .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.25rem 0;
 }
 
 .prose blockquote {
@@ -4292,28 +4300,46 @@ button.walkthrough-dot.current::before {
  * table too wide still scrolls.
  */
 @media (min-width: 641px) {
-  .table-frame {
+  .session:not(.canvas-mode) .table-frame,
+  .markdown-document .table-frame {
     display: block;
     overflow-x: visible;
   }
 
-  .table-frame table {
+  .session:not(.canvas-mode) .table-frame table,
+  .markdown-document .table-frame table {
     width: auto;
     max-width: 100%;
     margin-inline: auto;
   }
 
-  .frame .table-frame table,
-  .correction .table-frame table,
+  .session:not(.canvas-mode) .frame .table-frame table,
+  .session:not(.canvas-mode) .correction .table-frame table,
   .markdown-document .table-frame table {
     margin-inline: 0;
   }
 
   /* Words wrap whole, cut only where the language allows: a table still too wide moves with the screen. */
-  .table-frame :is(th, td) {
+  .session:not(.canvas-mode) .table-frame :is(th, td),
+  .markdown-document .table-frame :is(th, td) {
     padding: 0.3rem 0.5rem;
     hyphens: auto;
   }
+}
+
+/* On the canvas, a table keeps every column: the card grows, nothing scrolls or clips. */
+.canvas-mode .table-frame {
+  display: block;
+  overflow: visible;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: none;
+  margin-inline: 0;
+}
+
+.canvas-mode .table-frame table {
+  width: max-content;
+  max-width: none;
 }
 
 /* Moved by a key (h, l): the screen glides; by the hand or a swipe, it follows at once. */
@@ -8901,7 +8927,7 @@ details.cap-more[open] summary .icon-host {
   cursor: grab;
   margin: 0.8rem 0 0;
   padding: 0.9rem 1.5rem 0.8rem;
-  overflow-x: auto;
+  overflow: visible;
   list-style: none;
 }
 
@@ -8921,24 +8947,27 @@ details.cap-more[open] summary .icon-host {
   border: 1px solid var(--walk-line);
 }
 
+.canvas-mode .walkthrough-step > .walkthrough-stage {
+  width: max-content;
+  min-width: 22rem;
+  max-width: min(44rem, 100%);
+}
+
+.canvas-mode .walkthrough-step > .walkthrough-stage:has(table, .katex-display, pre) {
+  width: max-content;
+  max-width: none;
+}
+
 /* Between two stages, the move that leads from one to the next, written over an arrow. */
 .walkthrough-move {
   flex: none;
   align-self: flex-start;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.3rem;
+  justify-content: center;
   width: 10rem;
-  margin-top: 0.8rem;
-  text-align: center;
-}
-
-.walkthrough-move-label {
-  font-size: 0.85rem;
-  font-weight: 600;
-  line-height: 1.35;
-  color: var(--walk-ink);
+  min-height: 3.5rem;
+  margin-top: 1.8rem;
 }
 
 .walkthrough-move-arrow {
@@ -8986,6 +9015,7 @@ details.cap-more[open] summary .icon-host {
   height: calc(100vh - var(--below-bars) - 7.5rem);
   min-height: 24rem;
   overflow: hidden;
+  padding-bottom: 4.5rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background-color: color-mix(in srgb, var(--bg) 70%, transparent);
@@ -8995,31 +9025,31 @@ details.cap-more[open] summary .icon-host {
   touch-action: none;
 }
 
-/* The plane: every piece of the step in one row, read from left to right, at its natural size. */
-/*
- * The plane: every piece of the step in rows read from left to right, as wide as the board, so
- * that zoomed out the whole step shows at once; a step by step wraps its stages in rows too.
- */
+/* The plane: cards in zigzag rows, at their natural size, on an endless board. */
 .step-canvas {
   position: absolute;
   top: 0;
   left: 0;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  flex-wrap: nowrap;
   align-items: flex-start;
-  gap: 4rem 4rem;
+  gap: 0;
   width: max(calc(100% - 4rem), 150rem);
   transform-origin: 0 0;
 }
 
 .step-canvas > .canvas-piece {
-  width: 26rem;
+  width: max-content;
+  min-width: 22rem;
+  max-width: min(44rem, 100%);
   cursor: auto;
 }
 
 .step-canvas > .canvas-piece.spread {
-  flex-basis: 100%;
-  width: auto;
+  flex-basis: auto;
+  width: max-content;
+  max-width: none;
 }
 
 
@@ -9063,8 +9093,10 @@ details.cap-more[open] summary .icon-host {
   padding: 0.3rem;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--shadow) 18%, transparent);
   cursor: auto;
+  z-index: 2;
 }
 
 .board-tools button {
@@ -9094,6 +9126,60 @@ details.cap-more[open] summary .icon-host {
   grid-column: 1 / -1;
 }
 
+/* A card grows to what it holds: no inner scrolling, no clipping on the canvas. */
+.step-canvas > .canvas-piece:has(table, .katex-display, pre),
+.walkthrough-canvas .walkthrough-stage:has(table, .katex-display, pre) {
+  min-width: 22rem;
+  width: max-content;
+  max-width: none;
+}
+
+.canvas-mode .canvas-piece table,
+.canvas-mode .walkthrough-stage table,
+.canvas-mode .canvas-piece .katex-display,
+.canvas-mode .walkthrough-stage .katex-display,
+.canvas-mode .canvas-piece pre,
+.canvas-mode .walkthrough-stage pre,
+.canvas-mode .canvas-piece :is(.frame, .callout, .recall, .example),
+.canvas-mode .walkthrough-stage :is(.frame, .callout, .recall, .example),
+.canvas-mode .canvas-piece .table-frame {
+  max-width: none;
+  overflow: visible;
+}
+
+.canvas-mode .canvas-piece .frame:has(table, .katex-display, pre),
+.canvas-mode .walkthrough-stage .frame:has(table, .katex-display, pre),
+.canvas-mode .canvas-piece .table-frame {
+  width: max-content;
+}
+
+.canvas-mode .canvas-piece .frame :is(.table-frame, table, .katex-display, pre),
+.canvas-mode .walkthrough-stage .frame :is(.table-frame, table, .katex-display, pre) {
+  width: max-content;
+  max-width: none;
+  overflow: visible;
+}
+
+.canvas-mode .canvas-piece table,
+.canvas-mode .walkthrough-stage table {
+  display: table;
+  width: max-content;
+}
+
+/* A display formula or code block keeps its full width: the card grows around it. */
+.canvas-mode .canvas-piece :is(.katex-display, pre),
+.canvas-mode .walkthrough-stage :is(.katex-display, pre) {
+  width: max-content;
+  max-width: none;
+}
+
+/* KaTeX draws a few pixels of ink past its box: keep them inside it, with no scroll either side. */
+.canvas-mode .canvas-piece .katex-display,
+.canvas-mode .walkthrough-stage .katex-display {
+  padding-inline: 0.25rem;
+  box-sizing: border-box;
+}
+
 .canvas-piece > app-block-list > :first-child {
   margin-top: 0;
 }
@@ -9113,6 +9199,11 @@ details.cap-more[open] summary .icon-host {
   font-family: var(--mono);
   font-size: 0.8rem;
   font-weight: 700;
+}
+
+/* A spread card (a step by step) keeps its title clear of the number badge. */
+.canvas-piece.spread .frame-title {
+  padding-left: 2rem;
 }
 
 /* The display formulas that come back on other steps: each step still writes them, and links to the others. */
@@ -9359,10 +9450,9 @@ button.shared-formula-step.current {
 .walkthrough-step.turn > .walkthrough-move {
   width: auto;
   max-width: 18rem;
+  min-height: 0;
   margin-top: 0;
-  flex-direction: row;
-  align-items: center;
-  gap: 0.6rem;
+  justify-content: flex-start;
 }
 
 /* The arrow at the turn of a row: long, from the row above down to the stage. */
@@ -9374,15 +9464,6 @@ button.shared-formula-step.current {
   stroke: var(--walk-ink);
   stroke-width: 2.5;
   stroke-linecap: round;
-}
-
-/* The plane of the board: its cards in rows that zigzag, too, all as wide as the widest, so that a row read backwards starts under the end of the one above. */
-.step-canvas {
-  flex-direction: column;
-  flex-wrap: nowrap;
-  align-items: flex-start;
-  gap: 4rem;
-  width: max-content;
 }
 
 .walkthrough-canvas {
@@ -9405,12 +9486,45 @@ button.shared-formula-step.current {
 }
 
 .step-row > .canvas-piece {
-  width: 26rem;
+  width: max-content;
+  min-width: 22rem;
+  max-width: min(44rem, 100%);
   cursor: auto;
 }
 
-.step-row > .canvas-piece.spread {
+.step-row > .canvas-piece.spread,
+.step-row > .canvas-piece:has(table, .katex-display, pre) {
   width: max-content;
+  max-width: none;
+}
+
+/* Walkthrough stages on the canvas: natural width, aligned rows, no scroll, arrows from measured boxes. */
+.walkthrough-plane {
+  position: relative;
+  width: max-content;
+}
+
+.step-arrows {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: var(--walk-ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.step-arrows path {
+  marker-end: url(#canvas-arrow-standalone);
+  opacity: 0.75;
+}
+
+.step-arrows marker path {
+  fill: var(--walk-ink);
+  stroke: none;
+  opacity: 1;
 }
 
 /* A row read backwards turns on the right, under the end of the row above: its arrow comes down on that side. */

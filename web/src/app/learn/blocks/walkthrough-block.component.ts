@@ -4,7 +4,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { BlockView, WalkthroughBlockView } from '../../core/api';
 import { PresentationService } from '../../core/presentation.service';
 import { markChanges } from './stage-changes';
-import { cardWidth, zigzagRows, zigzagStarts } from '../step-canvas';
+import { cardWidth, walkthroughArrows, zigzagRows, zigzagStarts } from '../step-canvas';
 import { IconComponent } from '../../shared/icon.component';
 import { RichTextComponent } from '../../shared/rich-text.component';
 
@@ -16,8 +16,8 @@ import { RichTextComponent } from '../../shared/rich-text.component';
  * shows its graphs and planes first, above the sentences that explain them: the learner looks at
  * the drawing, then reads the move. Its tables come last, below the sentences: the learner reads
  * the move, then checks it in the cells, where Boussole lights what changed since the stage
- * before. In the settings, the learner may rather see every stage
- * at once, side by side on a canvas, an arrow from each to the next, to follow the process with the eyes.
+ * before. When the step is drawn as a canvas, every stage shows at once, side by side, an arrow
+ * from each to the next.
  */
 @Component({
   selector: 'app-walkthrough-block',
@@ -33,31 +33,31 @@ import { RichTextComponent } from '../../shared/rich-text.component';
           <button type="button" data-key="after" (click)="slide(1)">{{ 'block.walkthroughAfter' | transloco }} <app-icon name="arrow-right" [size]="16" /></button>
         </div>
         <div class="walkthrough-canvas" #row (pointerdown)="pan($event)">
-          @for (line of stageRows(); track $index) {
-            <!-- Rows that zigzag: one read from left to right, the next from right to left. -->
-            <ol class="walkthrough-line" [class.reverse]="line.reverse" [style.margin-left.rem]="lineStarts()[$index]" [attr.start]="line.items[0] + 1">
-              @for (at of line.items; track at; let first = $first) {
-                @let shown = walkthrough().stages[at];
-                <!-- A stage and the move that leads to it stay together; at the turn of a row, the move comes from above. -->
-                <li class="walkthrough-step" [class.turn]="first && at > 0" [class.turn-right]="first && at > 0 && line.reverse">
-                  @if (at > 0) {
-                    <div class="walkthrough-move" aria-hidden="true">
-                      <span class="walkthrough-move-label"><app-rich-text [text]="stageTitle(shown.title, at + 1)" /></span>
-                      @if (first) {
-                        <svg class="walkthrough-turn-arrow" viewBox="0 0 16 100" preserveAspectRatio="none"><path d="M8 0 V94" /><path d="M2 88 L8 98 L14 88" /></svg>
-                      } @else {
-                        <svg class="walkthrough-move-arrow" viewBox="0 0 100 16" preserveAspectRatio="none"><path d="M0 8 H90" /><path d="M86 2 L98 8 L86 14" /></svg>
-                      }
-                    </div>
-                  }
-                  <div class="walkthrough-stage" [attr.data-at]="at" [style.width.rem]="stageWidths()[at]">
-                    <h5 class="walkthrough-title"><span class="walkthrough-number">{{ at + 1 }}</span> <app-rich-text [text]="stageTitle(shown.title, at + 1)" /></h5>
-                    <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: shownStages()[at] }" />
-                  </div>
-                </li>
+          <div class="walkthrough-plane" #plane [style.width.px]="planeSize().width" [style.height.px]="planeSize().height">
+            <svg class="step-arrows" aria-hidden="true" [attr.width]="planeSize().width" [attr.height]="planeSize().height" [attr.viewBox]="'0 0 ' + planeSize().width + ' ' + planeSize().height">
+              <defs>
+                <marker id="canvas-arrow-standalone" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                  <path d="M0 0 L10 5 L0 10 z" />
+                </marker>
+              </defs>
+              @for (arrow of arrows(); track arrow.key) {
+                <path [attr.d]="arrow.d" />
               }
-            </ol>
-          }
+            </svg>
+            @for (line of stageRows(); track $index) {
+              <ol class="walkthrough-line" [class.reverse]="line.reverse" [style.margin-left.rem]="lineStarts()[$index]" [attr.start]="line.items[0] + 1">
+                @for (at of line.items; track at) {
+                  @let shown = walkthrough().stages[at];
+                  <li class="walkthrough-step">
+                    <div class="walkthrough-stage" [attr.data-at]="at" [style.min-width.rem]="stageWidths()[at]">
+                      <h5 class="walkthrough-title"><span class="walkthrough-number">{{ at + 1 }}</span> <app-rich-text [text]="stageTitle(shown.title, at + 1)" /></h5>
+                      <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: shownStages()[at] }" />
+                    </div>
+                  </li>
+                }
+              </ol>
+            }
+          </div>
         </div>
       } @else {
       <div class="walkthrough-nav">
@@ -97,8 +97,8 @@ export class WalkthroughBlockComponent {
   readonly blocks = input.required<TemplateRef<{ $implicit: BlockView[] }>>();
   protected readonly current = signal(0);
   private readonly presentation = inject(PresentationService);
-  /** Every stage at once, side by side, joined by arrows, when the learner chose so in the settings, or a step drawn as a canvas. */
-  protected readonly grid = computed(() => (this.presentation.walkthrough() === 'canvas' || this.presentation.session() === 'canvas')
+  /** Every stage at once, side by side, joined by arrows, when the step is drawn as a canvas. */
+  protected readonly grid = computed(() => this.presentation.session() === 'canvas'
     && this.walkthrough().stages.length > 1);
   /** The blocks of each stage in reading order, the cells of its tables that changed since the stage before lit. */
   protected readonly shownStages = computed(() => {
@@ -122,14 +122,13 @@ export class WalkthroughBlockComponent {
     if (!row) {
       return;
     }
-    // On the board of a step, the plane is as wide as its rows: the room is the plane's, 146rem.
-    if (row.closest('.step-board')) {
-      this.room.set(146);
-      return;
-    }
-    const frame = row.parentElement ?? row;
+    // On the board of a step, the room is the board's window, so the rows wrap before they leave it.
+    const board = row.closest<HTMLElement>('.step-board');
+    const frame = board ?? row.parentElement ?? row;
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    const observer = new ResizeObserver(() => this.room.set(Math.max(30, (frame.clientWidth - 72) / rem)));
+    const read = () => this.room.set(Math.max(30, (frame.clientWidth - 72) / rem));
+    read();
+    const observer = new ResizeObserver(read);
     observer.observe(frame);
     onCleanup(() => observer.disconnect());
   });
@@ -144,6 +143,34 @@ export class WalkthroughBlockComponent {
   }
 
   private readonly row = viewChild<ElementRef<HTMLElement>>('row');
+  private readonly plane = viewChild<ElementRef<HTMLElement>>('plane');
+  protected readonly planeSize = signal({ width: 1, height: 1 });
+  protected readonly arrows = signal<{ key: string; d: string }[]>([]);
+  private readonly measurePlane = effect((onCleanup) => {
+    const plane = this.plane()?.nativeElement;
+    if (!plane || !this.grid()) {
+      this.arrows.set([]);
+      return;
+    }
+    let frame = 0;
+    const read = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        this.planeSize.set({ width: plane.scrollWidth, height: plane.scrollHeight });
+        // The board may be zoomed: DOM rectangles are scaled, the SVG coordinates are not.
+        const zoom = plane.offsetWidth > 0 ? plane.getBoundingClientRect().width / plane.offsetWidth : 1;
+        this.arrows.set(walkthroughArrows(plane, zoom));
+      });
+    };
+    read();
+    const observer = new ResizeObserver(read);
+    observer.observe(plane);
+    for (const card of Array.from(plane.querySelectorAll<HTMLElement>('.walkthrough-stage'))) {
+      observer.observe(card);
+    }
+    plane.ownerDocument.fonts?.ready.then(read).catch(() => undefined);
+    onCleanup(() => { cancelAnimationFrame(frame); observer.disconnect(); });
+  });
 
   /** Before and After on the canvas: the stage after (or before) the one nearest the middle of the window comes into view. */
   private shownStage = 0;
