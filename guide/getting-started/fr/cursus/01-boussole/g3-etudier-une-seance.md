@@ -216,7 +216,8 @@ corrections pour la fin.
 examen : le :term[Cap]{id=cap} place tes séances, jour par jour, jusqu'à eux. Clique sur *Le Cap*
 dans l'en-tête, puis sur *Donner une date*.
 
-- **Ce soir en haut** : l'accueil montre les séances du soir, et *Commencer* ouvre la première.
+- **Ce soir, à côté de tes parcours** : l'accueil montre les séances du soir, et *Commencer*
+  ouvre la première.
 - **Ce que l'examen demande d'abord** : les séances indispensables passent avant les autres,
   jamais avant une séance dont elles ont besoin. Le plan du parcours dit ce que l'examen demande ;
   tu peux le changer.

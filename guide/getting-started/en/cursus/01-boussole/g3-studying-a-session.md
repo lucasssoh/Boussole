@@ -207,7 +207,8 @@ end.
 :term[Heading]{id=heading} lays out your sessions, day by day, until them. Click *The Heading* in
 the header, then *Give a date*.
 
-- **Tonight on top**: the home page shows the sessions of tonight, and *Start* opens the first.
+- **Tonight beside your tracks**: the home page shows the sessions of tonight, and *Start*
+  opens the first.
 - **What the exam needs first**: the essential sessions come before the others, never before a
   session they need. The plan of the track says what the exam asks; you can change it.
 - **At your pace**: a lesson takes the time you usually spend, measured on your finished lessons.

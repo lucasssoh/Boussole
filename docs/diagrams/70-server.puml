@@ -25,9 +25,10 @@ class LearningConfiguration <<@Configuration>>
 package "course" {
   class CourseController <<GET /api/subjects…, PUT /api/subjects/{id}/color>>
   class CreditViews <<authors, contributors, who wrote each session>>
-  class CourseSummaryView <<record>>
+  class CourseSummaryView <<record: color, domain, chapters>>
+  class "CourseSummaryView.ChapterSummaryView" as ChapterSummaryView <<record: planned, finished, current>>
   class CourseView <<record>>
-  class ResumeView <<record>>
+  class ResumeView <<record: answered, questions>>
   class "CourseView.ScoreView" as ScoreView <<record: earned, missed, possible>>
   class "CourseView.PrerequisiteView" as PrerequisiteView <<record>>
   class "CourseView.ChapterView" as ChapterView <<record: after, waitingFor, sessions>>
@@ -166,6 +167,7 @@ StatsController --> core
 StatsController ..> StatsView
 ReferenceController --> core : PreviewWebPage
 CourseController ..> ResumeView : session to resume
+CourseSummaryView *-- ChapterSummaryView : chapters
 CourseView *-- ChapterView : chapters
 ChapterView *-- ChapterWaitView : waitingFor
 CourseView *-- PrerequisiteView : a session waits for

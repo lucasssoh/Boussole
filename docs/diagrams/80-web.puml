@@ -62,7 +62,8 @@ package "learn" {
     +responses() : the answers given, for the Aside
     +record(question, verdict, points, stars)
   }
-  class SubjectListComponent <<page />>
+  class SubjectListComponent <<page />: the session to resume, the tracks one line each, by domain or by progress>>
+  class "track-groups.ts" as TrackGroups <<groupByDomain(), groupByState(), lastStudiedLabel()>>
   class CoursePageComponent <<page subjects/:subject>>
   class SessionPageComponent <<page …/sessions/:session?screen=N&replay=1; the bar of the step above the Trail, a grip folds the Trail>> {
     index, screen : Signal
@@ -77,7 +78,6 @@ package "learn" {
   class SessionPathComponent <<the session as a path of nodes, stars on a plate under answered ones>>
   class StarsComponent <<3 stars in relief: gold, blue (met before), outlined (own estimate); arrive one by one; dotted above the first time in a replay>>
   class "starTone(), starSummary()" as StarRules <<gold counts, blue and outlined do not, hooks have none>>
-  class SessionGridComponent <<the sessions of a chapter as a grid, on the home page>>
   class LoadingComponent <<the needle turning while a page waits>>
   class CourseMapComponent <<the map of a track: chapters, then a chapter zoomed into its sessions>>
   class "graph-layout.ts" as GraphLayout <<floors no wider than the map, order without crossings, links routed>>
@@ -175,6 +175,8 @@ package "shared" {
 }
 
 SubjectListComponent --> LearnFacade
+SubjectListComponent ..> TrackGroups : groups
+SubjectListComponent --> StatsService : specialty per domain
 SessionSearchComponent --> LearnFacade : searchableSessions()
 SessionSearchComponent ..> SessionSearch
 CoursePageComponent --> TrackLanguagesComponent : follow in
@@ -203,7 +205,6 @@ PairPageComponent --> BoussoleApi : /api/pairing
 SessionPageComponent --> StarsComponent : wrap-up
 SessionPageComponent ..> StarRules : total, each part
 SessionPathComponent --> StarsComponent
-SessionGridComponent --> StarsComponent : stars of each session
 QuestionCorrectionComponent --> StarsComponent
 QuestionState ..> StarRules : tone
 QuestionState ..> StatsService : refresh after an answer
@@ -301,7 +302,7 @@ SettingsDrawerComponent ..> KeyHintsService : show, hide
 KeyHintsComponent ..> SessionPageComponent : keys taken before the arrow keys
 PdfBlockComponent ..> LearnFacade : opens panel
 CapFacade --> BoussoleApi
-SubjectListComponent ..> CapTonightComponent : while the Heading plans
+SubjectListComponent ..> CapTonightComponent : beside the tracks, while the Heading plans
 CapPageComponent --> CapFacade
 CapPageComponent ..> CapStripComponent
 CapPageComponent ..> CapNoticeComponent

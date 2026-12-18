@@ -142,7 +142,8 @@ class ServerApiTest {
 
     @Test
     void a_track_keeps_its_colour_and_the_learner_may_choose_another() throws Exception {
-        assertThat(get("/api/subjects").body()).contains("\"color\":");
+        assertThat(get("/api/subjects").body()).contains("\"color\":", "\"domain\":\"information-technology\"",
+                "\"chapters\":[{\"title\":", "\"planned\":", "\"current\":", "\"answered\":", "\"questions\":3");
 
         assertThat(put("/api/subjects/reseaux/color", "{\"color\":4}").statusCode()).isEqualTo(204);
         assertThat(get("/api/subjects").body()).contains("\"id\":\"reseaux\"", "\"color\":4");

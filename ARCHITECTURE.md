@@ -368,13 +368,18 @@ web/src/app/
 └── shared/      Markdown (markdown-it, KaTeX, :term, :pdf, gaps), code blocks (highlight.js), Mermaid
 ```
 
-- **The home page**, while the Heading plans (an exam date ahead), puts on top its sessions of
-  tonight, or of the next day that has some, then the exams; *The Heading* joins the header.
-  Otherwise it puts on top the session to resume (in the subject studied last: the session
-  answered in last, unless finished, else the next one whose `prerequisites` are finished), the sessions of its chapter, then every
-  subject with its progress. A subject's page shows all its sessions as a grid, chapter by
-  chapter (`SessionGridComponent`), each card with how many of its questions are answered and
-  right, and its stars (`SessionProgress`, computed by the server from the progress kept). A session whose
+- **The home page** puts on top the session to resume (in the track studied last: the session
+  answered in last, unless finished, else the next one whose `prerequisites` are finished), with
+  how many of its questions are answered, and the next session of the two tracks studied after
+  it. Then every track on a line: its next session, a ribbon of its chapters (each as wide as its
+  sessions, filled as far as they are finished, the one to resume ringed), how many sessions are
+  finished, when it was last studied. The tracks are grouped by domain, each with the learner's
+  specialty in it (`FieldStanding`), the tracks without `domain` last, or by progress
+  (`track-groups.ts`); the choice is kept on the browser. While the Heading plans (an exam date
+  ahead), its sessions of tonight and the exams stand beside the tracks; *The Heading* joins the
+  header. A track's page shows its chapters and sessions on a map (`CourseMapComponent`), each
+  session with how many of its questions are answered and right, and its stars
+  (`SessionProgress`, computed by the server from the progress kept). A session whose
   `prerequisites` are not finished (`CourseOverview.waitingFor`) is locked in guided mode (it stays
   on its first screen, which links to them) and only advised after them in free mode.
 - **The search** of the header (`SessionSearchComponent`, `/` or Ctrl+K from anywhere) finds a

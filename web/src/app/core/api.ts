@@ -22,6 +22,18 @@ export interface CourseSummary {
   starter: boolean;
   /** Its place in the palette of the tracks, from 0 (shared/subject-color.ts): given once, then kept. */
   color: number;
+  /** Its field of knowledge (`domain` of subject.yaml), when it says. */
+  domain: string | null;
+  /** Its chapters in order, for the ribbon of the home page. */
+  chapters: ChapterSummary[];
+}
+
+/** A chapter of a track in the list: its sessions planned and finished; `current` holds the session to resume. */
+export interface ChapterSummary {
+  title: string;
+  planned: number;
+  finished: number;
+  current: boolean;
 }
 
 /** The session to resume in a subject: the one in progress, or else the next one. */
@@ -31,6 +43,9 @@ export interface ResumePoint {
   kind: SessionKind;
   duration: number;
   chapterTitle: string;
+  /** How many of its questions the learner has answered, out of all. */
+  answered: number;
+  questions: number;
 }
 
 export interface Course {
