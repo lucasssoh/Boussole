@@ -2588,7 +2588,7 @@ a:focus-visible {
   font-size: 0.9rem;
 }
 
-/* The time, large and quiet: a glance tells how long is left of the evening. */
+/* The time, large, on the dark face of the clock of the header: a glance tells how much of the evening is left. */
 .screen-clock .top-clock {
   padding: 0;
   border: 0;
@@ -2597,12 +2597,11 @@ a:focus-visible {
 }
 
 .screen-clock .top-clock-face {
-  padding: 0;
-  background: none;
-  box-shadow: none;
-  color: var(--text);
-  font-size: 1.35rem;
-  font-weight: 900;
+  padding: 0.3rem 0.75rem 0.35rem;
+  border-radius: 11px;
+  font-size: 1.3rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
 }
 
 .screen-clock .top-clock-date {
