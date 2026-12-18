@@ -4,7 +4,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { BlockView, WalkthroughBlockView } from '../../core/api';
 import { PresentationService } from '../../core/presentation.service';
 import { markChanges } from './stage-changes';
-import { cardWidth, walkthroughArrows, zigzagRows, zigzagStarts } from '../step-canvas';
 import { IconComponent } from '../../shared/icon.component';
 import { RichTextComponent } from '../../shared/rich-text.component';
 
@@ -16,8 +15,8 @@ import { RichTextComponent } from '../../shared/rich-text.component';
  * shows its graphs and planes first, above the sentences that explain them: the learner looks at
  * the drawing, then reads the move. Its tables come last, below the sentences: the learner reads
  * the move, then checks it in the cells, where Boussole lights what changed since the stage
- * before. When the step is drawn as a canvas, every stage shows at once, side by side, an arrow
- * from each to the next.
+ * before. Side by side, in the settings, the stages scroll sideways in a band, an arrow from each
+ * to the next.
  */
 @Component({
   selector: 'app-walkthrough-block',
@@ -26,39 +25,53 @@ import { RichTextComponent } from '../../shared/rich-text.component';
   template: `
     <section class="frame walkthrough">
       <h4 class="frame-title">{{ 'block.walkthrough' | transloco }}@if (walkthrough().title) { — <app-rich-text [text]="walkthrough().title" />}</h4>
-      @if (grid()) {
-        <div class="walkthrough-canvas-nav">
-          <button type="button" data-key="before" (click)="slide(-1)"><app-icon name="arrow-left" [size]="16" /> {{ 'block.walkthroughBefore' | transloco }}</button>
-          <span class="walkthrough-count">{{ 'block.walkthroughCanvasHint' | transloco }}</span>
-          <button type="button" data-key="after" (click)="slide(1)">{{ 'block.walkthroughAfter' | transloco }} <app-icon name="arrow-right" [size]="16" /></button>
+      @if (band()) {
+        <div class="walkthrough-nav walkthrough-band-nav">
+          <button type="button" data-key="before" [disabled]="first() === 0" (click)="go(first() - 1)">
+            <app-icon name="arrow-left" [size]="16" /> {{ 'block.walkthroughBefore' | transloco }}
+          </button>
+          <span class="walkthrough-count" aria-live="polite">@if (inView().length > 1) { {{ 'block.walkthroughCountTwo' | transloco: { n: first() + 1, m: inView()[inView().length - 1] + 1, total: walkthrough().stages.length } }} } @else { {{ 'block.walkthroughCount' | transloco: { n: first() + 1, total: walkthrough().stages.length } }} }</span>
+          <button type="button" data-key="after" [disabled]="lastInView()" (click)="go(first() + 1)">
+            {{ 'block.walkthroughAfter' | transloco }} <app-icon name="arrow-right" [size]="16" />
+          </button>
+          <button type="button" class="walkthrough-keep" [attr.aria-pressed]="kept() !== null" (click)="keep()">
+            {{ (kept() === null ? 'block.walkthroughKeep' : 'block.walkthroughLetGo') | transloco: { n: (kept() ?? first()) + 1 } }}
+          </button>
         </div>
-        <div class="walkthrough-canvas" #row (pointerdown)="pan($event)">
-          <div class="walkthrough-plane" #plane [style.width.px]="planeSize().width" [style.height.px]="planeSize().height">
-            <svg class="step-arrows" aria-hidden="true" [attr.width]="planeSize().width" [attr.height]="planeSize().height" [attr.viewBox]="'0 0 ' + planeSize().width + ' ' + planeSize().height">
-              <defs>
-                <marker id="canvas-arrow-standalone" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                  <path d="M0 0 L10 5 L0 10 z" />
-                </marker>
-              </defs>
-              @for (arrow of arrows(); track arrow.key) {
-                <path [attr.d]="arrow.d" />
-              }
-            </svg>
-            @for (line of stageRows(); track $index) {
-              <ol class="walkthrough-line" [class.reverse]="line.reverse" [style.margin-left.rem]="lineStarts()[$index]" [attr.start]="line.items[0] + 1">
-                @for (at of line.items; track at) {
-                  @let shown = walkthrough().stages[at];
-                  <li class="walkthrough-step">
-                    <div class="walkthrough-stage" [attr.data-at]="at" [style.min-width.rem]="stageWidths()[at]">
-                      <h5 class="walkthrough-title"><span class="walkthrough-number">{{ at + 1 }}</span> <app-rich-text [text]="stageTitle(shown.title, at + 1)" /></h5>
-                      <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: shownStages()[at] }" />
-                    </div>
-                  </li>
+        <ol class="walkthrough-plan" [attr.aria-label]="'block.walkthroughPlan' | transloco">
+          @for (stage of walkthrough().stages; track $index) {
+            <li>
+              <button type="button" data-key="none" [class.seen]="inView().includes($index)" [class.kept]="$index === kept()"
+                      [attr.aria-current]="inView().includes($index) ? 'step' : null" [title]="stageTitle(stage.title, $index + 1)" (click)="go($index)">
+                <span class="walkthrough-number">{{ $index + 1 }}</span> <app-rich-text [text]="stageTitle(stage.title, $index + 1)" />
+              </button>
+            </li>
+          }
+        </ol>
+        <div class="walkthrough-band-body" [class.keeping]="kept() !== null">
+          @if (kept() !== null) {
+            <div class="walkthrough-kept">
+              <span class="walkthrough-kept-tag">{{ 'block.walkthroughKept' | transloco }}</span>
+              <ng-container *ngTemplateOutlet="stageCard; context: { $implicit: kept() }" />
+            </div>
+          }
+          <ol class="walkthrough-band" #band tabindex="0" [attr.aria-label]="'block.walkthroughBand' | transloco" (keydown)="bandKey($event)">
+            @for (stage of walkthrough().stages; track $index) {
+              <li class="walkthrough-cell" [attr.data-at]="$index">
+                @if ($index > 0) {
+                  <svg class="walkthrough-band-arrow" viewBox="0 0 30 16" aria-hidden="true"><path d="M2 8h25M20 2l7 6-7 6" /></svg>
                 }
-              </ol>
+                <ng-container *ngTemplateOutlet="stageCard; context: { $implicit: $index }" />
+              </li>
             }
-          </div>
+          </ol>
         </div>
+        <ng-template #stageCard let-at>
+          <div class="walkthrough-stage" [attr.data-at]="at">
+            <h5 class="walkthrough-title"><span class="walkthrough-number">{{ at + 1 }}</span> <app-rich-text [text]="stageTitle(walkthrough().stages[at].title, at + 1)" /></h5>
+            <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: shownStages()[at] }" />
+          </div>
+        </ng-template>
       } @else {
       <div class="walkthrough-nav">
         <button type="button" data-key="before" [disabled]="current() === 0" (click)="move(-1)">
@@ -97,41 +110,83 @@ export class WalkthroughBlockComponent {
   readonly blocks = input.required<TemplateRef<{ $implicit: BlockView[] }>>();
   protected readonly current = signal(0);
   private readonly presentation = inject(PresentationService);
-  /** Every stage at once, side by side, joined by arrows, when the step is drawn as a canvas. */
-  protected readonly grid = computed(() => this.presentation.session() === 'canvas'
+  /**
+   * Side by side, in the settings: the stages in a band that scrolls sideways, two in view where
+   * there is room, Before and After moving it by one stage. A stage can be kept on the left, to
+   * compare it with those that follow.
+   */
+  protected readonly band = computed(() => this.presentation.session() === 'canvas'
     && this.walkthrough().stages.length > 1);
   /** The blocks of each stage in reading order, the cells of its tables that changed since the stage before lit. */
   protected readonly shownStages = computed(() => {
     const stages = this.walkthrough().stages.map((stage) => stageOrder(stage.blocks));
     return stages.map((blocks, index) => (index === 0 ? blocks : markChanges(stages[index - 1], blocks)));
   });
-  /** On the canvas, each stage as wide as what it says asks: a long one wider, a short one narrower. */
-  protected readonly stageWidths = computed(() => this.walkthrough().stages.map((stage) => cardWidth(stage.blocks)));
-  /** The room of the canvas, in rem, measured as the step changes width. */
-  private readonly room = signal(140);
-  /** The stages in rows that zigzag, each with the room its move takes before it (10rem and the gaps). */
-  protected readonly stageRows = computed(() => zigzagRows(this.stageWidths().map((width, at) => (at === 0 ? width : width + 11.6)), this.room(), 0.8));
-  /** Where each row starts, so that each turn falls under the end of the row above. */
-  protected readonly lineStarts = computed(() => {
-    const widths = this.stageWidths();
-    const rows = this.stageRows();
-    return zigzagStarts(rows, rows.map((row) => row.items.reduce((sum, at, index) => sum + widths[at] + (index > 0 ? 10 + 0.8 * 2 : 0), 0)));
-  });
-  private readonly measure = effect((onCleanup) => {
-    const row = this.row()?.nativeElement;
-    if (!row) {
+  /** The stages of the band in view, in order: the browser says which, as the band scrolls. */
+  protected readonly inView = signal<number[]>([0]);
+  protected readonly first = computed(() => this.inView()[0] ?? 0);
+  protected readonly lastInView = computed(() => this.inView().includes(this.walkthrough().stages.length - 1));
+  /** The stage kept on the left of the band, if any. */
+  protected readonly kept = signal<number | null>(null);
+  private readonly bandRef = viewChild<ElementRef<HTMLElement>>('band');
+  private readonly watchBand = effect((onCleanup) => {
+    const band = this.bandRef()?.nativeElement;
+    this.walkthrough();
+    if (!band) {
       return;
     }
-    // On the board of a step, the room is the board's window, so the rows wrap before they leave it.
-    const board = row.closest<HTMLElement>('.step-board');
-    const frame = board ?? row.parentElement ?? row;
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-    const read = () => this.room.set(Math.max(30, (frame.clientWidth - 72) / rem));
-    read();
-    const observer = new ResizeObserver(read);
-    observer.observe(frame);
+    const seen = new Set<number>();
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const at = Number((entry.target as HTMLElement).dataset['at']);
+        if (entry.intersectionRatio >= 0.6) {
+          seen.add(at);
+        } else {
+          seen.delete(at);
+        }
+      }
+      if (seen.size > 0) {
+        this.inView.set([...seen].sort((one, other) => one - other));
+      }
+    }, { root: band, threshold: [0, 0.6, 1] });
+    for (const stage of Array.from(band.querySelectorAll<HTMLElement>(':scope > .walkthrough-cell > .walkthrough-stage'))) {
+      observer.observe(stage);
+    }
     onCleanup(() => observer.disconnect());
   });
+
+  /** Brings a stage to the left edge of the band; the one after it comes beside it where there is room. */
+  protected go(at: number): void {
+    const band = this.bandRef()?.nativeElement;
+    const target = Math.max(0, Math.min(this.walkthrough().stages.length - 1, at));
+    const stage = band?.querySelector<HTMLElement>(`:scope > .walkthrough-cell > .walkthrough-stage[data-at="${target}"]`);
+    if (!band || !stage) {
+      return;
+    }
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    band.scrollTo({ left: stage.offsetLeft - band.offsetLeft - parseFloat(getComputedStyle(band).paddingLeft || '0'), behavior: reduce ? 'instant' : 'smooth' });
+  }
+
+  /** Left and right, on the band, move it by one stage. */
+  protected bandKey(event: KeyboardEvent): void {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault();
+      event.stopPropagation();
+      this.go(this.first() + (event.key === 'ArrowRight' ? 1 : -1));
+    }
+  }
+
+  /** Keeps the first stage in view on the left, and brings the next one beside it; or lets it go. */
+  protected keep(): void {
+    if (this.kept() === null) {
+      const at = this.first();
+      this.kept.set(at);
+      requestAnimationFrame(() => this.go(at + 1));
+    } else {
+      this.kept.set(null);
+    }
+  }
+
   protected readonly stage = computed(() => this.walkthrough().stages[Math.min(this.current(), this.walkthrough().stages.length - 1)]);
 
   protected stageOrder(blocks: BlockView[]): BlockView[] {
@@ -140,87 +195,6 @@ export class WalkthroughBlockComponent {
 
   protected stageTitle(title: string, number: number): string {
     return stageTitle(title, number);
-  }
-
-  private readonly row = viewChild<ElementRef<HTMLElement>>('row');
-  private readonly plane = viewChild<ElementRef<HTMLElement>>('plane');
-  protected readonly planeSize = signal({ width: 1, height: 1 });
-  protected readonly arrows = signal<{ key: string; d: string }[]>([]);
-  private readonly measurePlane = effect((onCleanup) => {
-    const plane = this.plane()?.nativeElement;
-    if (!plane || !this.grid()) {
-      this.arrows.set([]);
-      return;
-    }
-    let frame = 0;
-    const read = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        this.planeSize.set({ width: plane.scrollWidth, height: plane.scrollHeight });
-        // The board may be zoomed: DOM rectangles are scaled, the SVG coordinates are not.
-        const zoom = plane.offsetWidth > 0 ? plane.getBoundingClientRect().width / plane.offsetWidth : 1;
-        this.arrows.set(walkthroughArrows(plane, zoom));
-      });
-    };
-    read();
-    const observer = new ResizeObserver(read);
-    observer.observe(plane);
-    for (const card of Array.from(plane.querySelectorAll<HTMLElement>('.walkthrough-stage'))) {
-      observer.observe(card);
-    }
-    plane.ownerDocument.fonts?.ready.then(read).catch(() => undefined);
-    onCleanup(() => { cancelAnimationFrame(frame); observer.disconnect(); });
-  });
-
-  /** Before and After on the canvas: the stage after (or before) the one nearest the middle of the window comes into view. */
-  private shownStage = 0;
-
-  protected slide(by: number): void {
-    const row = this.row()?.nativeElement;
-    if (!row) {
-      return;
-    }
-    const stages = Array.from(row.querySelectorAll<HTMLElement>('.walkthrough-step > .walkthrough-stage'))
-      .sort((one, other) => Number(one.dataset['at'] ?? 0) - Number(other.dataset['at'] ?? 0));
-    this.shownStage = Math.max(0, Math.min(stages.length - 1, this.shownStage + by));
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    stages[this.shownStage]?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'instant' : 'smooth' });
-  }
-
-  /**
-   * A hand on the canvas moves the row sideways, as in a drawing program, from anywhere but a
-   * field, a button or a link. A click that does not move stays a click; text is not selected on the way.
-   */
-  protected pan(event: PointerEvent): void {
-    const row = event.currentTarget as HTMLElement;
-    if (event.button !== 0 || (event.target as HTMLElement).closest('input, textarea, select, button, a, [contenteditable]')) {
-      return;
-    }
-    const start = event.clientX;
-    let x = start;
-    let moving = false;
-    const follow = (next: PointerEvent) => {
-      if (!moving && Math.abs(next.clientX - start) < 6) {
-        return;
-      }
-      if (!moving) {
-        moving = true;
-        document.documentElement.classList.add('panning');
-        getSelection()?.removeAllRanges();
-      }
-      next.preventDefault();
-      row.scrollLeft -= next.clientX - x;
-      x = next.clientX;
-    };
-    const stop = () => {
-      removeEventListener('pointermove', follow);
-      removeEventListener('pointerup', stop);
-      removeEventListener('pointercancel', stop);
-      document.documentElement.classList.remove('panning');
-    };
-    addEventListener('pointermove', follow, { passive: false });
-    addEventListener('pointerup', stop);
-    addEventListener('pointercancel', stop);
   }
 
   protected move(by: number): void {

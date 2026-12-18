@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { IconComponent } from '../shared/icon.component';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -35,12 +35,12 @@ import { ScreenPanDirective } from './screen-pan.directive';
 import { NgTemplateOutlet } from '@angular/common';
 import { PresentationService } from '../core/presentation.service';
 import { displayFormulas, sharedFormulas } from './shared-formulas';
-import { canvasPieces, cardWidth, flowArrows, rowTops, zigzagRows, zigzagStarts } from './step-canvas';
+import { sideRows } from './step-canvas';
 import { SelectionPillsDirective } from '../shared/selection-pills.directive';
 
 /**
  * The session player: one screen at a time (the goal, then each explanation, example and
- * question, then the end), an explanation drawn as a canvas if the learner chooses so in the
+ * question, then the end), an explanation side by side if the learner chooses so in the
  * settings; the plan of the session beside it, and the video or document opened. A
  * display formula that comes back on other steps links to them.
  * The screen is kept in the address, and in this browser for the next visit. A lesson ends when
@@ -136,7 +136,7 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
               [title]="(trailFolded() ? 'session.unfoldTrail' : 'session.foldTrail') | transloco"
               (click)="trailFolded() ? showTrail() : foldTrail()"></button>
 
-      <main class="session" tabindex="-1" [class.canvas-mode]="onCanvas()" [attr.lang]="learn.course()?.lang" [appScreenPan]="index()">
+      <main class="session" tabindex="-1" [class.side-mode]="sideBySide()" [attr.lang]="learn.course()?.lang" [appScreenPan]="index()">
 
         <ng-template #sharedLinks let-at>
           @if (shared().get(at); as links) {
@@ -297,39 +297,18 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
                 @if (shown.kind === 'explanation') {
                   <p class="step-time"><span class="tag">{{ 'session.readingTime' | transloco: { minutes: readingMinutes(shown.blocks) } }}</span></p>
                 }
-                @if (onCanvas()) {
-                  <!-- The step drawn on a board: one plane, framed, moved by hand and zoomed; each piece a card, arrows in reading order. -->
-                  <div class="step-board" (pointerdown)="boardDown($event)" (wheel)="boardWheel($event)">
-                    <div class="step-canvas" #plane [style.transform]="boardTransform()">
-                      <svg class="canvas-links" aria-hidden="true">
-                        <defs>
-                          <marker id="canvas-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                            <path d="M0 0 L10 5 L0 10 z" />
-                          </marker>
-                        </defs>
-                        @for (link of canvasLinks(); track link.key) {
-                          <path [attr.d]="link.d" marker-end="url(#canvas-arrow)" />
+                @if (sideBySide()) {
+                  <!-- Side by side: each text on the left, what it announces on the right; a step by step or an algorithm across both. -->
+                  <div class="side-by-side">
+                    <div class="side-grid">
+                      @for (row of sideLines(); track $index) {
+                        @if (row.wide) {
+                          <div class="side-wide"><app-block-list [blocks]="row.text" /></div>
+                        } @else {
+                          <div class="side-text"><app-block-list [blocks]="row.text" /></div>
+                          <div class="side-aside">@if (row.aside.length > 0) {<app-block-list [blocks]="row.aside" />}</div>
                         }
-                      </svg>
-                      @for (row of pieceRows(); track $index) {
-                        <div class="step-row" [class.reverse]="row.reverse" [style.margin-left.rem]="rowStarts()[$index]" [style.margin-top.rem]="rowY()[$index]">
-                          @for (at of row.items; track at) {
-                            @let piece = pieces()[at];
-                            <div class="canvas-piece" [class.spread]="piece.wide" [attr.data-piece]="at">
-                              <span class="canvas-number" aria-hidden="true">{{ at + 1 }}</span>
-                              <app-block-list [blocks]="piece.blocks" />
-                            </div>
-                          }
-                        </div>
                       }
-                    </div>
-                    <p class="board-hint">{{ 'session.boardHint' | transloco }}</p>
-                    <div class="board-tools" role="group" [attr.aria-label]="'session.boardZoom' | transloco">
-                      <button type="button" data-key="none" (click)="zoomBoard(1 / 1.2)" [attr.aria-label]="'session.zoomOut' | transloco" [title]="'session.zoomOut' | transloco">−</button>
-                      <span class="board-zoom">{{ zoomPercent() }} %</span>
-                      <button type="button" data-key="none" (click)="zoomBoard(1.2)" [attr.aria-label]="'session.zoomIn' | transloco" [title]="'session.zoomIn' | transloco">+</button>
-                      <button type="button" data-key="none" (click)="fitBoard()">{{ 'session.boardFit' | transloco }}</button>
-                      <button type="button" data-key="none" (click)="resetBoard()">{{ 'session.boardReset' | transloco }}</button>
                     </div>
                   </div>
                 } @else {
@@ -431,13 +410,14 @@ export class SessionPageComponent {
 
   private readonly presentation = inject(PresentationService);
   /**
-   * The step drawn as a canvas, when the learner chose so: its explanation cut into pieces, each
-   * a card, joined by arrows in reading order. Questions, the first and last screens and a timed
-   * session stay as they are.
+   * The step side by side, when the learner chose so: each text beside the formula, table or figure
+   * it announces, a step by step across the whole width. Questions, the first and last screens and
+   * a timed session stay as they are, and so does a step with nothing to put beside its text.
    */
-  protected readonly onCanvas = computed(() => this.presentation.session() === 'canvas' && !this.timed()
+  private readonly sideChosen = computed(() => this.presentation.session() === 'canvas' && !this.timed()
     && (this.screen().kind === 'explanation' || this.screen().kind === 'example'));
-  protected readonly pieces = computed(() => (this.onCanvas() ? canvasPieces(this.screen().blocks) : []));
+  protected readonly sideLines = computed(() => (this.sideChosen() ? sideRows(this.screen().blocks) : []));
+  protected readonly sideBySide = computed(() => this.sideLines().some((row) => row.wide || row.aside.length > 0));
   /** The display formulas that come back on other steps, per step, to jump there and compare. */
   protected readonly shared = computed(() => sharedFormulas(this.plan().screens));
   /** The sheet of the session: each display formula once, in the order of the steps, with the steps that show it. */
@@ -456,175 +436,6 @@ export class SessionPageComponent {
     return [...found.values()];
   });
   protected readonly sheetOpen = signal(false);
-  /** Where the board's plane is, and how large: moved by hand, zoomed by the buttons or Ctrl and the wheel. */
-  protected readonly board = signal({ x: 32, y: 32, zoom: 1 });
-  protected readonly boardTransform = computed(() => `translate(${this.board().x}px, ${this.board().y}px) scale(${this.board().zoom})`);
-  protected readonly zoomPercent = computed(() => Math.round(this.board().zoom * 100));
-  /** A new step opens on its whole content, centred, so nothing starts cut off. */
-  private readonly resetOnStep = effect(() => {
-    this.index();
-    untracked(() => this.resetBoard());
-  });
-
-  /** The measured widths and heights of the cards, in rem: the final layout uses what the cards really occupy. */
-  protected readonly cardWidths = signal<number[]>([]);
-  protected readonly cardHeights = signal<number[]>([]);
-  /** Rows of zigzag: the estimated widths only hold until the cards have been measured. */
-  protected readonly pieceRows = computed(() => zigzagRows(this.pieces().map((piece, at) => (piece.wide ? null : this.cardWidths()[at] || this.pieceWidth(piece.blocks))), 146, 4));
-  /** Where each row starts, from the measured width of the cards of the row above (the estimates only last until they are measured). */
-  protected readonly rowStarts = computed(() => {
-    const widths = this.cardWidths();
-    return zigzagStarts(this.pieceRows(), this.pieceRows().map((row) => {
-      const pieces = row.items.map((at) => this.pieces()[at]);
-      if (pieces.some((piece) => piece.wide)) {
-        return null;
-      }
-      return pieces.reduce((sum, piece, index) => sum + (widths[row.items[index]] || this.pieceWidth(piece.blocks)), 0) + 4 * (pieces.length - 1);
-    }));
-  });
-  /** A row's top comes from the tallest measured card before it. */
-  protected readonly rowY = computed(() => rowTops(this.pieceRows(), this.cardHeights(), 4));
-  protected pieceWidth(blocks: BlockView[]): number {
-    return cardWidth(blocks, 20, 44);
-  }
-
-  protected resetBoard(): void {
-    this.board.set({ x: 32, y: 32, zoom: 1 });
-  }
-
-  /** The whole step in view and in the middle of the board: the plane shrunk to the board, never enlarged. */
-  protected fitBoard(): void {
-    const plane = this.plane()?.nativeElement;
-    const view = plane?.parentElement;
-    if (!plane || !view) {
-      return;
-    }
-    // What the cards cover, in the plane's own size: the plane is wider than its rows.
-    const { zoom: current } = this.board();
-    const origin = plane.getBoundingClientRect();
-    let width = 0;
-    let height = 0;
-    for (const card of Array.from(plane.querySelectorAll<HTMLElement>('.canvas-piece'))) {
-      const box = card.getBoundingClientRect();
-      width = Math.max(width, (box.right - origin.left) / current);
-      height = Math.max(height, (box.bottom - origin.top) / current);
-    }
-    if (width === 0 || height === 0) {
-      return;
-    }
-    const zoom = Math.max(0.15, Math.min(1, (view.clientWidth - 48) / width, (view.clientHeight - 48) / height));
-    this.board.set({ x: (view.clientWidth - width * zoom) / 2, y: (view.clientHeight - height * zoom) / 2, zoom });
-  }
-
-  protected zoomBoard(by: number, around?: { x: number; y: number }): void {
-    const view = this.plane()?.nativeElement.parentElement;
-    const { x, y, zoom } = this.board();
-    const next = Math.max(0.2, Math.min(2.5, zoom * by));
-    const box = view?.getBoundingClientRect();
-    const px = around && box ? around.x - box.left : (view?.clientWidth ?? 0) / 2;
-    const py = around && box ? around.y - box.top : (view?.clientHeight ?? 0) / 2;
-    // The point under the pointer (or the middle of the board) stays where it is.
-    this.board.set({ x: px - ((px - x) * next) / zoom, y: py - ((py - y) * next) / zoom, zoom: next });
-  }
-
-  /** The wheel zooms around the pointer: the hand that drags already moves the plane. */
-  protected boardWheel(event: WheelEvent): void {
-    event.preventDefault();
-    event.stopPropagation();
-    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1;
-    const delta = (event.deltaY || event.deltaX) * unit;
-    if (delta !== 0) {
-      this.zoomBoard(Math.exp(-delta * (event.ctrlKey ? 0.01 : 0.0015)), { x: event.clientX, y: event.clientY });
-    }
-  }
-
-  /** A hand anywhere on the board moves the plane, but on a field, a button or a link; a click that does not move stays a click. */
-  protected boardDown(event: PointerEvent): void {
-    if (event.button !== 0 || (event.target as HTMLElement).closest('input, textarea, select, button, a, [contenteditable], .board-tools')) {
-      return;
-    }
-    const start = { x: event.clientX, y: event.clientY };
-    let last = start;
-    let moving = false;
-    const follow = (next: PointerEvent) => {
-      if (!moving && Math.hypot(next.clientX - start.x, next.clientY - start.y) < 6) {
-        return;
-      }
-      if (!moving) {
-        moving = true;
-        document.documentElement.classList.add('panning');
-        getSelection()?.removeAllRanges();
-      }
-      const dx = next.clientX - last.x;
-      const dy = next.clientY - last.y;
-      last = { x: next.clientX, y: next.clientY };
-      this.board.update((board) => ({ ...board, x: board.x + dx, y: board.y + dy }));
-    };
-    const stop = () => {
-      removeEventListener('pointermove', follow);
-      removeEventListener('pointerup', stop);
-      removeEventListener('pointercancel', stop);
-      document.documentElement.classList.remove('panning');
-    };
-    addEventListener('pointermove', follow);
-    addEventListener('pointerup', stop);
-    addEventListener('pointercancel', stop);
-  }
-
-  /** The arrows of the canvas, from each piece to the next. */
-  protected readonly canvasLinks = signal<{ key: string; d: string }[]>([]);
-  private readonly plane = viewChild<ElementRef<HTMLElement>>('plane');
-  /** Drawn again whenever the plane changes size: a formula drawn, a window resized. The first time it gets a size, fit the whole step in view. */
-  private readonly watchPlane = effect((onCleanup) => {
-    const plane = this.plane()?.nativeElement;
-    this.pieces();
-    const index = this.index();
-    if (!plane) {
-      this.canvasLinks.set([]);
-      this.cardWidths.set([]);
-      this.cardHeights.set([]);
-      return;
-    }
-    let fittedFor = -1;
-    const read = () => {
-      const zoom = untracked(() => this.board().zoom);
-      this.canvasLinks.set(flowArrows(plane, zoom));
-      const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      const count = this.pieces().length;
-      const widths = new Array<number>(count).fill(0);
-      const heights = new Array<number>(count).fill(4);
-      for (const card of Array.from(plane.querySelectorAll<HTMLElement>('.canvas-piece'))) {
-        const at = Number(card.dataset['piece']);
-        if (Number.isInteger(at) && at < count) {
-          const rect = card.getBoundingClientRect();
-          widths[at] = rect.width / zoom / rem;
-          heights[at] = rect.height / zoom / rem;
-        }
-      }
-      this.cardWidths.set(widths);
-      this.cardHeights.set(heights);
-      if (fittedFor !== index && plane.querySelector('.canvas-piece')) {
-        fittedFor = index;
-        requestAnimationFrame(() => this.fitBoard());
-      }
-    };
-    const observer = new ResizeObserver(read);
-    observer.observe(plane);
-    for (const card of Array.from(plane.querySelectorAll<HTMLElement>('.canvas-piece'))) {
-      observer.observe(card);
-    }
-    plane.ownerDocument.fonts?.ready.then(read).catch(() => undefined);
-    read();
-    onCleanup(() => observer.disconnect());
-  });
-  /** Zoom changes the numbers the same boxes give, so redraw from the boxes already measured. */
-  private readonly redrawLinks = effect(() => {
-    const zoom = this.board().zoom;
-    const plane = this.plane()?.nativeElement;
-    if (plane) {
-      this.canvasLinks.set(flowArrows(plane, zoom));
-    }
-  });
   /** Everything the session cites, in the list the Documents button opens beside the text. */
   /** The landmarks of the track this session uses, and those the learner pinned in the track. */
   protected readonly landmarkCount = computed(() => (this.opened()?.landmarks.length ?? 0) + this.pinned.pinned().length);

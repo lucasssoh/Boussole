@@ -1,7 +1,7 @@
 import { Injectable, effect, signal } from '@angular/core';
 import { storedValue, storeValue } from './local-preferences';
 
-/** A step shown as written, or drawn as a canvas: each piece of its explanation a card, joined by arrows. */
+/** A step shown as written, or side by side (`canvas`, kept for the choices already stored): its text beside its formulas, its step by steps in a band. */
 export type SessionLayout = 'steps' | 'canvas';
 export const SESSION_LAYOUTS: readonly SessionLayout[] = ['steps', 'canvas'];
 

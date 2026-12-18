@@ -143,6 +143,7 @@ words (no abbreviations).
 | `cursus/sources.yaml` | document tracking / suivi des documents |
 | `assistant`, the chat with a model inside a session | the Aside / l'Aparté |
 | `cap`, the plan of the sessions until the exams | the Heading / le Cap |
+| `sessionLayout: canvas`, the text beside its formulas, a step by step in a band | side by side / côte à côte |
 
 ## Checking your work
 

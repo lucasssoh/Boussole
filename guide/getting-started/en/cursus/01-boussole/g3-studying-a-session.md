@@ -58,13 +58,17 @@ Something wider than the window? Hold the middle button of the mouse and drag, o
 with two fingers on a trackpad: the whole step moves. On a wide screen, the settings also offer
 **Whole screen** for the width of a step: long tables then fit whole.
 
-Rather see the process at a glance? The setting **How a step shows** also changes a step by step. What the session says stays
+Rather read the text beside its formulas? The setting **How a step shows** also changes a step by step. What the session says stays
 the same.
 
 | Setting | What you see |
 |---|---|
 | How a step shows: **As written** | the step, and its step by step, reads from top to bottom, one stage at a time |
-| How a step shows: **As a canvas** | the step becomes a plane of cards joined by arrows; a step by step shows every stage side by side, and what changed from one stage to the next is lit |
+| How a step shows: **Side by side** | the text on the left, and on the right the formula, table or figure it announces; a step by step scrolls sideways, two stages in view |
+
+Side by side, **Before** and **After** move a step by step by one stage. The left and right arrows do
+the same once you have clicked in it. The titles above it lead to any stage. **Keep stage** leaves it
+on the left while you move on, so you can compare the first table with the last.
 
 In a step by step, Boussole also lights the cells of a table that changed since the stage before. A
 symbol of the lexicon, such as $OPT$, shows its definition when you point at it, even inside a

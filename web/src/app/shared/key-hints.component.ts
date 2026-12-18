@@ -117,9 +117,7 @@ export class KeyHintsComponent {
     this.mark(walkthroughs);
     // What has scrolled under the bar of the step is hidden by it.
     const under = bar ? bar.getBoundingClientRect().bottom : 0;
-    // On a canvas board, the cards are a drawing: key badges would cover its content.
-    const side = (panel ? visibleTargets(panel) : step ? visibleTargets(step, this.focused, under) : [])
-      .filter((target) => !target.element.closest('.step-board'));
+    const side = panel ? visibleTargets(panel) : step ? visibleTargets(step, this.focused, under) : [];
     const targets = [...(bar ? visibleTargets(bar) : []), ...side];
     const labels = assignKeys(targets.map((target) => target.kind));
     const hints = targets.flatMap((target, index) => labels[index] === '' ? [] : [{

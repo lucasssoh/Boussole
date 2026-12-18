@@ -59,13 +59,18 @@ ou glisse deux doigts sur le pavé tactile, de côté : toute l'étape se dépla
 réglages proposent aussi **Tout l'écran** pour la largeur d'une étape : les grands tableaux tiennent alors
 en entier.
 
-Tu préfères voir le processus d'un coup d'œil ? Le réglage **Présentation d'une étape** change aussi le pas à pas. Le contenu de la
+Tu préfères lire le texte à côté de ses formules ? Le réglage **Présentation d'une étape** change aussi le pas à pas. Le contenu de la
 séance reste le même.
 
 | Réglage | Ce que tu vois |
 |---|---|
 | Présentation d'une étape : **Comme écrite** | l'étape, pas à pas compris, se lit de haut en bas, une étape à la fois |
-| Présentation d'une étape : **En canevas** | l'étape devient un plan de cartes reliées par des flèches ; un pas à pas montre toutes ses étapes côte à côte, et ce qui a changé d'une étape à l'autre est éclairé |
+| Présentation d'une étape : **Côte à côte** | le texte à gauche, et à droite la formule, le tableau ou la figure qu'il annonce ; un pas à pas défile de côté, deux étapes en vue |
+
+Côte à côte, **Avant** et **Après** font avancer le pas à pas d'une étape. Les flèches gauche et droite
+font de même une fois que tu as cliqué dedans. Les titres au-dessus mènent à n'importe quelle étape.
+**Garder l'étape** la laisse à gauche pendant que tu avances : tu compares ainsi le premier tableau au
+dernier.
 
 Dans un pas à pas, Boussole éclaire aussi les cases d'un tableau qui ont changé depuis l'étape d'avant.
 Un symbole du lexique, comme $OPT$, montre sa définition quand tu pointes dessus, même au milieu d'une
