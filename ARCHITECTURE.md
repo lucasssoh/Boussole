@@ -386,7 +386,8 @@ web/src/app/
   part with its explanations, examples, questions and minutes (`session-outline.ts`). Once
   questions are answered, its button goes on at the step after the last of them.
 - **In a session**, the bar of the session is the only one (`in-session` on the root): the track
-  and the session, the tools of the study, the time, the streak and the rank small, and a menu
+  and the session, the time large in the middle, the streak and the rank small beside the tools of
+  the study, and a menu
   that opens the search and the settings of the header (`HeaderTools`) and copies the ID of the
   step. A ribbon under it has a stroke per step, by part. The keys of the controls show from the
   first key typed until the mouse is used again (`KeyHintsService`: with the keyboard, always or

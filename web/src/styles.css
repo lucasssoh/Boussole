@@ -2572,27 +2572,52 @@ a:focus-visible {
   font-size: 1rem;
 }
 
-/* The time, the days in a row and the rank, small, set apart from the tools by a line. */
+/* The days in a row and the rank, small, first of the tools. */
 .screen-status {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  padding-left: 0.75rem;
-  border-left: 2px solid var(--line);
+  gap: 0.5rem;
+  margin-left: auto;
+  padding-right: 0.25rem;
   color: var(--muted);
   text-decoration: none;
   white-space: nowrap;
 }
 
-/* On a wide screen, in the middle of the bar, the title of the session kept clear of it. */
+.screen-status .streak {
+  font-size: 0.9rem;
+}
+
+/* The time, large and quiet: a glance tells how long is left of the evening. */
+.screen-clock .top-clock {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.screen-clock .top-clock-face {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--text);
+  font-size: 1.35rem;
+  font-weight: 900;
+}
+
+.screen-clock .top-clock-date {
+  display: none;
+}
+
+/* On a wide screen, the time in the middle of the bar, the title of the session kept clear of it. */
 @media (min-width: 1100px) {
-  .screen-status {
+  .screen-clock {
     position: absolute;
     top: 0.4rem;
     left: 50%;
+    display: inline-flex;
+    align-items: center;
     height: 2.5rem;
-    padding-left: 0;
-    border-left: 0;
     transform: translateX(-50%);
   }
 
@@ -2603,32 +2628,8 @@ a:focus-visible {
   /* The title stops before the middle: the arrow and the gaps on its left, half the time on its right. */
   .screen-track,
   .screen-title {
-    max-width: calc(50cqi - 11rem);
+    max-width: calc(50cqi - 9rem);
   }
-}
-
-.screen-status .top-clock {
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-}
-
-.screen-status .top-clock-face {
-  padding: 0;
-  background: none;
-  box-shadow: none;
-  color: var(--muted);
-  font-size: 0.85rem;
-  font-weight: 800;
-}
-
-.screen-status .top-clock-date {
-  display: none;
-}
-
-.screen-status .streak {
-  font-size: 0.85rem;
 }
 
 .screen-more {
@@ -7775,7 +7776,8 @@ span.map-node.unwritten {
 
   /* The title of the session alone; the time, the days and the rank wait until the session ends. */
   .screen-track,
-  .screen-status {
+  .screen-status,
+  .screen-clock {
     display: none;
   }
 

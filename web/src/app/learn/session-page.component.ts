@@ -98,6 +98,8 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
           <span class="screen-track"><span class="map-dot" aria-hidden="true"></span>{{ learn.course()?.name }}</span>
           <span class="screen-title"><app-rich-text [text]="opened()?.title ?? ''" /></span>
         </span>
+        <!-- The time, large, in the middle of the bar. -->
+        <span class="screen-clock"><app-clock /></span>
         @if (run.replay()) {
           <span class="replay-tag" [title]="'replay.note' | transloco"><app-icon name="replay" /> {{ 'replay.tag' | transloco }}</span>
         }
@@ -106,6 +108,18 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
         }
         @if (opened(); as current) {
           <app-track-languages [languages]="current.languages" [current]="current.lang" [compact]="true" (choose)="switchLanguage($event)" />
+        }
+        @if (stats.stats(); as current) {
+          <!-- The days in a row and the rank, small, first of the tools: the detail is on the profile. -->
+          <a class="screen-status" data-key="none" routerLink="/profile"
+             [title]="'session.status' | transloco: { level: current.culture.level, days: current.streakDays }"
+             [attr.aria-label]="'session.status' | transloco: { level: current.culture.level, days: current.streakDays }">
+            <span class="streak" [class.cold]="!current.studiedToday">
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-6 1-8.5z"></path></svg>
+              {{ current.streakDays }}
+            </span>
+            <app-rank-emblem [tier]="current.culture.tier" [division]="current.culture.division" [size]="22" />
+          </a>
         }
         <button type="button" class="documents-toggle aside-toggle" data-key="assistant" [class.active]="learn.panel()?.kind === 'assistant'"
                 [attr.aria-pressed]="learn.panel()?.kind === 'assistant'" (click)="toggleAssistant()"
@@ -132,19 +146,6 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
                 [attr.aria-label]="'documents.button' | transloco: { count: documents().length }" [title]="'documents.button' | transloco: { count: documents().length }">
             <app-icon name="document" /> {{ documents().length }}
           </button>
-        }
-        @if (stats.stats(); as current) {
-          <!-- The time, the days in a row and the rank, small: the detail is on the profile. -->
-          <a class="screen-status" data-key="none" routerLink="/profile"
-             [title]="'session.status' | transloco: { level: current.culture.level, days: current.streakDays }"
-             [attr.aria-label]="'session.status' | transloco: { level: current.culture.level, days: current.streakDays }">
-            <app-clock />
-            <span class="streak" [class.cold]="!current.studiedToday">
-              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-6 1-8.5z"></path></svg>
-              {{ current.streakDays }}
-            </span>
-            <app-rank-emblem [tier]="current.culture.tier" [division]="current.culture.division" [size]="22" />
-          </a>
         }
         <div class="screen-more">
           <button type="button" class="documents-toggle" aria-haspopup="menu" [attr.aria-expanded]="moreOpen()"
