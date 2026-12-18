@@ -44,7 +44,7 @@ const WEEK = ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-1
             <summary><h2>{{ 'cap.settingsPage.exams' | transloco }}</h2><span class="cap-sum">{{ examsSummary() }}</span><app-icon name="chevron-down" /></summary>
             <div class="cap-settings-body">
               @for (track of plan.settings; track track.subject) {
-                <div class="cap-row" [style.--subject]="cap.color(track.subject)">
+                <div class="cap-row" [style.--subject]="cap.color(track.subject).mark" [style.--subject-fill]="cap.color(track.subject).fill">
                   <span class="cap-row-label"><i class="cap-dot"></i>{{ track.name }}</span>
                   <span class="cap-fields">
                     @if (track.exam; as exam) {
@@ -64,7 +64,7 @@ const WEEK = ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-1
             <summary><h2>{{ 'cap.settingsPage.confidence' | transloco }}</h2><span class="cap-sum">{{ 'cap.settingsPage.confidenceSummary' | transloco }}</span><app-icon name="chevron-down" /></summary>
             <div class="cap-settings-body">
               @for (track of examined(); track track.subject) {
-                <div class="cap-row" [style.--subject]="cap.color(track.subject)">
+                <div class="cap-row" [style.--subject]="cap.color(track.subject).mark" [style.--subject-fill]="cap.color(track.subject).fill">
                   <label class="cap-row-label" [for]="'confidence-' + track.subject"><i class="cap-dot"></i>{{ track.name }}</label>
                   <span class="cap-confidence">
                     <input type="range" min="0" max="100" step="5" [id]="'confidence-' + track.subject" [value]="track.confidence" (input)="output.value = value($event)" (change)="track.confidence = number($event); saveTrack(track)" />
@@ -128,7 +128,7 @@ const WEEK = ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-1
             <summary><h2>{{ 'cap.settingsPage.pace' | transloco }}</h2><span class="cap-sum">{{ 'cap.settingsPage.paceSummary' | transloco }}</span><app-icon name="chevron-down" /></summary>
             <div class="cap-settings-body">
               @for (track of examined(); track track.subject) {
-                <div class="cap-row" [style.--subject]="cap.color(track.subject)">
+                <div class="cap-row" [style.--subject]="cap.color(track.subject).mark" [style.--subject-fill]="cap.color(track.subject).fill">
                   <span class="cap-row-label"><i class="cap-dot"></i>{{ track.name }}</span>
                   <span class="cap-fields">
                     <b>{{ pace(track.pace.factor) }}</b>

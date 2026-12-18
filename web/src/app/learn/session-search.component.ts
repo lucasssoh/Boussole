@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signa
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { IconComponent } from '../shared/icon.component';
-import { subjectColor } from '../shared/subject-color';
 import { typingIn } from './arrow-keys';
 import { LearnFacade } from './learn.facade';
 import { SearchableSession, searchSessions } from './session-search';
+import { TrackColor } from '../shared/subject-color';
 
 /**
  * The search of the header: a session found by its ID (s111, x151) or by words of its title,
@@ -59,7 +59,8 @@ import { SearchableSession, searchSessions } from './session-search';
               tabindex="-1"
               [class.active]="index === active()"
               [attr.aria-selected]="index === active()"
-              [style.--subject]="color(result.subject)"
+              [style.--subject]="color(result.subject).mark"
+              [style.--subject-fill]="color(result.subject).fill"
               [routerLink]="['/subjects', result.subject, 'sessions', result.id]"
               (mousedown)="$event.preventDefault()"
               (mousemove)="active.set(index)"
@@ -98,7 +99,6 @@ export class SessionSearchComponent {
   /** The sessions of every track, null until they are read once. */
   protected readonly sessions = signal<SearchableSession[] | null>(null);
   protected readonly results = computed(() => searchSessions(this.sessions() ?? [], this.query()));
-  private readonly known = computed(() => [...new Set((this.sessions() ?? []).map((session) => session.subject))]);
 
   /** `/` outside a field, or Ctrl+K (Cmd+K) anywhere. */
   protected shortcut(event: KeyboardEvent): void {
@@ -114,6 +114,7 @@ export class SessionSearchComponent {
     this.open.set(true);
     this.active.set(0);
     setTimeout(() => this.field()?.nativeElement.select());
+    this.learn.knowSubjects();
     void this.learn.searchableSessions().then(
       (sessions) => this.sessions.set(sessions),
       () => this.sessions.update((known) => known ?? []),
@@ -163,7 +164,7 @@ export class SessionSearchComponent {
     }
   }
 
-  protected color(subject: string): string {
-    return subjectColor(subject, this.known());
+  protected color(subject: string): TrackColor {
+    return this.learn.colorOf(subject);
   }
 }

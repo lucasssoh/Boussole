@@ -52,4 +52,10 @@ public interface ProgressRepository {
 
     /** Adds tokens the Aside spent on a day. Only this is kept of the Aside: neither questions nor answers. */
     void addAssistantTokens(LocalDate day, long tokens);
+
+    /** The colour of each track that has one, by subject ID: its place in the palette of the interface. */
+    Map<String, Integer> trackColors();
+
+    /** Keeps the colour of a track: given by Boussole the first time, or chosen by the learner. */
+    void saveTrackColor(String subject, int color);
 }

@@ -191,6 +191,8 @@ class RewardTest {
 
     private record History(List<AttemptRecord> attempts, List<SessionFinishedRecord> finished) implements ProgressRepository {
         @Override public ExerciseProgress exercise(ExerciseKey key) { return ExerciseProgress.NONE; }
+        @Override public Map<String, Integer> trackColors() { return Map.of(); }
+        @Override public void saveTrackColor(String subject, int color) { }
         @Override public Map<String, ExerciseProgress> exercises(String subject) { return Map.of(); }
         @Override public void saveExercise(ExerciseKey key, ExerciseProgress progress, Instant at) { }
         @Override public void recordAttempt(ExerciseKey key, Optional<String> session, Verdict verdict, double points, int stars, Instant at) { }

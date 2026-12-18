@@ -4,7 +4,6 @@ import { IconComponent } from '../shared/icon.component';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { CourseSummary } from '../core/api';
 import { RichTextComponent } from '../shared/rich-text.component';
-import { subjectColor } from '../shared/subject-color';
 import { LearnFacade } from './learn.facade';
 import { LoadingComponent } from '../shared/loading.component';
 import { SessionGridComponent } from './session-grid.component';
@@ -35,7 +34,7 @@ const HOW_TO = 'boussole-';
       <div class="home-top">
       @if (!cap.active() && resume(); as subject) {
         @if (subject.resume; as next) {
-          <section class="resume-card subject-scope" [attr.lang]="subject.lang" [style.--subject]="color(subject.id)">
+          <section class="resume-card subject-scope" [attr.lang]="subject.lang" [style.--subject]="color(subject.id)" [style.--subject-fill]="fill(subject.id)">
             <p class="eyebrow">{{ subject.name }} · <app-rich-text [text]="next.chapterTitle" /></p>
             <h1><app-rich-text [text]="next.title" /></h1>
             <p class="resume-meta">
@@ -51,7 +50,7 @@ const HOW_TO = 'boussole-';
       </div>
       @if (!cap.active() && resumeChapter(); as chapter) {
         @if (learn.course(); as course) {
-          <div class="subject-scope" [style.--subject]="color(course.id)" [attr.lang]="course.lang">
+          <div class="subject-scope" [style.--subject]="color(course.id)" [style.--subject-fill]="fill(course.id)" [attr.lang]="course.lang">
             <app-session-grid [course]="course" [chapters]="[chapter]" [resume]="course.resume?.id ?? null" />
           </div>
         }
@@ -67,7 +66,7 @@ const HOW_TO = 'boussole-';
         <ul class="cards">
           @for (subject of subjects; track subject.id) {
             <li>
-              <a class="card subject-scope" [routerLink]="['/subjects', subject.id]" [attr.lang]="subject.lang" [style.--subject]="color(subject.id)">
+              <a class="card subject-scope" [routerLink]="['/subjects', subject.id]" [attr.lang]="subject.lang" [style.--subject]="color(subject.id)" [style.--subject-fill]="fill(subject.id)">
                 <span class="card-title">{{ subject.name }}</span>
                 <span class="xp-track"><span class="xp-fill" [style.width.%]="(100 * subject.finished) / (subject.planned || 1)"></span></span>
                 <span class="card-meta">{{ 'home.progress' | transloco: subject }}</span>
@@ -133,7 +132,11 @@ export class SubjectListComponent {
   });
 
   protected color(id: string): string {
-    return subjectColor(id, this.learn.subjectIds());
+    return this.learn.colorOf(id).mark;
+  }
+
+  protected fill(id: string): string {
+    return this.learn.colorOf(id).fill;
   }
 
   /** The chapter of the session to resume, whose sessions show under it. */

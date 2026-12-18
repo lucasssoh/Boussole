@@ -36,7 +36,7 @@ import { dayName, isEvening, midSentence, slotText } from './cap-format';
       <section class="cap-exams">
         <h2 class="cap-label">{{ 'cap.exams' | transloco }}</h2>
         @for (exam of exams(); track exam.subject) {
-          <div class="cap-exam" [style.--subject]="cap.color(exam.subject)">
+          <div class="cap-exam" [style.--subject]="cap.color(exam.subject).mark" [style.--subject-fill]="cap.color(exam.subject).fill">
             <span class="cap-exam-day">{{ exam.day }}</span>
             <span class="cap-exam-track"><i class="cap-dot"></i>{{ exam.name }}</span>
             <span class="cap-exam-hours">{{ exam.hours }}</span>

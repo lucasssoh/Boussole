@@ -23,7 +23,7 @@ class RunningServer <<record>>
 class LearningConfiguration <<@Configuration>>
 
 package "course" {
-  class CourseController <<GET /api/subjects…>>
+  class CourseController <<GET /api/subjects…, PUT /api/subjects/{id}/color>>
   class CreditViews <<authors, contributors, who wrote each session>>
   class CourseSummaryView <<record>>
   class CourseView <<record>>

@@ -30,6 +30,7 @@ public final class InMemoryProgressRepository implements ProgressRepository {
     private final List<SessionFinishedRecord> finishedAt = new ArrayList<>();
     private final Map<SessionKey, Map<String, FirstAnswer>> firstInSession = new HashMap<>();
     private final Map<LocalDate, Long> assistantTokens = new HashMap<>();
+    private final Map<String, Integer> trackColors = new HashMap<>();
 
     @Override
     public ExerciseProgress exercise(ExerciseKey key) {
@@ -98,5 +99,15 @@ public final class InMemoryProgressRepository implements ProgressRepository {
     @Override
     public void addAssistantTokens(LocalDate day, long tokens) {
         assistantTokens.merge(day, tokens, Long::sum);
+    }
+
+    @Override
+    public Map<String, Integer> trackColors() {
+        return Map.copyOf(trackColors);
+    }
+
+    @Override
+    public void saveTrackColor(String subject, int color) {
+        trackColors.put(subject, color);
     }
 }

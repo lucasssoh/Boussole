@@ -25,7 +25,7 @@ const TALLEST = 420;
         <a class="cap-column" [class.today]="column.today" [routerLink]="column.missed ? null : ['/cap/days', column.day]" tabindex="-1">
           <span class="cap-flag">
             @for (exam of column.exams; track exam) {
-              <span [style.color]="cap.color(exam)" [title]="'cap.examFlag' | transloco: { track: cap.name(exam) }"><app-icon name="flag" /></span>
+              <span [style.color]="cap.color(exam).mark" [title]="'cap.examFlag' | transloco: { track: cap.name(exam) }"><app-icon name="flag" /></span>
             }
           </span>
           <span class="cap-bar" [class.missed]="column.missed" [style.height.%]="column.height">
@@ -39,7 +39,7 @@ const TALLEST = 420;
     </div>
     <div class="cap-legend">
       @for (subject of subjects(); track subject) {
-        <span [style.--subject]="cap.color(subject)"><i class="cap-dot"></i>{{ cap.name(subject) }}</span>
+        <span [style.--subject]="cap.color(subject).mark" [style.--subject-fill]="cap.color(subject).fill"><i class="cap-dot"></i>{{ cap.name(subject) }}</span>
       }
     </div>
   `,
@@ -60,7 +60,7 @@ export class CapStripComponent {
       missed: false,
       exams: day.exams,
       height: (Math.max(day.freeMinutes, 24) / TALLEST) * 100,
-      parts: day.items.map((item) => ({ color: this.cap.color(item.session.subject), share: (100 * item.session.minutes) / Math.max(day.freeMinutes, 1) })),
+      parts: day.items.map((item) => ({ color: this.cap.color(item.session.subject).mark, share: (100 * item.session.minutes) / Math.max(day.freeMinutes, 1) })),
       name: shortDay(day.day, lang),
     }));
     return [...missed, ...planned];

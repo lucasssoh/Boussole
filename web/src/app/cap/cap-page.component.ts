@@ -53,7 +53,7 @@ import { dayName, duration, fullDay, midSentence, slotText } from './cap-format'
               @for (track of plan.tracks; track track.subject) {
                 @let total = track.trunkLeft;
                 @let short = track.trunkPlaced < track.trunkLeft;
-                <div class="cap-cover-row" [class.short]="short" [style.--subject]="cap.color(track.subject)">
+                <div class="cap-cover-row" [class.short]="short" [style.--subject]="cap.color(track.subject).mark" [style.--subject-fill]="cap.color(track.subject).fill">
                   <span class="cap-cover-name"><i class="cap-dot"></i>{{ track.name }}</span>
                   <span class="xp-track"><span class="xp-fill" [style.width.%]="(100 * track.trunkPlaced) / (total || 1)"></span></span>
                   <span class="cap-cover-value">

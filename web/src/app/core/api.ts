@@ -20,6 +20,8 @@ export interface CourseSummary {
   builtIn: boolean;
   /** The built-in guide a new Boussole opens on, shown beside the session to resume. */
   starter: boolean;
+  /** Its place in the palette of the tracks, from 0 (shared/subject-color.ts): given once, then kept. */
+  color: number;
 }
 
 /** The session to resume in a subject: the one in progress, or else the next one. */

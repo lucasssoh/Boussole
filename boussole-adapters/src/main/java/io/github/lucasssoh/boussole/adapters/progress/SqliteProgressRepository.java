@@ -227,6 +227,29 @@ public final class SqliteProgressRepository implements ProgressRepository {
                 });
     }
 
+    @Override
+    public Map<String, Integer> trackColors() {
+        return query("SELECT subject, color FROM track_color", statement -> {
+            Map<String, Integer> colors = new HashMap<>();
+            try (ResultSet rows = statement.executeQuery()) {
+                while (rows.next()) {
+                    colors.put(rows.getString(1), rows.getInt(2));
+                }
+            }
+            return colors;
+        });
+    }
+
+    @Override
+    public void saveTrackColor(String subject, int color) {
+        query("INSERT INTO track_color (subject, color) VALUES (?, ?) ON CONFLICT (subject) DO UPDATE SET color = excluded.color",
+                statement -> {
+                    statement.setString(1, subject);
+                    statement.setInt(2, color);
+                    return statement.executeUpdate();
+                });
+    }
+
     private static ExerciseProgress progress(ResultSet row) throws SQLException {
         return new ExerciseProgress(
                 row.getInt("attempts"),

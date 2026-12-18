@@ -5,6 +5,7 @@ import { LanguageService } from '../core/language.service';
 import { storeValue, storedText } from '../core/local-preferences';
 import { SearchableSession } from './session-search';
 import { Zone, zoneAfter } from './zones';
+import { TrackColor, trackColor } from '../shared/subject-color';
 
 /**
  * What opens beside the text: a YouTube video, a video file of the sources, a document or a web
@@ -40,8 +41,6 @@ export class LearnFacade {
   readonly landmarksClosed = signal(false);
 
   readonly lexicon = computed(() => this.course()?.lexicon ?? []);
-  /** The IDs of the learner's subjects, so that two of them never wear the same colour. */
-  readonly subjectIds = computed(() => (this.subjects() ?? []).map((subject) => subject.id));
 
   constructor() {
     effect(() => {
@@ -61,6 +60,17 @@ export class LearnFacade {
       const panel = this.panel();
       untracked(() => this.zone.set(zoneAfter(panel, this.zone())));
     });
+  }
+
+  /** The colour of a track, at the place of the palette the server gave it. */
+  colorOf(subject: string): TrackColor {
+    return trackColor(subject, this.subjects()?.find((found) => found.id === subject)?.color);
+  }
+
+  /** Gives a track another colour of the palette, kept from then on. */
+  async chooseColor(subject: string, color: number): Promise<void> {
+    await this.api.chooseColor(subject, color);
+    this.subjects.update((subjects) => subjects?.map((found) => (found.id === subject ? { ...found, color } : found)) ?? null);
   }
 
   async loadSubjects(): Promise<void> {

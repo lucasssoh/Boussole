@@ -33,6 +33,7 @@ import io.github.lucasssoh.boussole.core.device.PairingDesk;
 import io.github.lucasssoh.boussole.core.device.PreviewPairing;
 import io.github.lucasssoh.boussole.core.device.RemoveDevice;
 import io.github.lucasssoh.boussole.core.device.RequestPairing;
+import io.github.lucasssoh.boussole.core.learn.ChooseTrackColor;
 import io.github.lucasssoh.boussole.core.learn.ContentRepository;
 import io.github.lucasssoh.boussole.core.learn.FinishSession;
 import io.github.lucasssoh.boussole.core.learn.ListCourses;
@@ -208,6 +209,11 @@ class LearningConfiguration {
     @Bean
     ListCourses listCourses(ContentRepository content, ProgressRepository progress) {
         return new ListCourses(content, progress);
+    }
+
+    @Bean
+    ChooseTrackColor chooseTrackColor(ContentRepository content, ProgressRepository progress) {
+        return new ChooseTrackColor(content, progress);
     }
 
     @Bean

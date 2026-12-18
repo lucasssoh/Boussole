@@ -50,6 +50,7 @@ export const EN = {
     sessions: 'Sessions',
     score: 'Score',
     scoreDetail: '{{earned}} earned · {{missed}} missed · {{toPlay}} to play',
+    color: 'Colour',
     level: { discovery: 'Discovery · ×1', secondary: 'Secondary · ×1.5', bachelor: 'Bachelor · ×2', master: 'Master · ×3', research: 'Research · ×4' },
     after: 'After: {{titles}}',
     advisedAfter: 'Best after: {{titles}}',
@@ -276,6 +277,7 @@ export const EN = {
     'terra-incognita': { name: 'Terra incognita', description: 'Research tracks finished' },
     'from-stream-to-ocean': { name: 'From stream to ocean', description: 'A discovery track and a research track within a year' },
   },
+  palette: { cobalt: 'Cobalt', raspberry: 'Raspberry', violet: 'Violet', gold: 'Gold', cyan: 'Cyan', bronze: 'Bronze', orchid: 'Orchid' },
   domain: {
     'personal-development': 'Personal development',
     education: 'Education',

@@ -15,6 +15,12 @@ package "learn" {
   class ListCourses <<use case>> {
     +list(language) : List<CourseOverview>
   }
+  class ChooseTrackColor <<use case>> {
+    +choose(subject, color)
+  }
+  class TrackColors <<a colour given once per track, never twice in a domain>> {
+    +of(courses) : Map<String, Integer>
+  }
   class OpenCourse <<use case>> {
     +open(subject, language) : CourseOverview
   }
@@ -49,6 +55,7 @@ package "learn" {
     chapterWaitingFor : Map<String, List<String>>
     score : TrackScore
     resume : Optional<String>
+    color : int
   }
   class CourseOverviews
   class OpenedSession <<record>>
@@ -74,6 +81,8 @@ package "learn.progress" {
     +sessionsFinished() : List<SessionFinishedRecord>
     +assistantTokens(LocalDate) : long
     +addAssistantTokens(LocalDate, tokens)
+    +trackColors() : Map<String, Integer>
+    +saveTrackColor(subject, color)
   }
   class LastActivity <<record>>
   class SessionProgress <<record>> {
@@ -378,6 +387,11 @@ package "reference" {
 
 ListCourses --> ContentRepository
 ListCourses --> CourseOverviews
+ListCourses --> TrackColors : colours
+OpenCourse --> TrackColors : colour
+TrackColors --> ProgressRepository
+ChooseTrackColor --> ProgressRepository
+ChooseTrackColor --> ContentRepository
 OpenCourse --> CourseOverviews
 CourseOverviews ..> LastActivity : resume
 CourseOverviews ..> SessionProgress : per session

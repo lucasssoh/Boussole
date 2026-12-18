@@ -7,9 +7,8 @@ import { ServerSettingsService } from '../core/server-settings.service';
 import { AssistantService } from '../core/assistant.service';
 import { StatsService } from '../core/stats.service';
 import { RichTextComponent } from '../shared/rich-text.component';
-import { chapterColor } from '../shared/chapter-color';
+import { chapterTint } from '../shared/subject-color';
 import { LoadingComponent } from '../shared/loading.component';
-import { subjectColor } from '../shared/subject-color';
 import { formatPoints } from '../shared/ranks';
 import { BlockListComponent } from './blocks/block-list.component';
 import { clock } from './blocks/video-block.component';
@@ -64,7 +63,8 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
     '(document:pointerdown)': 'follow($event.target)',
     '[class.zone-step]': "learn.panel() !== null && learn.zone() === 'step'",
     '[class.zone-panel]': "learn.panel() !== null && learn.zone() === 'panel'",
-    '[style.--subject]': 'color()',
+    '[style.--subject]': 'color().mark',
+    '[style.--subject-fill]': 'color().fill',
     '[style.--panel-width]': 'panelWidth.css()',
     '[class.panel-resizing]': 'panelWidth.dragging()',
   },
@@ -455,11 +455,11 @@ export class SessionPageComponent {
     const language = this.language.current();
     return opened ? authorshipLine(opened.writtenBy, (key, values) => this.transloco.translate(key, values, language), language) : '';
   });
-  protected readonly color = computed(() => subjectColor(this.subject(), this.learn.subjectIds()));
-  /** The colour of the chapter of this session, the one it wears on the map of the track. */
+  protected readonly color = computed(() => this.learn.colorOf(this.subject()));
+  /** The shade of the chapter of this session, the one it wears on the map of the track. */
   protected readonly chapterTint = computed(() => {
     const chapters = this.learn.course()?.chapters ?? [];
-    return chapterColor(chapters.findIndex((chapter) => chapter.sessions.some((entry) => entry.id === this.session())));
+    return chapterTint(chapters.findIndex((chapter) => chapter.sessions.some((entry) => entry.id === this.session())));
   });
   /**
    * What this session waits for, from its track: the chapters its chapter waits for, each linked

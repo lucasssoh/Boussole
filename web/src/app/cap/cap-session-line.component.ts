@@ -11,7 +11,7 @@ import { duration } from './cap-format';
   selector: 'app-cap-session-line',
   imports: [TranslocoPipe, RichTextComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'cap-line', '[class.moved]': 'moved()', '[style.--subject]': 'color()' },
+  host: { class: 'cap-line', '[class.moved]': 'moved()', '[style.--subject]': 'color().mark', '[style.--subject-fill]': 'color().fill' },
   template: `
     <i class="cap-dot" aria-hidden="true"></i>
     <span class="cap-line-title" [attr.lang]="cap.langs().get(session().subject)"><app-rich-text [text]="session().title" /></span>

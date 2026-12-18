@@ -83,7 +83,7 @@ It declares **ports**, the interfaces it needs from the outside world: `ContentR
 with the planner. Time comes from a `java.time.Clock`.
 
 Each thing the application does is a **use case**, one class with one public method:
-`ListCourses`, `OpenCourse`, `OpenSession`, `SubmitAttempt`, `RevealNextHint`,
+`ListCourses`, `OpenCourse`, `ChooseTrackColor`, `OpenSession`, `SubmitAttempt`, `RevealNextHint`,
 `RevealSolution`, `FinishSession`; later `PlanWeek`, `MoveEvent`… The list of use case classes
 is the list of features.
 
@@ -418,7 +418,7 @@ web/src/app/
   in English and French (the learner's choice, else `language:` of `config.yaml`, else the
   browser's); course content keeps its own language.
 - **The look**: rounded, colourful; relief marks what can be pressed, and only that, the Nunito font bundled with the
-  interface. Each subject has its colour (`subjectColor()`), set as `--subject` on the page.
+  interface. Each track has its colour (`trackColor()`), one of seven places whose neighbours stay told apart, colour-blind eyes included: `TrackColors` gives it the first time a track is listed, never twice in a domain while the palette lasts, and keeps it (`V8__track_color.sql`); the learner may choose another. It is set as `--subject` (lines, dots, text) and `--subject-fill` (the ground of a text), with shades of its own for Nuit. A chapter wears the colour of its track, two shades alternating (`chapterTint()`).
   The header shows the rank (`RankEmblemComponent`), the level, the points and the streak
   (`StatsService`), and leads to the profile (`ProfilePageComponent`: the card, the route of
   divisions, the next one, the fields Sage asks for, each specialty) and to the tiers

@@ -57,6 +57,11 @@ export class BoussoleApi {
   }
 
   /** {@code lang}: the language to show each track in, when it exists in it. */
+  /** Another colour of the palette for a track, kept from then on. */
+  chooseColor(subject: string, color: number): Promise<void> {
+    return firstValueFrom(this.http.put<void>(`/api/subjects/${enc(subject)}/color`, { color }));
+  }
+
   subjects(lang: string | null = null): Promise<CourseSummary[]> {
     return this.get(`/api/subjects${query({ lang })}`);
   }

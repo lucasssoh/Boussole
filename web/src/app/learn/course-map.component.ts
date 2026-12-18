@@ -7,7 +7,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { Chapter, Course, SessionEntry } from '../core/api';
 import { ServerSettingsService } from '../core/server-settings.service';
 import { Link, layOut, reduceLinks } from '../shared/graph-layout';
-import { chapterColor } from '../shared/chapter-color';
+import { chapterTint } from '../shared/subject-color';
 import { IconComponent } from '../shared/icon.component';
 import { RichTextComponent } from '../shared/rich-text.component';
 
@@ -221,9 +221,9 @@ export class CourseMapComponent {
     setTimeout(leave, LEAVE_MS);
   }
 
-  /** The colour of a chapter, by its place in the track. */
+  /** The shade of a chapter, by its place in the track. */
   protected tintOf(chapter: string): string {
-    return chapterColor(this.course().chapters.findIndex((found) => found.id === chapter));
+    return chapterTint(this.course().chapters.findIndex((found) => found.id === chapter));
   }
 
   protected afterKey(): string {

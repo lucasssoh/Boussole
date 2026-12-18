@@ -30,7 +30,7 @@ final class CourseOverviews {
         this.progress = progress;
     }
 
-    CourseOverview of(Course course, List<String> languages) {
+    CourseOverview of(Course course, List<String> languages, int color) {
         String subject = course.subject().id();
         Set<String> finished = progress.finishedSessions(subject);
         Optional<LastActivity> last = progress.lastActivity(subject);
@@ -39,7 +39,7 @@ final class CourseOverviews {
         Map<String, List<String>> chapterWaiting = chapterWaitingFor(course, waiting);
         return new CourseOverview(course, languages, finished, sessionProgress(course, progress.exercises(subject), progress.firstAnswers(subject)),
                 last.map(LastActivity::at), waiting, links.direct(), chapterWaiting, TrackScores.of(course, progress.attemptHistory()),
-                resume(course, finished, waiting, chapterWaiting, last));
+                resume(course, finished, waiting, chapterWaiting, last), color);
     }
 
     /**

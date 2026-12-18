@@ -29,7 +29,7 @@ import { CapSessionLineComponent } from './cap-session-line.component';
           </div>
         </div>
         @for (track of plan.later; track track.subject) {
-          <section class="cap-later" [style.--subject]="cap.color(track.subject)">
+          <section class="cap-later" [style.--subject]="cap.color(track.subject).mark" [style.--subject-fill]="cap.color(track.subject).fill">
             <h2><i class="cap-dot"></i>{{ cap.name(track.subject) }}</h2>
             @if (track.sessions.length > 0) {
               <div class="cap-later-first"><app-icon name="later" /><app-cap-session-line [session]="track.sessions[0]" /></div>

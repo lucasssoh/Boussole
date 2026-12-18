@@ -102,4 +102,15 @@ class SqliteProgressRepositoryTest {
         assertThat(repository().assistantTokens(today.plusDays(1))).isEqualTo(12);
         assertThat(repository().attemptHistory()).isEmpty();
     }
+
+    @Test
+    void keeps_the_colour_of_each_track_the_last_one_saved() {
+        assertThat(repository().trackColors()).isEmpty();
+
+        repository().saveTrackColor("oc", 2);
+        repository().saveTrackColor("ac", 0);
+        repository().saveTrackColor("oc", 5);
+
+        assertThat(repository().trackColors()).containsOnly(Map.entry("oc", 5), Map.entry("ac", 0));
+    }
 }

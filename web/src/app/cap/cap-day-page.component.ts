@@ -46,7 +46,7 @@ import { clockTime, duration, fullDay } from './cap-format';
               }
               <div class="cap-slot">
                 <span class="cap-slot-time">{{ row.time }}</span>
-                <article class="cap-session" [class.next]="first" [style.--subject]="cap.color(row.session.subject)" [attr.lang]="cap.langs().get(row.session.subject)">
+                <article class="cap-session" [class.next]="first" [style.--subject]="cap.color(row.session.subject).mark" [style.--subject-fill]="cap.color(row.session.subject).fill" [attr.lang]="cap.langs().get(row.session.subject)">
                   <span class="cap-session-track"><i class="cap-dot"></i>{{ cap.name(row.session.subject) }}</span>
                   <span class="cap-session-title"><app-rich-text [text]="row.session.title" /></span>
                   <span class="cap-session-meta">{{ meta(row.session) }}</span>

@@ -9,7 +9,8 @@ import java.util.Set;
 
 /**
  * A subject in the list of subjects. {@code builtIn} marks a track shipped inside Boussole, and
- * {@code starter} the one a new Boussole opens on, shown beside the session to resume.
+ * {@code starter} the one a new Boussole opens on, shown beside the session to resume; {@code color}
+ * is its place in the palette of the interface.
  */
 record CourseSummaryView(
         String id,
@@ -23,7 +24,8 @@ record CourseSummaryView(
         String lastStudied,
         ResumeView resume,
         boolean builtIn,
-        boolean starter) {
+        boolean starter,
+        int color) {
 
     static CourseSummaryView of(CourseOverview overview, Set<String> builtIn) {
         Course course = overview.course();
@@ -39,6 +41,7 @@ record CourseSummaryView(
                 overview.lastStudied().map(Object::toString).orElse(null),
                 ResumeView.of(overview).orElse(null),
                 builtIn.contains(course.subject().id()),
-                course.subject().id().equals(BundledTracks.STARTER));
+                course.subject().id().equals(BundledTracks.STARTER),
+                overview.color());
     }
 }

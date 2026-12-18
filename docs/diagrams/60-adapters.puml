@@ -20,7 +20,7 @@ package "content" {
 }
 
 package "progress" {
-  class SqliteProgressRepository <<exercise_progress, attempt, session_finished, assistant_usage>>
+  class SqliteProgressRepository <<exercise_progress, attempt, session_finished, assistant_usage, track_color>>
   class SqliteCapRepository <<cap_track, cap_week, cap_day, cap_importance, cap_snapshot, cap_notice>>
   class SqliteDeviceRepository <<device>>
   class SqliteDatabase {

@@ -3,8 +3,8 @@ import { RouterLink } from '@angular/router';
 import { IconComponent } from '../shared/icon.component';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { RichTextComponent } from '../shared/rich-text.component';
-import { subjectColor } from '../shared/subject-color';
 import { formatPoints } from '../shared/ranks';
+import { BRAND_COLOR, PALETTE_NAMES, TRACK_COLORS, paletteColor } from '../shared/subject-color';
 import { LanguageService } from '../core/language.service';
 import { Course, TrackScore } from '../core/api';
 import { LoadingComponent } from '../shared/loading.component';
@@ -17,7 +17,7 @@ import { TrackLanguagesComponent } from './track-languages.component';
   selector: 'app-course-page',
   imports: [CourseMapComponent, IconComponent, LoadingComponent, RichTextComponent, RouterLink, TranslocoPipe, TrackLanguagesComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'subject-scope', '[style.--subject]': 'color()' },
+  host: { class: 'subject-scope', '[style.--subject]': 'color().mark', '[style.--subject-fill]': 'color().fill' },
   template: `
     <main class="page course-page">
       @if (learn.unreachable()) {
@@ -41,6 +41,15 @@ import { TrackLanguagesComponent } from './track-languages.component';
                   <span class="track-tag">{{ 'domain.' + course.domain | transloco }}</span>
                 }
               </p>
+            }
+            @if (colorPlace(course.id); as place) {
+              <fieldset class="track-color">
+                <legend>{{ 'course.color' | transloco }}</legend>
+                @for (at of places; track at) {
+                  <input type="radio" class="track-swatch" name="track-color" [style.--swatch]="swatch(at)" [checked]="at === place.at"
+                         [attr.aria-label]="'palette.' + names[at] | transloco" [title]="'palette.' + names[at] | transloco" (change)="chooseColor(course.id, at)" />
+                }
+              </fieldset>
             }
             @if (course.resume; as next) {
               <a class="button primary course-go" [routerLink]="['/subjects', course.id, 'sessions', next.id]">
@@ -112,8 +121,25 @@ import { TrackLanguagesComponent } from './track-languages.component';
 export class CoursePageComponent {
   readonly subject = input.required<string>();
   protected readonly learn = inject(LearnFacade);
-  protected readonly color = computed(() => subjectColor(this.subject(), this.learn.subjectIds()));
+  protected readonly color = computed(() => this.learn.colorOf(this.subject()));
   private readonly language = inject(LanguageService);
+
+  protected readonly places = Array.from({ length: TRACK_COLORS }, (_, at) => at);
+  protected readonly names = PALETTE_NAMES;
+
+  /** The place of the track in the palette, once known; none for a track that wears the colour of Boussole. */
+  protected colorPlace(subject: string): { at: number } | null {
+    const summary = this.learn.subjects()?.find((found) => found.id === subject);
+    return summary && this.learn.colorOf(subject) !== BRAND_COLOR ? { at: summary.color } : null;
+  }
+
+  protected swatch(at: number): string {
+    return paletteColor(at).mark;
+  }
+
+  protected chooseColor(subject: string, at: number): void {
+    void this.learn.chooseColor(subject, at).catch(() => undefined);
+  }
 
   protected points(points: number): string {
     return formatPoints(points, this.language.current());

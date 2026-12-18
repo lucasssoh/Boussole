@@ -3,7 +3,7 @@ import { BoussoleApi } from '../core/boussole-api';
 import { Cap, CapExam, CapSlot } from '../core/api';
 import { LanguageService } from '../core/language.service';
 import { LearnFacade } from '../learn/learn.facade';
-import { subjectColor } from '../shared/subject-color';
+import { TrackColor } from '../shared/subject-color';
 
 /** The Heading for the pages that show it: read once, made again after each change. */
 @Injectable({ providedIn: 'root' })
@@ -26,8 +26,8 @@ export class CapFacade {
   }
 
   /** The colour of a track, the one it wears everywhere else. */
-  color(subject: string): string {
-    return subjectColor(subject, this.learn.subjectIds());
+  color(subject: string): TrackColor {
+    return this.learn.colorOf(subject);
   }
 
   name(subject: string): string {

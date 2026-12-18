@@ -23,7 +23,29 @@
   --muted: #5d6e7e;
   --line: #d8e2e9;
   --brand: #0b7a5f;
-  --subject: #0b7a5f;
+  /*
+   * The colours of the tracks (shared/subject-color.ts): seven places, in an order where two
+   * neighbours stay told apart, colour-blind eyes included. A mark (lines, dots, bars, text) and a
+   * fill (the ground of a text); on Brume they are the same, white text stays above 4.5:1.
+   */
+  --track-brand: #0b7a5f;
+  --track-brand-fill: #0b7a5f;
+  --track-1: #1251cc;
+  --track-1-fill: #1251cc;
+  --track-2: #b00458;
+  --track-2-fill: #b00458;
+  --track-3: #6724ad;
+  --track-3-fill: #6724ad;
+  --track-4: #85730a;
+  --track-4-fill: #85730a;
+  --track-5: #07769c;
+  --track-5-fill: #07769c;
+  --track-6: #834100;
+  --track-6-fill: #834100;
+  --track-7: #b343b8;
+  --track-7-fill: #b343b8;
+  --subject: var(--track-brand);
+  --subject-fill: var(--track-brand-fill);
   --on-subject: #ffffff;
   --correct: #2b8a3e;
   --correct-strong: #40c057;
@@ -155,6 +177,26 @@
   --muted: #7f8995;
   --line: #262b32;
   --brand: #3fbf96;
+  /*
+   * Nuit has shades of its own, chosen for the dark ground: a mark light enough to read as text
+   * (4.5:1), a fill dark enough to dim a button under its pale text.
+   */
+  --track-brand: #3fbf96;
+  --track-brand-fill: #0b7a5f;
+  --track-1: #4785ff;
+  --track-1-fill: #0244be;
+  --track-2: #e0407d;
+  --track-2-fill: #98034b;
+  --track-3: #9b61ea;
+  --track-3-fill: #5c11a0;
+  --track-4: #b39b0e;
+  --track-4-fill: #605200;
+  --track-5: #0baadf;
+  --track-5-fill: #005b79;
+  --track-6: #c66500;
+  --track-6-fill: #6f3600;
+  --track-7: #d867dc;
+  --track-7-fill: #890f8e;
   --on-subject: #eef2f4;
   --correct: #7cc98b;
   --correct-strong: #3a9a4e;
@@ -254,16 +296,19 @@
 :root,
 .subject-scope {
   --subject-soft: color-mix(in srgb, var(--subject) 14%, var(--surface));
-  --subject-deep: color-mix(in srgb, var(--subject) 72%, black);
-  /* The subject colour for text and icons: on a dark ground it is lightened to stay readable. */
+  --subject-deep: color-mix(in srgb, var(--subject-fill) 72%, black);
+  /* The other shade of the track, worn by one chapter in two: deeper on Brume, lighter on Nuit. */
+  --subject-alt: color-mix(in oklab, var(--subject) 62%, var(--text));
+  /* The subject colour for text and icons. */
   --subject-ink: var(--subject);
 }
 
 :root[data-theme='dark'],
 :root[data-theme='dark'] .subject-scope {
   --subject-soft: color-mix(in srgb, var(--subject) 16%, var(--surface));
-  --subject-deep: color-mix(in srgb, var(--subject) 50%, black);
-  --subject-ink: color-mix(in srgb, var(--subject) 50%, #dfe5ea);
+  --subject-deep: color-mix(in srgb, var(--subject-fill) 50%, black);
+  --subject-alt: color-mix(in oklab, var(--subject) 62%, var(--text));
+  --subject-ink: var(--subject);
 }
 
 /* The light of the page: a soft green glow from the top, a warm touch in the bottom right corner. */
@@ -376,7 +421,7 @@ a.button:active {
 button.primary,
 a.button.primary {
   border-color: var(--subject-ink);
-  background: var(--subject);
+  background: var(--subject-fill);
   box-shadow: 0 5px 0 var(--subject-deep);
   color: var(--on-subject);
   font-weight: 900;
@@ -2286,7 +2331,7 @@ a.session-card:active {
   width: 66px;
   height: 66px;
   border-color: var(--subject-ink);
-  background: var(--subject);
+  background: var(--subject-fill);
   box-shadow: 0 6px 0 var(--subject-deep), 0 0 0 8px color-mix(in srgb, var(--subject) 22%, transparent);
   color: var(--on-subject);
 }
@@ -3502,7 +3547,7 @@ a.session-card:active {
   flex: 0 0 auto;
   padding: 0.05rem 0.5rem;
   border-radius: 999px;
-  background: var(--subject);
+  background: var(--subject-fill);
   color: var(--on-subject);
   font-size: 0.75rem;
   font-weight: 800;
@@ -5226,7 +5271,7 @@ body:has(.player) .top-island > :has(.session-search) {
   min-width: 3.2rem;
   padding: 0.2rem 0.45rem;
   border-radius: 8px;
-  background: var(--subject);
+  background: var(--subject-fill);
   color: var(--on-subject);
   font: 800 0.85rem var(--mono);
   text-align: center;
@@ -5588,7 +5633,7 @@ app-settings-drawer {
 }
 
 .graph-node.strong rect {
-  fill: var(--subject);
+  fill: var(--subject-fill);
   stroke: var(--subject-deep, var(--subject));
 }
 
@@ -6277,6 +6322,43 @@ app-settings-drawer {
 
 .bilan-tally .missed .tally-points {
   color: var(--wrong);
+}
+
+.track-color {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.track-color legend {
+  float: left;
+  margin-right: 0.35rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.track-swatch {
+  appearance: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--swatch);
+  cursor: pointer;
+}
+
+.track-swatch:checked {
+  box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--swatch);
+}
+
+.track-swatch:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 4px;
 }
 
 .track-tags {
@@ -7737,7 +7819,7 @@ button.aside-send {
   padding: 0;
   border: 0;
   border-radius: 12px;
-  background: var(--subject);
+  background: var(--subject-fill);
   box-shadow: 0 3px 0 var(--subject-deep);
   color: var(--on-subject);
 }
@@ -8253,6 +8335,7 @@ a.button.quiet:hover {
 .cap-offer button.primary,
 .cap-empty .button.primary {
   --subject: var(--brand);
+  --subject-fill: var(--brand);
   --subject-ink: var(--brand);
   --subject-deep: color-mix(in srgb, var(--brand) 60%, #000);
   --on-subject: var(--surface);

@@ -52,6 +52,7 @@ export const FR: Translations = {
     sessions: 'Séances',
     score: 'Score',
     scoreDetail: '{{earned}} gagnés · {{missed}} manqués · {{toPlay}} à jouer',
+    color: 'Couleur',
     level: { discovery: 'Découverte · ×1', secondary: 'Lycée · ×1,5', bachelor: 'Licence · ×2', master: 'Master · ×3', research: 'Recherche · ×4' },
     after: 'Après : {{titles}}',
     advisedAfter: 'Conseillée après : {{titles}}',
@@ -278,6 +279,7 @@ export const FR: Translations = {
     'terra-incognita': { name: 'Terra incognita', description: 'Parcours de recherche terminés' },
     'from-stream-to-ocean': { name: 'Du ruisseau à l’océan', description: 'Un parcours de découverte et un de recherche en moins d’un an' },
   },
+  palette: { cobalt: 'Cobalt', raspberry: 'Framboise', violet: 'Violet', gold: 'Or', cyan: 'Cyan', bronze: 'Bronze', orchid: 'Orchidée' },
   domain: {
     'personal-development': 'Développement personnel',
     education: 'Éducation',

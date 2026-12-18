@@ -141,6 +141,16 @@ class ServerApiTest {
     }
 
     @Test
+    void a_track_keeps_its_colour_and_the_learner_may_choose_another() throws Exception {
+        assertThat(get("/api/subjects").body()).contains("\"color\":");
+
+        assertThat(put("/api/subjects/reseaux/color", "{\"color\":4}").statusCode()).isEqualTo(204);
+        assertThat(get("/api/subjects").body()).contains("\"id\":\"reseaux\"", "\"color\":4");
+        assertThat(put("/api/subjects/reseaux/color", "{\"color\":9}").statusCode()).isEqualTo(409);
+        assertThat(put("/api/subjects/nowhere/color", "{\"color\":1}").statusCode()).isEqualTo(404);
+    }
+
+    @Test
     void the_heading_plans_once_an_exam_date_is_given_and_keeps_its_settings() throws Exception {
         assertThat(get("/api/cap").body()).contains("\"active\":false", "\"subject\":\"reseaux\"", "\"planned\":\"key\"");
 

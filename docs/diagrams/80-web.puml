@@ -81,7 +81,7 @@ package "learn" {
   class LoadingComponent <<the needle turning while a page waits>>
   class CourseMapComponent <<the map of a track: chapters, then a chapter zoomed into its sessions>>
   class "graph-layout.ts" as GraphLayout <<floors no wider than the map, order without crossings, links routed>>
-  class "chapterColor()" as ChapterColor <<the colour of a chapter, by its place>>
+  class "chapterTint()" as ChapterColor <<the shade of a chapter: the colour of its track, two shades alternating>>
   class TrackLanguagesComponent <<the languages of a track, chips>>
   class SidePanelComponent <<video, PDF, Markdown or web page, the documents of the session, its landmarks, or the Aside>>
   class AssistantPanelComponent <<the Aside: a conversation about the step, answers drawn as blocks>>
@@ -150,7 +150,7 @@ package "shared" {
   class MarkdownRenderer <<markdown-it + KaTeX, :term :pdf :link :mark :role>>
   class "looseMaths()" as LooseMaths <<the maths models write (a formula in backticks, LaTeX brackets) as maths, for the Aside>>
   class "code-fence.ts" as CodeFence <<highlight.js, numbered and marked lines, gaps, roles and their legend>>
-  class "subjectColor()" as SubjectColor
+  class "trackColor()" as SubjectColor <<seven places, a mark and a fill, Brume and Nuit>>
   class RankEmblemComponent <<the gem of a rank, its division in relief>>
   class "emblem.ts" as Emblem <<instruments, ornaments, aura per tier; pieces that come apart>>
   class SpecialtyEmblemComponent <<the medallion of a specialty>>
