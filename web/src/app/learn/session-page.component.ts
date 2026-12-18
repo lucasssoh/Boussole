@@ -167,7 +167,8 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
           }
         </div>
         <!-- A stroke per step, by part in the shades of the Trail: done, here, still to come. -->
-        <div class="screen-ribbon" aria-hidden="true">
+        <div class="screen-ribbon" role="img" [attr.aria-label]="'session.stepCount' | transloco: { n: index() + 1, count: plan().screens.length }"
+             [title]="'session.stepCount' | transloco: { n: index() + 1, count: plan().screens.length }">
           @for (part of ribbon(); track $index) {
             <span class="screen-ribbon-part" [style.--tint]="part.tint" [style.flex-grow]="part.steps.length">
               @for (step of part.steps; track step.at) {
@@ -417,7 +418,6 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
           @if (index() > 0) {
             <button type="button" data-key="previous" (click)="goTo(index() - 1)"><app-icon name="arrow-left" /> <span class="nav-label">{{ 'session.previousScreen' | transloco }}</span></button>
           }
-          <span class="screen-count">{{ 'session.stepCount' | transloco: { n: index() + 1, count: plan().screens.length } }}</span>
           @if (screen().kind === 'start' && timed() && !run.started()) {
             <button type="button" class="primary" data-key="next" [disabled]="locked()" (click)="run.start(); goTo(1)">{{ 'timed.start' | transloco }} <app-icon name="arrow-right" /></button>
           } @else if (index() < plan().screens.length - 1) {

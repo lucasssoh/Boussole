@@ -2584,6 +2584,29 @@ a:focus-visible {
   white-space: nowrap;
 }
 
+/* On a wide screen, in the middle of the bar, the title of the session kept clear of it. */
+@media (min-width: 1100px) {
+  .screen-status {
+    position: absolute;
+    top: 0.4rem;
+    left: 50%;
+    height: 2.5rem;
+    padding-left: 0;
+    border-left: 0;
+    transform: translateX(-50%);
+  }
+
+  .screen-bar {
+    container-type: inline-size;
+  }
+
+  /* The title stops before the middle: the arrow and the gaps on its left, half the time on its right. */
+  .screen-track,
+  .screen-title {
+    max-width: calc(50cqi - 11rem);
+  }
+}
+
 .screen-status .top-clock {
   padding: 0;
   border: 0;
@@ -2703,12 +2726,6 @@ a:focus-visible {
   white-space: nowrap;
 }
 
-.screen-nav .screen-count {
-  margin-inline: auto;
-  color: var(--muted);
-  font-size: 0.9rem;
-  font-weight: 800;
-}
 
 .timer {
   display: inline-flex;
