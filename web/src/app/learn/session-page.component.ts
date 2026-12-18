@@ -21,6 +21,7 @@ import { SessionPathComponent } from './session-path.component';
 import { BlockView, Prerequisite, SessionPart } from '../core/api';
 import { SessionScreen, sessionPlan } from './session-screens';
 import { shownMinutes, stepMinutes } from './step-time';
+import { Foundation, OutlinePart, foundations, sessionOutline } from './session-outline';
 import { FirstAnswer, SessionRun } from './session-run';
 import { StarsComponent } from './stars.component';
 import { MAX_STARS, StarTone, averageStars, blockStarTone, starSummary } from './stars';
@@ -168,45 +169,84 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
               </p>
               <h1><app-rich-text [text]="current.title" /></h1>
               <p class="lead"><app-rich-text [text]="current.goal" /></p>
-              @if (current.objectives.length > 0) {
-                <div class="objectives">
-                  <h2>{{ 'session.objectives' | transloco }}</h2>
-                  <ul>
-                    @for (objective of current.objectives; track $index) {
-                      <li><app-rich-text [text]="objective" /></li>
-                    }
-                  </ul>
-                </div>
-              }
-              @if (waitingFor().length > 0) {
-                <div class="frame waiting-for" [class.locked]="locked()">
-                  <h2><app-icon [name]="locked() ? 'lock' : 'arrow-right'" /> {{ (locked() ? 'session.waitingTitle' : 'session.advisedTitle') | transloco }}</h2>
-                  <ul>
-                    @for (prerequisite of waitingFor(); track prerequisite.subject + prerequisite.session) {
-                      <li>
-                        <a [routerLink]="['/subjects', prerequisite.subject, 'sessions', prerequisite.session]"><app-rich-text [text]="prerequisite.title" /></a>
-                      </li>
-                    }
-                  </ul>
-                  @if (locked()) {
-                    <p class="note">{{ 'session.waitingNote' | transloco }}</p>
+              @let outline = startOutline();
+              <div class="start-columns">
+                <div class="start-main">
+                  @if (current.objectives.length > 0) {
+                    <div class="objectives">
+                      <h2>{{ 'session.objectives' | transloco }}</h2>
+                      <ol>
+                        @for (objective of current.objectives; track $index) {
+                          <li><app-rich-text [text]="objective" /></li>
+                        }
+                      </ol>
+                    </div>
+                  }
+                  @if (builtOn().length > 0) {
+                    <div class="frame waiting-for" [class.locked]="locked()">
+                      <h2>
+                        @if (locked()) {
+                          <app-icon name="lock" />
+                        }
+                        {{ (locked() ? 'session.waitingTitle' : waitingFor().length > 0 ? 'session.advisedTitle' : 'session.builtOn') | transloco }}
+                      </h2>
+                      <ul class="built-on">
+                        @for (prerequisite of builtOn(); track prerequisite.subject + prerequisite.session) {
+                          <li [class.finished]="prerequisite.finished">
+                            <a [routerLink]="['/subjects', prerequisite.subject, 'sessions', prerequisite.session]"><app-rich-text [text]="prerequisite.title" /></a>
+                            <span class="built-on-state">
+                              @if (prerequisite.finished) {
+                                <app-icon name="check" />
+                              }
+                              {{ (prerequisite.finished ? 'session.prerequisiteDone' : 'session.prerequisiteToDo') | transloco }}
+                            </span>
+                          </li>
+                        }
+                      </ul>
+                      @if (locked()) {
+                        <p class="note">{{ 'session.waitingNote' | transloco }}</p>
+                      }
+                    </div>
+                  }
+                  @if (timed()) {
+                    <p class="note">{{ 'timed.intro' | transloco: { minutes: current.duration, questions: roundedQuestionMinutes() } }}</p>
+                  }
+                  @if (run.replay()) {
+                    <p class="frame replay-note"><app-icon name="replay" /> {{ 'replay.note' | transloco }}</p>
+                  } @else if (finishedBefore()) {
+                    <div class="replay-offer">
+                      <button type="button" data-key="replay" (click)="replay()"><app-icon name="replay" /> {{ 'replay.start' | transloco }}</button>
+                      <span>{{ 'replay.offer' | transloco }}</span>
+                    </div>
                   }
                 </div>
-              }
-              @if (timed()) {
-                <p class="note">{{ 'timed.intro' | transloco: { minutes: current.duration, questions: roundedQuestionMinutes() } }}</p>
-              }
-              @if (run.replay()) {
-                <p class="frame replay-note"><app-icon name="replay" /> {{ 'replay.note' | transloco }}</p>
-              } @else if (finishedBefore()) {
-                <div class="replay-offer">
-                  <button type="button" data-key="replay" (click)="replay()"><app-icon name="replay" /> {{ 'replay.start' | transloco }}</button>
-                  <span>{{ 'replay.offer' | transloco }}</span>
-                </div>
-              }
-              @if (writtenBy(); as line) {
-                <p class="written-by">{{ line }}</p>
-              }
+                @if (outline.parts.length > 0) {
+                  <section class="start-outline" [attr.aria-label]="'session.outline' | transloco">
+                    <h2>{{ 'session.outline' | transloco }}</h2>
+                    <ol>
+                      @for (part of outline.parts; track part.index) {
+                        <li [style.--tint]="partTint(part.index)">
+                          <span class="start-outline-name"><app-rich-text [text]="partName(part.index)" /></span>
+                          <span class="start-outline-what">{{ partContent(part) }}</span>
+                          <span class="start-outline-minutes">{{ 'course.estimate' | transloco: { minutes: part.minutes } }}</span>
+                        </li>
+                      }
+                    </ol>
+                    <p class="start-outline-total">
+                      <span>{{ 'session.outlineTotal' | transloco: { minutes: outline.minutes } }}</span>
+                      @if (outline.resumeAt !== null) {
+                        <span>{{ 'session.outlineLeft' | transloco: { minutes: outline.minutesLeft } }}</span>
+                      }
+                    </p>
+                  </section>
+                }
+                @if (writtenBy(); as line) {
+                  <details class="written-by">
+                    <summary>{{ writtenShort() }}</summary>
+                    <p>{{ line }}</p>
+                  </details>
+                }
+              </div>
             }
             @case ('end') {
               <h1>{{ 'session.endTitle' | transloco }}</h1>
@@ -331,9 +371,16 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
             @if (index() >= gate()) {
               <span class="gate-note">{{ (locked() ? 'session.prerequisitesFirst' : 'session.answerFirst') | transloco }}</span>
             }
-            <button type="button" class="primary" data-key="next" [disabled]="index() >= gate()" (click)="goTo(index() + 1)">
-              {{ (screen().kind === 'start' ? 'session.begin' : 'session.nextScreen') | transloco }} <app-icon name="arrow-right" />
-            </button>
+            @let resumeAt = screen().kind === 'start' ? startOutline().resumeAt : null;
+            @if (resumeAt !== null && !locked()) {
+              <button type="button" class="primary" data-key="next" (click)="goTo(resumeAt)">
+                {{ 'session.resumeAt' | transloco: { n: resumeAt + 1 } }} <app-icon name="arrow-right" />
+              </button>
+            } @else {
+              <button type="button" class="primary" data-key="next" [disabled]="index() >= gate()" (click)="goTo(index() + 1)">
+                {{ (screen().kind === 'start' ? 'session.begin' : 'session.nextScreen') | transloco }} <app-icon name="arrow-right" />
+              </button>
+            }
           }
         </nav>
       </main>
@@ -454,6 +501,38 @@ export class SessionPageComponent {
     const opened = this.opened();
     const language = this.language.current();
     return opened ? authorshipLine(opened.writtenBy, (key, values) => this.transloco.translate(key, values, language), language) : '';
+  });
+  /** Who wrote the session in a few words, opened into the whole line: « Écrite le 21/10/2026, relue 2 fois ». */
+  protected readonly writtenShort = computed(() => {
+    const authors = this.opened()?.writtenBy ?? [];
+    const language = this.language.current();
+    const date = authors[0]?.date;
+    const written = date
+      ? this.transloco.translate('session.writtenOn', { date: new Date(date + 'T12:00:00').toLocaleDateString(language) }, language)
+      : this.transloco.translate('session.written', {}, language);
+    const revisions = authors.filter((author) => author.role === 'revised').length;
+    return revisions === 0 ? written
+      : written + ', ' + this.transloco.translate(revisions === 1 ? 'session.revisedOnce' : 'session.revisedTimes', { count: revisions }, language);
+  });
+  /**
+   * What the first step announces: each part with what it holds and its minutes, and once
+   * questions are answered, the step to go on at, rather than the first one. A question counts as
+   * answered here or before; in a replay, only here.
+   */
+  protected readonly startOutline = computed(() => {
+    const verdicts = this.run.verdicts();
+    const replay = this.run.replay();
+    const gate = this.gate();
+    const outline = sessionOutline(this.plan(), (screen) => verdicts.has(screen.question!.id) || (!replay && this.answeredBefore(screen)));
+    return outline.resumeAt === null ? outline : { ...outline, resumeAt: Math.min(outline.resumeAt, gate) };
+  });
+  /** The sessions this one builds on, finished or not, each linked. */
+  protected readonly builtOn = computed<Foundation[]>(() => {
+    const course = this.learn.course();
+    const titleOf = (subject: string, session: string) => course?.id === subject
+      ? course.chapters.flatMap((chapter) => chapter.sessions).find((entry) => entry.id === session)?.title
+      : undefined;
+    return foundations(this.opened()?.prerequisites ?? [], this.waitingFor(), titleOf);
   });
   protected readonly color = computed(() => this.learn.colorOf(this.subject()));
   /** The shade of the chapter of this session, the one it wears on the map of the track. */
@@ -831,6 +910,33 @@ export class SessionPageComponent {
   }
 
   /** A question answered in an earlier sitting no longer holds the learner. */
+  /** The name of a part, as the Trail shows it: the title of a notion, else the kind of part. */
+  protected partName(index: number): string {
+    const part = this.plan().parts[index].part;
+    return part.kind === 'notion' ? (part.title ?? '') : this.transloco.translate(`part.${part.kind}`);
+  }
+
+  /** Notions alternate the two shades of the track, as on the Trail; the other parts wear the track. */
+  protected partTint(index: number): string {
+    const parts = this.plan().parts;
+    if (parts[index].part.kind !== 'notion') {
+      return 'var(--subject)';
+    }
+    return chapterTint(parts.slice(0, index).filter((found) => found.part.kind === 'notion').length);
+  }
+
+  /** What a part holds, in words: « 1 explication · 1 exemple · 2 questions, 1 faite ». */
+  protected partContent(part: OutlinePart): string {
+    const say = (key: string, count: number) => this.transloco.translate(`session.${key}${count === 1 ? 'One' : 'Many'}`, { count });
+    const pieces = [
+      ...(part.explanations > 0 ? [say('explanations', part.explanations)] : []),
+      ...(part.examples > 0 ? [say('examples', part.examples)] : []),
+      ...(part.questions > 0 ? [say('questions', part.questions)
+        + (part.answered > 0 ? ', ' + say('partAnswered', part.answered) : '')] : []),
+    ];
+    return pieces.join(' · ');
+  }
+
   private answeredBefore(screen: SessionScreen): boolean {
     const block = this.questionOf(screen);
     return block?.type === 'mcq' || block?.type === 'exercise' ? block.progress.attempts > 0 : false;

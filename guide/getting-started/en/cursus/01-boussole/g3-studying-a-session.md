@@ -19,12 +19,15 @@ written_by:
 
 **"A whole chapter in one go is discouraging."** So a session moves in :term[steps]{id=step}:
 
-- the goal;
+- the goal, with how the session goes: each part, what it holds and its time;
 - an explanation, an example or a question per step;
 - a wrap-up at the end.
 
 Each step shows how long it takes at a normal pace, so you can plan it: beside a question, beside
 an example, above an explanation ("3 min read").
+
+Back to a session you started? The first button takes you to the step after your last answer, and
+the outline says how much time is left.
 
 **Next** and **Previous**, or the arrow keys, move from one step to the other.
 

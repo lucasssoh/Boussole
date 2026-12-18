@@ -381,7 +381,10 @@ web/src/app/
   session with how many of its questions are answered and right, and its stars
   (`SessionProgress`, computed by the server from the progress kept). A session whose
   `prerequisites` are not finished (`CourseOverview.waitingFor`) is locked in guided mode (it stays
-  on its first screen, which links to them) and only advised after them in free mode.
+  on its first screen, which links to them) and only advised after them in free mode. That first
+  screen lists the objectives, the sessions it builds on (finished or not) and how it goes: each
+  part with its explanations, examples, questions and minutes (`session-outline.ts`). Once
+  questions are answered, its button goes on at the step after the last of them.
 - **The search** of the header (`SessionSearchComponent`, `/` or Ctrl+K from anywhere) finds a
   session in every track and opens it: an exact ID first, then the IDs that begin so in the order
   of their numbers, then the words of the title, case and accents ignored (`searchSessions()`).

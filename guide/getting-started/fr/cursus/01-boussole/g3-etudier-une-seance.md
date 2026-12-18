@@ -19,12 +19,15 @@ written_by:
 
 **« Un chapitre d'un bloc, ça décourage. »** Une séance avance donc par :term[étapes]{id=etape} :
 
-- l'objectif ;
+- l'objectif, avec le déroulé de la séance : chaque partie, ce qu'elle contient et son temps ;
 - une explication, un exemple ou une question par étape ;
 - un bilan à la fin.
 
 Chaque étape affiche le temps qu'elle prend à un rythme normal, pour que tu t'organises : à côté
 d'une question, à côté d'un exemple, au-dessus d'une explication (« 3 min de lecture »).
+
+Tu reviens sur une séance commencée ? Le premier bouton te ramène à l'étape qui suit ta dernière
+réponse, et le déroulé dit le temps qu'il reste.
 
 **Suivant** et **Précédent**, ou les flèches du clavier, passent d'une étape à l'autre.
 

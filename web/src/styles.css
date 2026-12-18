@@ -2720,8 +2720,136 @@ body:has(.player) .player-stats .streak {
   font-size: 1rem;
 }
 
-.objectives ul {
-  margin: 0.4rem 0 0;
+.objectives ol {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.6rem 0 0;
+  padding-left: 1.4rem;
+}
+
+.objectives li::marker {
+  color: var(--subject-ink);
+  font-weight: 800;
+}
+
+/* The first step starts at the top, not in the middle of the screen, the parts of the session beside it. */
+.screen.screen-start {
+  margin: 0 auto auto;
+}
+
+.screen-start .eyebrow .chapter-pill {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.start-columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.start-main {
+  display: grid;
+  flex: 1 1 24rem;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.start-main > * {
+  margin: 0;
+}
+
+.built-on {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0;
+  list-style: none;
+}
+
+.built-on li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.built-on-state {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--partly);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.built-on li.finished .built-on-state {
+  color: var(--correct);
+}
+
+.start-outline {
+  flex: 1 1 17rem;
+  max-width: 24rem;
+  padding: 1rem 1.15rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.start-outline h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.start-outline ol {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Each part on the rail of its colour, as on the Trail. */
+.start-outline li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 0.6rem;
+  padding: 0.35rem 0 0.35rem 0.75rem;
+  border-left: 4px solid var(--tint);
+}
+
+.start-outline-name {
+  font-weight: 700;
+}
+
+.start-outline-what {
+  grid-column: 1;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.start-outline-minutes {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.start-outline-total {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin: 0.75rem 0 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 
 .screen-nav {
@@ -6045,6 +6173,20 @@ app-settings-drawer {
   margin-top: 1.5rem;
   color: var(--muted);
   font-size: 0.85rem;
+}
+
+.start-columns > .written-by {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+details.written-by summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+details.written-by p {
+  margin: 0.35rem 0 0;
 }
 
 /* Profile and tiers */

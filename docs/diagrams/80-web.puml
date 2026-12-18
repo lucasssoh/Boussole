@@ -71,6 +71,7 @@ package "learn" {
     +replay()
   }
   class "sessionPlan()" as SessionPlan <<start, explanation, example, question…, end>>
+  class "session-outline.ts" as SessionOutline <<sessionOutline(): each part with its steps and minutes, the step to resume at; foundations(): the sessions it builds on, finished or not>>
   class "step-time.ts" as StepTime <<stepMinutes(): the minutes of the blocks of a step added up; shownMinutes(): whole, at least 1>>
   class SessionSearchComponent <<the magnifier of the header, / or Ctrl+K: a session found by its ID or the words of its title, in every track; arrows, Enter, Escape>>
   class "searchSessions()" as SessionSearch <<exact ID, then IDs that begin so by number, then words of the title, accents ignored>>
@@ -194,6 +195,8 @@ SessionPageComponent --> LearnFacade
 SessionPageComponent *-- SessionRun : provides
 SessionPageComponent ..> SessionPlan : screens
 SessionPageComponent ..> StepTime : the time above an explanation
+SessionPageComponent ..> SessionOutline : its first step
+SessionOutline ..> StepTime
 BlockListComponent ..> StepTime : the time of an example
 QuestionHeaderComponent ..> StepTime : the time of a question
 SessionPageComponent ..> ServerSettingsService : free navigation?
