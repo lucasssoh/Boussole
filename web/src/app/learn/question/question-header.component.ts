@@ -14,7 +14,7 @@ import { shownMinutes } from '../step-time';
     @if (reused()) {
       <span class="tag">{{ 'question.reused' | transloco }}</span>
     }
-    <span class="tag">{{ 'question.minutes' | transloco: { minutes: shown() } }}</span>
+    <span class="tag question-minutes">{{ 'question.minutes' | transloco: { minutes: shown() } }}</span>
     @if (progress().solved) {
       <span class="tag solved"><app-icon name="check" [size]="14" /> {{ 'question.solved' | transloco }}</span>
     }

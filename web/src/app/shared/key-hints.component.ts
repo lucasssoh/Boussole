@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, signal } from '@angular/core';
 import { KeyHintsService } from '../core/key-hints.service';
 import { typingIn } from '../learn/arrow-keys';
-import { SHOW_KEY, activate, assignKeys, hintStep, inView, keepFocus, labelPlace, shownLabel, visibleTargets } from './key-hints';
+import { SHOW_KEY, activate, assignKeys, hintStep, inView, insidePlace, keepFocus, labelPlace, shownLabel, visibleTargets } from './key-hints';
 
 interface Hint {
   element: HTMLElement;
@@ -26,7 +26,7 @@ interface Hint {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'key-hints', 'aria-hidden': 'true' },
   template: `
-    @for (hint of hints(); track hint.element) {
+    @for (hint of shownHints(); track hint.element) {
       @if (hint.label.startsWith(typed())) {
         <span class="key-hint" [class.key-hint-off]="hint.off" [style.left.px]="hint.left" [style.top.px]="hint.top"
           ><span class="key-hint-typed">{{ shown(typed()) }}</span>{{ shown(hint.label.slice(typed().length)) }}</span
@@ -42,7 +42,13 @@ export class KeyHintsComponent {
   /** Shown by `f` while the learner has hidden the letters, until a pick or Escape. */
   private readonly once = signal(false);
   private readonly typing = signal(typingIn(document.activeElement));
-  private readonly wanted = computed(() => (this.setting.choice() === 'shown' && !this.typing()) || this.once());
+  /** The keys work: always, but while the learner types in a field or has hidden them. */
+  private readonly wanted = computed(() => (this.setting.choice() !== 'hidden' && !this.typing()) || this.once());
+  /** Since the last key typed, and until the mouse or a finger is used. */
+  private readonly keyboard = signal(false);
+  /** The keys show: always, or once the keyboard is used, as the learner chose. */
+  private readonly visible = computed(() => this.wanted() && (this.setting.choice() === 'shown' || this.once() || this.keyboard()));
+  protected readonly shownHints = computed(() => (this.visible() ? this.hints() : []));
   private frame = 0;
   /** The step by step whose controls have keys, when the step has several. */
   private focused: HTMLElement | null = null;
@@ -50,6 +56,7 @@ export class KeyHintsComponent {
   constructor() {
     const host: HTMLElement = inject(ElementRef).nativeElement;
     const onKey = (event: KeyboardEvent) => this.onKey(event);
+    const onPointer = () => this.keyboard.set(false);
     const later = () => this.later();
     const onFocus = () => {
       this.typing.set(typingIn(document.activeElement));
@@ -66,6 +73,7 @@ export class KeyHintsComponent {
     });
     watcher.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true });
     addEventListener('keydown', onKey, true);
+    addEventListener('pointerdown', onPointer, true);
     addEventListener('scroll', later, { capture: true, passive: true });
     addEventListener('resize', later);
     document.addEventListener('focusin', onFocus);
@@ -77,10 +85,13 @@ export class KeyHintsComponent {
       this.wanted();
       this.later();
     });
+    // While they show, the choices of a question keep room at their right end for their key.
+    effect(() => document.documentElement.classList.toggle('key-hints-shown', this.shownHints().length > 0));
     inject(DestroyRef).onDestroy(() => {
       watcher.disconnect();
       cancelAnimationFrame(this.frame);
       removeEventListener('keydown', onKey, true);
+      removeEventListener('pointerdown', onPointer, true);
       removeEventListener('scroll', later, { capture: true });
       removeEventListener('resize', later);
       document.removeEventListener('focusin', onFocus);
@@ -125,8 +136,11 @@ export class KeyHintsComponent {
       label: labels[index],
       off: target.off,
       focus: target.kind.kind === 'focus',
-      // The key of a step by step sits just left of its title, not on its first letter.
-      ...labelPlace(target.kind.kind === 'focus' ? target.x - 18 : target.x, target.y, shownLabel(labels[index]).length),
+      // The key of a step by step sits just left of its title, not on its first letter; that of a
+      // choice inside it, at its right end.
+      ...(target.inside
+        ? insidePlace(target.right, target.middle, shownLabel(labels[index]).length)
+        : labelPlace(target.kind.kind === 'focus' ? target.x - 18 : target.x, target.y, shownLabel(labels[index]).length)),
     }]);
     const before = this.hints();
     const same = before.length === hints.length && before.every((hint, index) => hint.element === hints[index].element && hint.label === hints[index].label);
@@ -143,6 +157,9 @@ export class KeyHintsComponent {
   private onKey(event: KeyboardEvent): void {
     if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing) {
       return;
+    }
+    if (!typingIn(event.target) && !['Shift', 'Control', 'Alt', 'Meta'].includes(event.key)) {
+      this.keyboard.set(true);
     }
     if (typingIn(event.target)) {
       // Escape leaves the field, so that the letters come back.

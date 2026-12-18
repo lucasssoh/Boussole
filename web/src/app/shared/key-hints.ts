@@ -193,6 +193,10 @@ export interface HintTarget {
   off: boolean;
   x: number;
   y: number;
+  /** A choice of a question: its key sits inside it, at its right end, `right` and `middle` giving where. */
+  inside: boolean;
+  right: number;
+  middle: number;
 }
 
 /**
@@ -237,7 +241,7 @@ export function visibleTargets(root: ParentNode, focused: Element | null = null,
     if (probe && !(anchor.contains(probe) || probe.contains(anchor))) {
       continue;
     }
-    found.push({ element, kind, off, x: Math.max(box.left, 0), y: Math.max(box.top, top) });
+    found.push({ element, kind, off, x: Math.max(box.left, 0), y: Math.max(box.top, top), inside: choice, right: box.right, middle: box.top + box.height / 2 });
   }
   for (const walkthrough of inView(root)) {
     const title = walkthrough.querySelector('.frame-title') ?? walkthrough;
@@ -245,7 +249,7 @@ export function visibleTargets(root: ParentNode, focused: Element | null = null,
     const probe = document.elementFromPoint(Math.min(Math.max(box.left + 12, 0), innerWidth - 1), Math.min(Math.max(box.top + box.height / 2, 0), innerHeight - 1));
     // Under the Trail drawer or a panel, a step by step is out of reach.
     if (walkthrough !== focused && box.bottom > top + 12 && box.top < innerHeight && (!probe || walkthrough.contains(probe))) {
-      found.push({ element: walkthrough, kind: { kind: 'focus' }, off: false, x: Math.max(box.left, 0), y: Math.max(box.top, top) });
+      found.push({ element: walkthrough, kind: { kind: 'focus' }, off: false, x: Math.max(box.left, 0), y: Math.max(box.top, top), inside: false, right: box.right, middle: box.top + box.height / 2 });
     }
   }
   return found;
@@ -292,6 +296,11 @@ export function labelPlace(x: number, y: number, letters: number, width = innerW
     left: clamp(x - 6, width - labelWidth(letters) - 2),
     top: clamp(y - 7, height - LABEL_HEIGHT - 2),
   };
+}
+
+/** Where the key of a choice sits: inside it, at its right end, in the middle of its height. */
+export function insidePlace(right: number, middle: number, letters: number, width = innerWidth, height = innerHeight): { left: number; top: number } {
+  return labelPlace(right - 12 - labelWidth(letters) + 6, middle - LABEL_HEIGHT / 2 + 7, letters, width, height);
 }
 
 /** Does what the learner would: a field takes the cursor, a drop-down opens, the rest is pressed. */

@@ -22,6 +22,9 @@ import { BlockView, Prerequisite, SessionPart } from '../core/api';
 import { SessionScreen, sessionPlan } from './session-screens';
 import { shownMinutes, stepMinutes } from './step-time';
 import { Foundation, OutlinePart, foundations, sessionOutline } from './session-outline';
+import { HeaderTools } from '../core/header-tools.service';
+import { ClockComponent } from '../shared/clock.component';
+import { RankEmblemComponent } from '../shared/rank-emblem.component';
 import { FirstAnswer, SessionRun } from './session-run';
 import { StarsComponent } from './stars.component';
 import { MAX_STARS, StarTone, averageStars, blockStarTone, starSummary } from './stars';
@@ -48,7 +51,7 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
  */
 @Component({
   selector: 'app-session-page',
-  imports: [LoadingComponent, IconComponent, RichTextComponent, RouterLink, TranslocoPipe, BlockListComponent, SessionPathComponent, SidePanelComponent, StarsComponent, TrackLanguagesComponent, SelectionPillsDirective, ScreenPanDirective, NgTemplateOutlet],
+  imports: [LoadingComponent, IconComponent, RichTextComponent, RouterLink, TranslocoPipe, BlockListComponent, SessionPathComponent, SidePanelComponent, StarsComponent, TrackLanguagesComponent, SelectionPillsDirective, ScreenPanDirective, NgTemplateOutlet, ClockComponent, RankEmblemComponent],
   providers: [SessionRun],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -88,10 +91,13 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
         <!-- Above the Trail and the step: the way back stays when the Trail is folded or a drawer. -->
         @if (opened(); as current) {
           <a class="screen-back" data-key="track" [routerLink]="['/subjects', current.subject]" [queryParams]="{ chapter: current.chapterId }"
-             [title]="'session.backToTrack' | transloco: { name: learn.course()?.name }"><app-icon name="arrow-left" /> <span>{{ learn.course()?.name }}</span></a>
+             [title]="'session.backToTrack' | transloco: { name: learn.course()?.name }" [attr.aria-label]="'session.backToTrack' | transloco: { name: learn.course()?.name }"><app-icon name="arrow-left" /></a>
         }
-        <button type="button" class="quiet outline-toggle" data-key="none" [attr.aria-expanded]="outlineOpen()" (click)="showTrail()"><app-icon name="menu" /> {{ 'session.plan' | transloco }}</button>
-        <span class="screen-where"><app-rich-text [text]="where()" /></span>
+        <button type="button" class="quiet outline-toggle" data-key="none" [attr.aria-expanded]="outlineOpen()" (click)="showTrail()" [attr.aria-label]="'session.plan' | transloco"><app-icon name="menu" /> <span class="nav-label">{{ 'session.plan' | transloco }}</span></button>
+        <span class="screen-where">
+          <span class="screen-track"><span class="map-dot" aria-hidden="true"></span>{{ learn.course()?.name }}</span>
+          <span class="screen-title"><app-rich-text [text]="opened()?.title ?? ''" /></span>
+        </span>
         @if (run.replay()) {
           <span class="replay-tag" [title]="'replay.note' | transloco"><app-icon name="replay" /> {{ 'replay.tag' | transloco }}</span>
         }
@@ -127,8 +133,49 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
             <app-icon name="document" /> {{ documents().length }}
           </button>
         }
-        <span class="screen-count">{{ index() + 1 }} / {{ plan().screens.length }}</span>
-        <progress [max]="plan().screens.length - 1" [value]="index()"></progress>
+        @if (stats.stats(); as current) {
+          <!-- The time, the days in a row and the rank, small: the detail is on the profile. -->
+          <a class="screen-status" data-key="none" routerLink="/profile"
+             [title]="'session.status' | transloco: { level: current.culture.level, days: current.streakDays }"
+             [attr.aria-label]="'session.status' | transloco: { level: current.culture.level, days: current.streakDays }">
+            <app-clock />
+            <span class="streak" [class.cold]="!current.studiedToday">
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-6 1-8.5z"></path></svg>
+              {{ current.streakDays }}
+            </span>
+            <app-rank-emblem [tier]="current.culture.tier" [division]="current.culture.division" [size]="22" />
+          </a>
+        }
+        <div class="screen-more">
+          <button type="button" class="documents-toggle" aria-haspopup="menu" [attr.aria-expanded]="moreOpen()"
+                  [attr.aria-label]="'session.more' | transloco" [title]="'session.more' | transloco" (click)="moreOpen.set(!moreOpen())">
+            <app-icon name="more" />
+          </button>
+          @if (moreOpen()) {
+            <button type="button" class="drawer-backdrop" tabindex="-1" [attr.aria-label]="'panel.close' | transloco" (click)="moreOpen.set(false)"></button>
+            <div class="screen-menu" role="menu" (keydown.escape)="moreOpen.set(false)">
+              <button type="button" role="menuitem" (click)="moreOpen.set(false); tools.openSearch()">
+                <app-icon name="search" /> {{ 'search.title' | transloco }} <kbd>/</kbd>
+              </button>
+              <button type="button" role="menuitem" (click)="copyStepId()">
+                <app-icon [name]="copied() ? 'check' : 'copy'" /> {{ (copied() ? 'session.copied' : 'session.copyId') | transloco }} <code>{{ stepId() }}</code>
+              </button>
+              <button type="button" role="menuitem" (click)="moreOpen.set(false); tools.openSettings()">
+                <app-icon name="gear" /> {{ 'settings.title' | transloco }}
+              </button>
+            </div>
+          }
+        </div>
+        <!-- A stroke per step, by part in the shades of the Trail: done, here, still to come. -->
+        <div class="screen-ribbon" aria-hidden="true">
+          @for (part of ribbon(); track $index) {
+            <span class="screen-ribbon-part" [style.--tint]="part.tint" [style.flex-grow]="part.steps.length">
+              @for (step of part.steps; track step.at) {
+                <i [class]="step.state"></i>
+              }
+            </span>
+          }
+        </div>
       </div>
 
       <!-- On a wide screen, a grip on the Trail's edge folds it away; folded, it waits at the left edge. -->
@@ -334,9 +381,14 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
               @if (timed() && !run.started()) {
                 <p class="frame warning">{{ 'timed.notStarted' | transloco }}</p>
               } @else {
-                @if (shown.kind === 'explanation') {
-                  <p class="step-time"><span class="tag">{{ 'session.readingTime' | transloco: { minutes: readingMinutes(shown.blocks) } }}</span></p>
-                }
+                <p class="step-head">
+                  <span><b><app-rich-text [text]="partName(shown.part)" /></b> · {{ stepPlace(shown) }}</span>
+                  @if (shown.kind === 'explanation') {
+                    <span class="tag">{{ 'session.readingTime' | transloco: { minutes: readingMinutes(shown.blocks) } }}</span>
+                  } @else if (questionMinutes(shown); as minutes) {
+                    <span class="tag">{{ 'question.minutes' | transloco: { minutes } }}</span>
+                  }
+                </p>
                 @if (sideBySide()) {
                   <!-- Side by side: each text on the left, what it announces on the right; a step by step or an algorithm across both. -->
                   <div class="side-by-side">
@@ -363,8 +415,9 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
 
         <nav class="screen-nav">
           @if (index() > 0) {
-            <button type="button" data-key="previous" (click)="goTo(index() - 1)"><app-icon name="arrow-left" /> {{ 'session.previousScreen' | transloco }}</button>
+            <button type="button" data-key="previous" (click)="goTo(index() - 1)"><app-icon name="arrow-left" /> <span class="nav-label">{{ 'session.previousScreen' | transloco }}</span></button>
           }
+          <span class="screen-count">{{ 'session.stepCount' | transloco: { n: index() + 1, count: plan().screens.length } }}</span>
           @if (screen().kind === 'start' && timed() && !run.started()) {
             <button type="button" class="primary" data-key="next" [disabled]="locked()" (click)="run.start(); goTo(1)">{{ 'timed.start' | transloco }} <app-icon name="arrow-right" /></button>
           } @else if (index() < plan().screens.length - 1) {
@@ -490,11 +543,6 @@ export class SessionPageComponent {
     references: (markdown) => this.markdown.references(markdown),
     sourcePath: (file) => this.learn.sourcePath(file),
   }));
-  protected readonly where = computed(() => {
-    const screen = this.screen();
-    const part = this.plan().parts[screen.part]?.part;
-    return part?.kind === 'notion' ? (part.title ?? '') : (this.opened()?.title ?? '');
-  });
   protected readonly timed = computed(() => this.opened()?.kind !== 'lesson');
   /** Who wrote the session, shown on its first step: how it was made is never hidden. */
   protected readonly writtenBy = computed(() => {
@@ -533,6 +581,27 @@ export class SessionPageComponent {
       ? course.chapters.flatMap((chapter) => chapter.sessions).find((entry) => entry.id === session)?.title
       : undefined;
     return foundations(this.opened()?.prerequisites ?? [], this.waitingFor(), titleOf);
+  });
+  protected readonly tools = inject(HeaderTools);
+  protected readonly moreOpen = signal(false);
+  protected readonly copied = signal(false);
+  /** The ID to give an agent about this step: that of its question, else that of the session. */
+  protected readonly stepId = computed(() => this.screen().question?.id ?? this.session());
+  /** The steps of each part, as the ribbon under the bar shows them: done, here, or still to come. */
+  protected readonly ribbon = computed(() => {
+    const plan = this.plan();
+    const here = this.index();
+    const seen = this.run.seen();
+    const verdicts = this.run.verdicts();
+    const replay = this.run.replay();
+    const done = (at: number) => {
+      const screen = plan.screens[at];
+      return screen.question ? verdicts.has(screen.question.id) || (!replay && this.answeredBefore(screen)) : seen.has(at);
+    };
+    return plan.parts.map((part, index) => ({
+      tint: this.partTint(index),
+      steps: part.screens.map((at) => ({ at, state: at === here ? 'here' : done(at) ? 'done' : 'open' })),
+    }));
   });
   protected readonly color = computed(() => this.learn.colorOf(this.subject()));
   /** The shade of the chapter of this session, the one it wears on the map of the track. */
@@ -634,6 +703,9 @@ export class SessionPageComponent {
   protected readonly remaining = computed(() => clock(this.run.remainingSeconds() ?? 0));
 
   constructor() {
+    // In a session, the bar of the session is the only one: the header gives way to it.
+    document.documentElement.classList.add('in-session');
+    inject(DestroyRef).onDestroy(() => document.documentElement.classList.remove('in-session'));
     this.learn.knowSubjects();
     effect(() => {
       // The landmarks of the track open beside the steps, on a screen wide enough for both, unless
@@ -910,6 +982,33 @@ export class SessionPageComponent {
   }
 
   /** A question answered in an earlier sitting no longer holds the learner. */
+  /** Copies the ID of the step, to tell an agent which one to look at. */
+  protected copyStepId(): void {
+    void navigator.clipboard?.writeText(this.stepId()).then(() => {
+      this.copied.set(true);
+      setTimeout(() => {
+        this.copied.set(false);
+        this.moreOpen.set(false);
+      }, 1200);
+    });
+  }
+
+  /** Where a step stands in its part: « question 3 sur 3 », or « explication » when it is the only one. */
+  protected stepPlace(screen: SessionScreen): string {
+    const plan = this.plan();
+    const same = plan.parts[screen.part]?.screens.filter((at) => plan.screens[at].kind === screen.kind) ?? [];
+    const n = same.indexOf(this.index()) + 1;
+    return same.length > 1
+      ? this.transloco.translate(`session.stepPlace.${screen.kind}`, { n, count: same.length })
+      : this.transloco.translate(`session.stepKind.${screen.kind}`);
+  }
+
+  /** The time of the question of a step, shown in its head. */
+  protected questionMinutes(screen: SessionScreen): number | null {
+    const block = this.questionOf(screen);
+    return block && 'minutes' in block && block.minutes ? shownMinutes(block.minutes) : null;
+  }
+
   /** The name of a part, as the Trail shows it: the title of a notion, else the kind of part. */
   protected partName(index: number): string {
     const part = this.plan().parts[index].part;

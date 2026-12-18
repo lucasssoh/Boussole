@@ -722,50 +722,6 @@ a:focus-visible {
   }
 }
 
-/*
- * In a session, the header always steps back: the links and the name leave, the rank shows its
- * number alone, and the bar stays half lit, the pointer over it or not. Only what the keyboard
- * reaches lights up, so that the learner sees where they are.
- */
-body:has(.player) .top-island > * {
-  opacity: 0.55;
-  transition: opacity 0.25s;
-}
-
-body:has(.player) .top-island > :has(:focus-visible),
-body:has(.player) .top-island > :focus-visible {
-  opacity: 1;
-}
-
-body:has(.player) .top-links,
-body:has(.player) .brand-name,
-body:has(.player) .player-stats .rank-pill-level {
-  display: none;
-}
-
-body:has(.player) .player-stats .rank-pill-number {
-  display: inline;
-}
-
-body:has(.player) .player-stats .rank-pill-gauge {
-  height: 4px;
-}
-
-body:has(.player) .player-stats .streak {
-  background: none;
-}
-
-/* By day, half lit, the dark face of the clock turned a dirty grey: in a session it is light, like the bar. */
-:root:not([data-theme='dark']) body:has(.player) .top-clock-face {
-  background: var(--surface-2);
-  color: var(--text);
-  box-shadow: none;
-}
-
-:root:not([data-theme='dark']) body:has(.player) .top-clock-colon {
-  color: var(--brand);
-}
-
 /* The places of Boussole, beside its name. */
 .top-links {
   display: flex;
@@ -2063,7 +2019,7 @@ body:has(.player) .player-stats .streak {
 .player {
   --panel-width: max(22rem, 38vw);
   /* The bar of the step, above the Trail, the step and the panel: what stays in view starts under it. */
-  --screen-bar: 3.4rem;
+  --screen-bar: 4.6rem;
   --below-bars: calc(var(--top-bar) + var(--screen-bar));
   display: grid;
   grid-template-columns: 19rem minmax(0, 1fr) 0px;
@@ -2562,50 +2518,175 @@ body:has(.player) .player-stats .streak {
   font-weight: 800;
 }
 
-/*
- * The way back to the track, first in the bar: the course's name, cut short when it is long, quieter
- * than the title of the step and set apart from it by a line.
- */
+/* The way back to the track, first in the bar: an arrow, the name of the track is beside it. */
 .screen-back {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.screen-back:hover {
+  border-color: var(--subject);
+  color: var(--subject-ink);
+}
+
+/* The track, then the session: what is studied, on two lines. */
+.screen-where {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.screen-track,
+.screen-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.screen-track {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.screen-track .map-dot {
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--subject);
+}
+
+.screen-title {
+  color: var(--text);
+  font-size: 1rem;
+}
+
+/* The time, the days in a row and the rank, small, set apart from the tools by a line. */
+.screen-status {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  max-width: 14rem;
-  min-width: 0;
-  padding-right: 0.75rem;
-  border-right: 2px solid var(--line);
+  gap: 0.6rem;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--line);
   color: var(--muted);
   text-decoration: none;
   white-space: nowrap;
 }
 
-.screen-back:hover {
-  color: var(--subject-ink);
+.screen-status .top-clock {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
 }
 
-@media (max-width: 640px) {
-  .screen-back {
-    max-width: 9rem;
-  }
+.screen-status .top-clock-face {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 800;
 }
 
-.screen-back span {
-  overflow: hidden;
-  text-overflow: ellipsis;
+.screen-status .top-clock-date {
+  display: none;
 }
 
-.screen-back:hover span {
-  text-decoration: underline;
+.screen-status .streak {
+  font-size: 0.85rem;
 }
 
-.screen-where {
-  flex: 1;
+.screen-more {
+  position: relative;
+}
+
+.screen-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 51;
+  display: grid;
+  width: max-content;
+  min-width: 15rem;
+  padding: 0.35rem;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.16);
+}
+
+.screen-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.6rem;
+  min-height: 2.6rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  box-shadow: none;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.screen-menu button:hover {
+  background: color-mix(in srgb, var(--line) 45%, transparent);
+}
+
+.screen-menu :is(kbd, code) {
+  margin-left: auto;
+  padding-left: 1rem;
+  color: var(--muted);
+  font: 0.78rem var(--mono);
+}
+
+/* Along the bottom of the bar, a stroke per step, by part: done in the colour of the part, here larger. */
+.screen-ribbon {
+  display: flex;
+  flex-basis: 100%;
+  gap: 0.4rem;
+  height: 0.75rem;
+  margin-top: 0.1rem;
+}
+
+.screen-ribbon-part {
+  display: flex;
+  flex-basis: 0;
+  align-items: center;
+  gap: 2px;
   min-width: 0;
-  text-align: center;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--subject-ink);
+}
+
+.screen-ribbon i {
+  flex: 1;
+  min-width: 2px;
+  height: 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--tint) 18%, var(--line));
+  transition: background 0.3s, height 0.2s;
+}
+
+.screen-ribbon i.done {
+  background: var(--tint);
+}
+
+.screen-ribbon i.here {
+  height: 0.75rem;
+  background: var(--text);
 }
 
 /* A finished session played again: a tag in the bar, the same violet on every step of it. */
@@ -2622,39 +2703,11 @@ body:has(.player) .player-stats .streak {
   white-space: nowrap;
 }
 
-.screen-count {
+.screen-nav .screen-count {
+  margin-inline: auto;
   color: var(--muted);
-}
-
-.screen-bar progress {
-  /* A thread along the bottom of the island, inside its corners: where the session is, quietly. */
-  position: absolute;
-  left: 18px;
-  right: 18px;
-  bottom: 0;
-  width: auto;
-  height: 3px;
-  border: 0;
-  border-radius: 3px;
-  overflow: hidden;
-  appearance: none;
-  background: var(--line);
-}
-
-.screen-bar progress::-webkit-progress-bar {
-  background: var(--line);
-  border-radius: 3px;
-}
-
-.screen-bar progress::-webkit-progress-value {
-  background: var(--subject);
-  border-radius: 3px;
-  transition: width 0.3s ease-out;
-}
-
-.screen-bar progress::-moz-progress-bar {
-  background: var(--subject);
-  border-radius: 3px;
+  font-size: 0.9rem;
+  font-weight: 800;
 }
 
 .timer {
@@ -2676,10 +2729,11 @@ body:has(.player) .player-stats .streak {
   display: none;
 }
 
+/* A step starts at the top, under the bar, never in the middle of an empty screen. */
 .screen {
   width: 100%;
   max-width: var(--content-width);
-  margin: auto;
+  margin: 0 auto auto;
 }
 
 .screen-start h1,
@@ -2732,10 +2786,6 @@ body:has(.player) .player-stats .streak {
   font-weight: 800;
 }
 
-/* The first step starts at the top, not in the middle of the screen, the parts of the session beside it. */
-.screen.screen-start {
-  margin: 0 auto auto;
-}
 
 .screen-start .eyebrow .chapter-pill {
   letter-spacing: normal;
@@ -4877,10 +4927,36 @@ mark.mark-focus {
 }
 
 /* The time a step takes, as discreet as that of a question: above an explanation, beside the title of an example. */
-.step-time {
+/* The head of a step: its part and its place in it, its time on the right. */
+.step-head {
   display: flex;
-  justify-content: flex-end;
-  margin: 0 0 0.4rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.step-head b {
+  color: var(--text);
+}
+
+/* In a session, the head of the step says the time of a question, and its ID is in the menu of the bar. */
+.session .question-header .question-id,
+.session .question-header .question-minutes {
+  display: none;
+}
+
+.session .question-header:not(:has(.tag:not(.question-minutes))) {
+  display: none;
+}
+
+/* While the keys show, a choice keeps room at its right end for its own. */
+.key-hints-shown .choices label {
+  padding-right: 2.75rem;
 }
 
 .frame-title .frame-time {
@@ -5500,10 +5576,6 @@ input:disabled {
   box-shadow: 0 12px 28px rgb(0 0 0 / 0.16);
   transform-origin: top right;
   animation: pull-down 0.3s var(--spring);
-}
-
-body:has(.player) .top-island > :has(.session-search) {
-  opacity: 1;
 }
 
 .search-field {
@@ -7684,16 +7756,19 @@ span.map-node.unwritten {
     padding-inline: 0.85rem;
   }
 
-  .screen-where {
+  /* The title of the session alone; the time, the days and the rank wait until the session ends. */
+  .screen-track,
+  .screen-status {
     display: none;
   }
 
-  .screen-bar .screen-count {
-    margin-left: auto;
+  .screen-bar {
+    gap: 0.25rem 0.4rem;
   }
 
-  .screen-where {
-    text-align: left;
+  .screen-bar .nav-label,
+  .screen-nav .nav-label {
+    display: none;
   }
 
   /* The buttons below are a bar of their own, over the text, clear of the phone's edge. */
@@ -9694,5 +9769,42 @@ button.shared-formula-step.current {
 @media (prefers-reduced-motion: reduce) {
   .walkthrough-band {
     scroll-behavior: auto;
+  }
+}
+
+/* In a session, the bar of the session is the only one: the header gives way, its search and its settings open from the menu of the bar. */
+:root.in-session {
+  --top-bar: 0px;
+}
+
+:root.in-session .top-bar {
+  height: 0;
+  padding: 0;
+}
+
+:root.in-session :is(.top-island-places, .top-island-clock, .player-stats, .search-trigger, .gear) {
+  display: none;
+}
+
+:root.in-session :is(.top-island, .top-actions) {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root.in-session :is(.session-search, .settings-drawer) {
+  position: fixed;
+  /* Under the bar of the session: its 6px above, its height, a gap. */
+  top: 5.6rem;
+  right: 14px;
+}
+
+@media (max-width: 480px) {
+  :root.in-session .session-search {
+    left: 0.5rem;
+    right: auto;
+    width: calc(100vw - 1rem);
   }
 }

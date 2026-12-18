@@ -31,8 +31,9 @@ réponse, et le déroulé dit le temps qu'il reste.
 
 **Suivant** et **Précédent**, ou les flèches du clavier, passent d'une étape à l'autre.
 
-Pas besoin de souris : dans l'étape, chaque bouton, lien et choix affiche sa touche. Tape-la pour
-appuyer dessus. Les touches restent les mêmes d'une étape à l'autre :
+Pas besoin de souris : tape une touche, et chaque bouton, lien et choix de l'étape affiche la
+sienne. Tape-la pour appuyer dessus. Prends la souris, et elles se cachent. Les touches restent
+les mêmes d'une étape à l'autre :
 
 | Touche | Fait |
 |---|---|
@@ -49,13 +50,17 @@ appuyer dessus. Les touches restent les mêmes d'une étape à l'autre :
 | **J** / **K** | défiler vers le bas / le haut, du côté encadré |
 | **H** / **L** | se déplacer à gauche / à droite |
 | **Alt + Maj + H** / **L** | passer à l'étape / au panneau de côté, l'aparté s'il n'y en a pas ; **AltGr** ou les flèches marchent aussi |
-| **/** ou **Ctrl + K** | trouver une séance de n'importe quel parcours, par son identifiant (`s111`) ou des mots de son titre ; aussi la loupe de l'en-tête |
+| **/** ou **Ctrl + K** | trouver une séance de n'importe quel parcours, par son identifiant (`s111`) ou des mots de son titre ; aussi le menu **⋯** de la barre |
 
 Avec le panneau de côté ouvert, un cadre montre le côté qui a le clavier : l'étape ou le panneau.
 Les touches des boutons et le défilement vont de ce côté.
 
-Dans un champ de réponse, les touches vont dans ta réponse ; **Échap** sort du champ. Les réglages,
-sous la roue dentée, masquent les touches : **F** les affiche alors une fois.
+Dans un champ de réponse, les touches vont dans ta réponse ; **Échap** sort du champ. Les réglages
+les affichent *Toujours*, ou les *Masquent* : **F** les affiche alors une fois.
+
+Pendant une séance, une seule barre reste en haut : le parcours et la séance, l'Aparté, les
+documents, l'heure et ta série. Sous elle, un trait par étape montre où tu en es. Le menu **⋯**
+ouvre la recherche, les réglages, et copie l'identifiant de l'étape, à donner à un agent.
 
 Quelque chose dépasse de la fenêtre ? Garde le bouton du milieu de la souris enfoncé et déplace-la,
 ou glisse deux doigts sur le pavé tactile, de côté : toute l'étape se déplace. Sur un grand écran, les

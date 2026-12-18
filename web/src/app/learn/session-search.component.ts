@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { HeaderTools } from '../core/header-tools.service';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { IconComponent } from '../shared/icon.component';
@@ -94,6 +95,16 @@ export class SessionSearchComponent {
   private readonly field = viewChild<ElementRef<HTMLInputElement>>('field');
 
   protected readonly open = signal(false);
+
+  constructor() {
+    // Asked for from the bar of a session, where the header gives way.
+    const tools = inject(HeaderTools);
+    effect(() => {
+      if (tools.searchAsked() > 0) {
+        untracked(() => this.show());
+      }
+    });
+  }
   protected readonly query = signal('');
   protected readonly active = signal(0);
   /** The sessions of every track, null until they are read once. */

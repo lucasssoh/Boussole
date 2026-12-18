@@ -1,5 +1,5 @@
 import { SCROLL_KEYS } from '../learn/scroll-keys';
-import { FOCUS_KEY, INNER_KEYS, OTHER_KEYS, PART_KEYS, RESERVED_KEYS, ROLE_KEYS, SHOW_KEY, focusLabels, keepFocus, TargetKind, activate, assignKeys, hintStep, kindOf, labelPlace, labelWidth, matching, seriesLabels, shownLabel } from './key-hints';
+import { FOCUS_KEY, INNER_KEYS, OTHER_KEYS, PART_KEYS, RESERVED_KEYS, ROLE_KEYS, SHOW_KEY, focusLabels, keepFocus, TargetKind, activate, assignKeys, hintStep, insidePlace, kindOf, labelPlace, labelWidth, matching, seriesLabels, shownLabel } from './key-hints';
 
 const role = (name: keyof typeof ROLE_KEYS): TargetKind => ({ kind: 'role', role: name });
 const part: TargetKind = { kind: 'part' };
@@ -178,6 +178,12 @@ describe('key hints', () => {
     expect(labelPlace(100, 50, 1, 800, 600)).toEqual({ left: 94, top: 43 });
     expect(labelPlace(0, 0, 1, 800, 600)).toEqual({ left: 2, top: 2 });
     expect(labelPlace(799, 599, 2, 800, 600)).toEqual({ left: 800 - labelWidth(2) - 2, top: 600 - 18 - 2 });
+  });
+
+  it('put the key of a choice inside it, at its right end, in the middle of its height', () => {
+    const place = insidePlace(500, 100, 1, 800, 600);
+    expect(place.left + labelWidth(1)).toBe(500 - 12);
+    expect(place.top + 18 / 2).toBe(100);
   });
 
   it('give the cursor to a field and press the rest', () => {

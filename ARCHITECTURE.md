@@ -385,6 +385,12 @@ web/src/app/
   screen lists the objectives, the sessions it builds on (finished or not) and how it goes: each
   part with its explanations, examples, questions and minutes (`session-outline.ts`). Once
   questions are answered, its button goes on at the step after the last of them.
+- **In a session**, the bar of the session is the only one (`in-session` on the root): the track
+  and the session, the tools of the study, the time, the streak and the rank small, and a menu
+  that opens the search and the settings of the header (`HeaderTools`) and copies the ID of the
+  step. A ribbon under it has a stroke per step, by part. The keys of the controls show from the
+  first key typed until the mouse is used again (`KeyHintsService`: with the keyboard, always or
+  never); those of the choices of a question sit inside them.
 - **The search** of the header (`SessionSearchComponent`, `/` or Ctrl+K from anywhere) finds a
   session in every track and opens it: an exact ID first, then the IDs that begin so in the order
   of their numbers, then the words of the title, case and accents ignored (`searchSessions()`).

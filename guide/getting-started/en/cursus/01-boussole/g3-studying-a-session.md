@@ -31,8 +31,8 @@ the outline says how much time is left.
 
 **Next** and **Previous**, or the arrow keys, move from one step to the other.
 
-No mouse needed: in the step, every button, link and choice shows its key. Type it to press it.
-The keys stay the same from one step to the next:
+No mouse needed: type a key, and every button, link and choice of the step shows its own. Type it
+to press it. Take the mouse, and they hide. The keys stay the same from one step to the next:
 
 | Key | Does |
 |---|---|
@@ -49,13 +49,17 @@ The keys stay the same from one step to the next:
 | **J** / **K** | scroll down / up, on the framed side |
 | **H** / **L** | move left / right |
 | **Alt + Shift + H** / **L** | go to the step / to the side panel, the Aside if none is open; **AltGr** or the arrows work too |
-| **/** or **Ctrl + K** | find a session of any track, by its ID (`s111`) or words of its title; also the magnifier of the header |
+| **/** or **Ctrl + K** | find a session of any track, by its ID (`s111`) or words of its title; also the **⋯** menu of the bar |
 
 With the side panel open, a frame shows the side that has the keyboard: the step or the panel.
 The keys of the buttons and the scrolling go to that side.
 
-In an answer field, the keys go to your answer; **Esc** leaves the field. The settings, under the
-gear, hide the keys: **F** then shows them once.
+In an answer field, the keys go to your answer; **Esc** leaves the field. The settings show them
+*Always*, or keep them *Hidden*: **F** then shows them once.
+
+During a session, a single bar stays on top: the track and the session, the Aside, the documents,
+the time and your streak. Under it, a stroke per step shows where you are. The **⋯** menu opens
+the search and the settings, and copies the ID of the step, to give to an agent.
 
 Something wider than the window? Hold the middle button of the mouse and drag, or swipe sideways
 with two fingers on a trackpad: the whole step moves. On a wide screen, the settings also offer

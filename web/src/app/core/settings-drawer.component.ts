@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { HeaderTools } from './header-tools.service';
 import { IconComponent } from '../shared/icon.component';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LANGUAGES, LanguageService } from './language.service';
@@ -84,13 +85,13 @@ import { PresentationService, SESSION_LAYOUTS } from './presentation.service';
           <legend class="pop" style="--i: 17; --o: 3">{{ 'settings.keyHints' | transloco }}</legend>
           <div class="choice-row">
             @for (choice of keyHintChoices; track choice) {
-              <button type="button" class="pop" [style.--i]="18 + $index" [style.--o]="2 - $index" [class.primary]="keyHints.choice() === choice" [attr.aria-pressed]="keyHints.choice() === choice" (click)="keyHints.set(choice)">
+              <button type="button" class="pop" [style.--i]="18 + $index" [style.--o]="3 - $index" [class.primary]="keyHints.choice() === choice" [attr.aria-pressed]="keyHints.choice() === choice" (click)="keyHints.set(choice)">
                 {{ 'settings.keyHintChoices.' + choice | transloco }}
               </button>
             }
           </div>
-          <p class="key-hints-note pop" style="--i: 20; --o: 0">
-            {{ (keyHints.choice() === 'shown' ? 'settings.keyHintsShown' : 'settings.keyHintsHidden') | transloco }}
+          <p class="key-hints-note pop" style="--i: 21; --o: 0">
+            {{ 'settings.keyHintsNotes.' + keyHints.choice() | transloco }}
             {{ 'settings.keyHintsLeave' | transloco }}
           </p>
         </fieldset>
@@ -102,7 +103,7 @@ export class SettingsDrawerComponent {
   protected readonly theme = inject(ThemeService);
   protected readonly language = inject(LanguageService);
   protected readonly themes = THEME_CHOICES;
-  protected readonly open = signal(false);
+  protected readonly open = inject(HeaderTools).settingsOpen;
   protected readonly languages = LANGUAGES;
   protected readonly keyHints = inject(KeyHintsService);
   protected readonly keyHintChoices = KEY_HINTS_CHOICES;
