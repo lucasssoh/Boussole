@@ -12,15 +12,14 @@ import { StatsService } from './core/stats.service';
 import { SettingsDrawerComponent } from './core/settings-drawer.component';
 import { KeyHintsComponent } from './shared/key-hints.component';
 import { ClockComponent } from './shared/clock.component';
-import { IconComponent } from './shared/icon.component';
 import { CapFacade } from './cap/cap.facade';
 import { SessionSearchComponent } from './learn/session-search.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoPipe, SettingsDrawerComponent, ClockComponent, RankPillComponent, PromotionComponent, KeyHintsComponent, IconComponent, SessionSearchComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslocoPipe, SettingsDrawerComponent, ClockComponent, RankPillComponent, PromotionComponent, KeyHintsComponent, SessionSearchComponent],
   template: `
-    <!-- Three islands that float over the page: Boussole and its places, the time, the learner. -->
+    <!-- One quiet bar: Boussole and its places, the time, the learner. -->
     <header class="top-bar">
       <div class="top-island top-island-places">
       <a class="brand" routerLink="/">
@@ -29,7 +28,7 @@ import { SessionSearchComponent } from './learn/session-search.component';
       </a>
       <nav class="top-links">
         <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ 'app.home' | transloco }}</a>
-        <a routerLink="/cap" routerLinkActive="active" class="cap-link"><app-icon name="heading" />{{ 'cap.name' | transloco }}</a>
+        <a routerLink="/cap" routerLinkActive="active" >{{ 'cap.name' | transloco }}</a>
         <a routerLink="/ranks" routerLinkActive="active">{{ 'profile.ranks' | transloco }}</a>
       </nav>
       </div>
@@ -41,10 +40,12 @@ import { SessionSearchComponent } from './learn/session-search.component';
         @let rank = current.culture;
         <a class="player-stats" routerLink="/profile" [attr.aria-label]="'stats.label' | transloco: { rank: rankName(rank.tier, rank.division), level: rank.level, points: points(current.points), streakDays: current.streakDays }">
           <app-rank-pill [rank]="rank" [points]="current.points" [showGains]="true" />
+          @if (current.streakDays > 0) {
           <span class="streak" [class.cold]="!current.studiedToday">
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-6 1-8.5z"></path></svg>
             {{ current.streakDays }}
           </span>
+          }
         </a>
       }
       <div class="top-actions">

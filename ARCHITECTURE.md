@@ -377,8 +377,10 @@ web/src/app/
   specialty in it (`FieldStanding`), the tracks without `domain` last, or by progress
   (`track-groups.ts`); the choice is kept on the browser. While the Heading plans (an exam date
   ahead), its sessions of tonight and the exams stand beside the tracks; *The Heading* joins the
-  header. A track's page shows its chapters and sessions on a map (`CourseMapComponent`), each
-  session with how many of its questions are answered and right, and its stars
+  header. A track's page puts the session to resume first, then its chapters and sessions on a map
+  (`CourseMapComponent`): the block to go on with is the only one filled, the finished ones step
+  back, and pointing at a block lights those it needs and those it opens (`neighbours()`). Each
+  session comes with how many of its questions are answered and right, and its stars
   (`SessionProgress`, computed by the server from the progress kept). A session whose
   `prerequisites` are not finished (`CourseOverview.waitingFor`) is locked in guided mode (it stays
   on its first screen, which links to them) and only advised after them in free mode. That first
@@ -433,8 +435,8 @@ web/src/app/
   in English and French (the learner's choice, else `language:` of `config.yaml`, else the
   browser's); course content keeps its own language.
 - **The look**: rounded, colourful; relief marks what can be pressed, and only that, the Nunito font bundled with the
-  interface. A session is calmer: a plain ground, the text of the course in STIX Two Text (`--read`, close to the letters of KaTeX) on lines of about 70 characters, frames reduced to a line in the colour of their kind, one strong button at a time (*Check*, then *Next*), the Trail folded until asked for. Each track has its colour (`trackColor()`), one of seven places whose neighbours stay told apart, colour-blind eyes included: `TrackColors` gives it the first time a track is listed, never twice in a domain while the palette lasts, and keeps it (`V8__track_color.sql`); the learner may choose another. It is set as `--subject` (lines, dots, text) and `--subject-fill` (the ground of a text), with shades of its own for Nuit. A chapter wears the colour of its track, two shades alternating (`chapterTint()`).
-  The header shows the rank (`RankEmblemComponent`), the level, the points and the streak
+  interface. A session is calmer: a plain ground, the text of the course in STIX Two Text (`--read`, close to the letters of KaTeX) on lines of about 70 characters, frames reduced to a line in the colour of their kind, one strong button at a time (*Check*, then *Next*), the Trail folded until asked for. Each track has its colour (`trackColor()`), one of seven places whose neighbours stay told apart, colour-blind eyes included: `TrackColors` gives it the first time a track is listed, never twice in a domain while the palette lasts, and keeps it (`V8__track_color.sql`); the learner may choose another. It is set as `--subject` (lines, dots, text) and `--subject-fill` (the ground of a text), with shades of its own for Nuit. The map of a track keeps to that one colour; in a session, its chapter and its notions take two shades of it, alternating (`chapterTint()`).
+  The header, one quiet bar, shows the time, the rank (`RankEmblemComponent`), the level and the streak from its first day
   (`StatsService`), and leads to the profile (`ProfilePageComponent`: the card, the route of
   divisions, the next one, the fields Sage asks for, each specialty) and to the tiers
   (`RanksPageComponent`: the culture, overall, beside one branch per field, its specialty from

@@ -81,9 +81,9 @@ package "learn" {
   class StarsComponent <<3 stars in relief: gold, blue (met before), outlined (own estimate); arrive one by one; dotted above the first time in a replay>>
   class "starTone(), starSummary(), questionStars()" as StarRules <<gold counts, blue and outlined do not, hooks have none>>
   class LoadingComponent <<the needle turning while a page waits>>
-  class CourseMapComponent <<the map of a track: chapters, then a chapter zoomed into its sessions>>
+  class CourseMapComponent <<the map of a track: chapters, then a chapter zoomed into its sessions; a block pointed at lights its neighbours>>
   class "graph-layout.ts" as GraphLayout <<floors no wider than the map, order without crossings, links routed>>
-  class "chapterTint()" as ChapterColor <<the shade of a chapter: the colour of its track, two shades alternating>>
+  class "chapterTint()" as ChapterColor <<the shade of a chapter or a notion in a session: the colour of the track, two shades alternating>>
   class TrackLanguagesComponent <<the languages of a track, chips>>
   class SidePanelComponent <<video, PDF, Markdown or web page, the documents of the session, its landmarks, or the Aside>>
   class AssistantPanelComponent <<the Aside: a conversation about the step, answers drawn as blocks>>
@@ -169,7 +169,7 @@ package "shared" {
   class SelectionPillsDirective <<the text selected in a lesson or a document, drawn as yellow pills>>
   class "selection-pills.ts" as SelectionPills <<the lines of a selection, cut to what is shown, as pills>>
   class KeyHintsComponent <<the key of each control of the step (main.session only); none while typing>>
-  class ClockComponent <<a digital clock in the header: hours, a beating colon, the day; kept in full screen>>
+  class ClockComponent <<the time in the header, in small: hours, a beating colon, the day; kept in full screen>>
   class "key-hints.ts" as KeyHints <<a key per role (data-key): n p c u b a d m r t; parts 1 2 3…; w frames a step by step, its own keys inside; other letters; never f h j k l>>
   class IconComponent <<SVG icons, no emoji>> {
     +iconSvg(name) : string
@@ -191,7 +191,7 @@ ExerciseBlockComponent --> ChoiceMenuComponent : pairs
 CoursePageComponent --> LearnFacade
 CoursePageComponent --> CourseMapComponent : the map
 CourseMapComponent ..> GraphLayout
-CourseMapComponent ..> ChapterColor
+SessionPageComponent ..> ChapterColor
 SessionPageComponent --> LearnFacade
 SessionPageComponent --> HeaderTools : the menu of its bar
 SessionPageComponent --> ClockComponent : the time in its bar

@@ -582,62 +582,29 @@ a:focus-visible {
 
 /* Header */
 
-/*
- * The header floats over the page as three islands, away from the edges: Boussole and its
- * places, the time, the learner. Between them the page shows, and a click there reaches it.
- */
+/* The header: one quiet bar. Boussole and its places on the left; the time and the learner on the right. */
 .top-bar {
   position: sticky;
   top: 0;
   z-index: 20;
   display: flex;
-  align-items: stretch;
-  gap: 0.75rem;
+  align-items: center;
+  gap: 1.25rem;
   box-sizing: border-box;
   height: var(--top-bar);
-  padding: 10px 14px 0;
-  pointer-events: none;
+  padding: 0 1.5rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
 }
 
 .top-island {
   display: flex;
   align-items: center;
   gap: 1.1rem;
-  padding: 0 0.6rem;
-  border: 1px solid var(--island-edge);
-  border-radius: 18px;
-  background: var(--island-bg);
-  box-shadow: var(--island-shadow);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  backdrop-filter: blur(14px) saturate(1.2);
-  pointer-events: auto;
 }
 
-/*
- * The learner's island has no frame of its own: the rank pill is already one, with its glow. The
- * settings beside it take a small island of their own, the height of the pill.
- */
-.top-island-player {
+.top-island-clock {
   margin-left: auto;
-  gap: 0.6rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-.top-island-player .top-actions {
-  align-self: center;
-  align-items: center;
-  padding: 0.2rem;
-  border: 1px solid var(--island-edge);
-  border-radius: 14px;
-  background: var(--island-bg);
-  box-shadow: var(--island-shadow);
-  -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  backdrop-filter: blur(14px) saturate(1.2);
 }
 
 .brand {
@@ -660,34 +627,23 @@ a:focus-visible {
   font-size: 0.9rem;
 }
 
-/* The time of day, a small digital clock: the browser's own leaves with its bars in full screen, this one stays. */
+/* The time of day, in small: the browser's own leaves with its bars in full screen, this one stays. */
 .top-clock {
   display: inline-flex;
-  align-items: stretch;
-  gap: 0.55rem;
-  padding: 0.2rem 0.65rem 0.2rem 0.2rem;
-  border-radius: 12px;
-  background: var(--surface-2);
+  align-items: baseline;
+  gap: 0.6rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
 .top-clock-face {
   display: inline-flex;
-  align-items: center;
-  padding: 0.25rem 0.5rem;
-  border-radius: 9px;
-  background: #13222f;
-  color: #e9fff6;
-  font-size: 1.05rem;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.03em;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), inset 0 -2px 0 rgb(0 0 0 / 0.25);
 }
 
 .top-clock-colon {
-  padding: 0 0.08em 0.1em;
-  color: #40d6a2;
   animation: clock-beat 2s steps(1) infinite;
 }
 
@@ -698,27 +654,9 @@ a:focus-visible {
 }
 
 .top-clock-date {
-  display: grid;
-  align-content: center;
-  gap: 0.15rem;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--muted);
+  display: inline-flex;
+  gap: 0.3em;
   white-space: nowrap;
-}
-
-.top-clock-day {
-  font-weight: 900;
-  color: var(--text);
-}
-
-:root[data-theme='dark'] .top-clock-face {
-  background: #03070a;
-  color: #7ff0c8;
-}
-
-:root[data-theme='dark'] .top-clock-colon {
-  color: #3fbf98;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -739,6 +677,7 @@ a:focus-visible {
   color: var(--muted);
   font-weight: 800;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .top-links a:hover {
@@ -747,8 +686,7 @@ a:focus-visible {
 }
 
 .top-links a.active {
-  background: color-mix(in srgb, var(--brand) 12%, transparent);
-  color: var(--brand);
+  color: var(--text);
 }
 
 /* The learner on the right: their rank as a pill, and the streak beside it. */
@@ -762,15 +700,37 @@ a:focus-visible {
   transition: filter 0.25s ease;
 }
 
-.player-stats .streak {
-  height: 2.25rem;
-  padding: 0 0.75rem;
-  border-radius: 999px;
-  background: var(--partly-bg);
+.player-stats:hover .rank-pill-level {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
-.player-stats:hover {
-  filter: brightness(1.04) saturate(1.08);
+/* In the header the pill leaves its frame: the emblem, the level and a thin gauge. The points left are on the profile. */
+.player-stats :is(.rank-pill-aura, .rank-pill-stud, .rank-pill-gem, .rank-pill-left) {
+  display: none;
+}
+
+.player-stats .rank-pill-body {
+  --ink: var(--text);
+  --track: var(--line);
+  --bar: var(--brand);
+  --level-fill: var(--brand);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.player-stats .rank-pill-body::before {
+  display: none;
+}
+
+.player-stats .rank-pill-text {
+  min-width: 0;
+}
+
+.player-stats .rank-pill-gauge {
+  height: 4px;
 }
 
 /*
@@ -1334,8 +1294,7 @@ a:focus-visible {
     gap: 0.2rem;
   }
 
-  .player-stats .rank-pill-level,
-  .player-stats .rank-pill-left {
+  .player-stats .rank-pill-level {
     display: none;
   }
 
@@ -1343,18 +1302,8 @@ a:focus-visible {
     display: inline;
   }
 
-  .player-stats .rank-pill-gauge {
-    height: 4px;
-  }
-
   .player-stats .rank-pill-body {
     gap: 0.4rem;
-    padding-right: 0.6rem;
-  }
-
-  .player-stats .streak {
-    padding: 0;
-    background: none;
   }
 
   /* No room on its left: the points rise from under the pill. */
@@ -1371,7 +1320,6 @@ a:focus-visible {
 
   .top-island {
     gap: 0.5rem;
-    padding: 0 0.4rem;
   }
 
   .brand-name {
@@ -1382,43 +1330,31 @@ a:focus-visible {
     padding: 0.35rem 0.5rem;
   }
 
-  .top-clock {
-    padding-right: 0.2rem;
-  }
-
   .top-clock-date {
     display: none;
   }
 }
 
-/* A narrow phone: the emblem alone, its gauge beneath. The header has no room for the clock. */
+/* A narrow phone: the emblem alone in its ring. The header has no room for the clock. */
 @media (max-width: 480px) {
   .top-clock,
   .top-island-clock {
     display: none;
   }
-  .player-stats .rank-pill-body {
-    flex-direction: column;
-    gap: 0.2rem;
-    padding: 0.25rem 0.55rem 0.35rem;
-    border-radius: 14px;
+  .top-island-player {
+    margin-left: auto;
   }
 
-  .player-stats .rank-pill,
-  .player-stats .rank-pill-aura,
-  .player-stats .rank-pill-shine {
-    border-radius: 14px;
+  .top-links {
+    gap: 0;
   }
 
-  .player-stats .rank-pill-body::before {
-    border-radius: 12px;
+  .top-links a {
+    padding: 0.35rem;
+    font-size: 0.92rem;
   }
 
   .player-stats .rank-pill-text {
-    min-width: 1.75rem;
-  }
-
-  .player-stats .rank-pill-head {
     display: none;
   }
 }
@@ -2579,24 +2515,7 @@ a:focus-visible {
 
 /* The time, small and quiet: there when the learner looks for it. */
 .screen-clock .top-clock {
-  padding: 0;
-  border: 0;
-  background: none;
-  box-shadow: none;
-}
-
-:root .screen-clock .top-clock-face.top-clock-face {
-  padding: 0;
-  background: none;
-  box-shadow: none;
-  color: var(--muted);
   font-size: 0.9rem;
-  line-height: 1;
-}
-
-:root .screen-clock .top-clock-face .top-clock-colon,
-.screen-clock .top-clock-face * {
-  color: inherit;
 }
 
 .screen-clock .top-clock-date {
@@ -5737,15 +5656,9 @@ input:disabled {
 
 /*
  * A narrow phone has no room left in the header: the magnifier floats at the bottom right, and
- * the search takes the width of the screen. Without the blur of the actions, which would hold a
- * fixed box inside them.
+ * the search takes the width of the screen.
  */
 @media (max-width: 480px) {
-  body:not(:has(.player)) .top-island-player .top-actions {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-
   body:not(:has(.player)) button.search-trigger {
     position: fixed;
     right: 1rem;
@@ -6505,24 +6418,6 @@ details.written-by p {
   font-weight: 900;
 }
 
-.panel-label {
-  font-size: 0.78rem;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.panel-value {
-  font-size: 1.8rem;
-  font-weight: 900;
-}
-
-.panel-note {
-  color: var(--muted);
-  font-weight: 700;
-}
-
 .profile-zone {
   padding: 2rem 1.5rem 0;
 }
@@ -6797,42 +6692,28 @@ details.written-by p {
   outline-offset: 4px;
 }
 
-.track-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.track-tag {
-  padding: 0.3rem 0.8rem;
-  border-radius: 999px;
-  background: var(--surface-2);
-  color: var(--text);
-  font-size: 0.85rem;
-  font-weight: 800;
-}
-
 .track-score {
   display: grid;
   gap: 0.5rem;
-  max-width: 34rem;
-  margin: 1rem 0;
-  padding: 1.25rem 1.5rem;
-  border: 2px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: 0 5px 0 var(--line);
+  padding: 1rem 0 0.35rem;
+  border-top: 1px solid var(--line);
 }
 
-.track-score .panel-value span {
-  font-size: 1.1rem;
+.track-score p {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.track-score p span {
   color: var(--muted);
 }
 
 .score-bar {
   display: flex;
   gap: 2px;
-  height: 12px;
+  height: 6px;
   border-radius: 999px;
   background: var(--line);
   overflow: hidden;
@@ -7395,7 +7276,7 @@ details.written-by p {
 .map-links path {
   fill: none;
   stroke: var(--line);
-  stroke-width: 3;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-dasharray: 1;
   animation: map-draw 0.35s ease-out backwards;
@@ -7403,72 +7284,29 @@ details.written-by p {
 }
 
 .map-links path.lit {
-  stroke: var(--tint, var(--brand));
-  stroke-width: 4;
+  stroke: color-mix(in srgb, var(--subject) 55%, var(--line));
 }
 
-/* Each chapter its colour: a band on its block, its mark and its bar; its sessions carry it. */
+.map-canvas.pointing .map-links path {
+  stroke: var(--line);
+}
+
+.map-canvas.pointing .map-links path.near {
+  stroke: var(--subject);
+  stroke-width: 3;
+}
+
 .map-dot {
   display: inline-block;
   width: 0.7em;
   height: 0.7em;
   margin-right: 0.45em;
   border-radius: 50%;
-  background: var(--tint);
+  background: var(--tint, var(--subject));
   vertical-align: 0.05em;
 }
 
-.map-head h3 {
-  color: color-mix(in srgb, var(--tint) 70%, var(--text));
-}
 
-/*
- * Behind the map, graph paper: millimetres and every fifth line darker, fading towards the edges.
- * Beside the track, it spreads from the map a little way behind the column on its left.
- */
-.map-canvas::before,
-.course-layout::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 24px;
-  pointer-events: none;
-  --fine: color-mix(in srgb, var(--tint, var(--muted)) 9%, transparent);
-  --bold: color-mix(in srgb, var(--tint, var(--muted)) 17%, transparent);
-  background-image:
-    linear-gradient(var(--bold) 1px, transparent 1px),
-    linear-gradient(90deg, var(--bold) 1px, transparent 1px),
-    linear-gradient(var(--fine) 1px, transparent 1px),
-    linear-gradient(90deg, var(--fine) 1px, transparent 1px);
-  background-size: 50px 50px, 50px 50px, 10px 10px, 10px 10px;
-  background-position: center;
-  mask-image: radial-gradient(ellipse at center, #000 40%, transparent 78%);
-}
-
-.course-layout::before {
-  display: none;
-  z-index: -1;
-  inset: -1.5rem -1.5rem -1.5rem -2rem;
-  mask-image:
-    linear-gradient(90deg, transparent 0, rgb(0 0 0 / 0.35) 22%, #000 42%, #000 82%, transparent 100%),
-    linear-gradient(transparent 0, #000 14%, #000 72%, transparent 100%);
-  mask-composite: intersect;
-}
-
-@media (min-width: 961px) {
-  .course-layout {
-    position: relative;
-    isolation: isolate;
-  }
-
-  .course-layout::before {
-    display: block;
-  }
-
-  .course-layout .map-canvas::before {
-    display: none;
-  }
-}
 
 .chapter-pill {
   display: inline-flex;
@@ -7488,17 +7326,16 @@ details.written-by p {
 .map-node {
   position: absolute;
   box-sizing: border-box;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-rows: 1fr auto;
-  align-items: center;
-  column-gap: 0.7rem;
-  min-height: 0;
-  padding: 0.55rem 0.9rem;
-  border: 2px solid color-mix(in srgb, var(--tint, var(--line)) 55%, var(--line));
-  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
   background: var(--surface);
-  box-shadow: 0 5px 0 color-mix(in srgb, var(--tint, var(--line)) 35%, var(--line));
+  box-shadow: none;
   color: var(--text);
   font: inherit;
   text-align: left;
@@ -7506,70 +7343,47 @@ details.written-by p {
   cursor: pointer;
   animation: bubble 0.45s var(--spring) backwards;
   animation-delay: calc(var(--i, 0) * 140ms);
-  transition: transform 0.15s;
+  transition: opacity 0.15s, border-color 0.15s;
 }
 
-.map-node:hover {
-  transform: translateY(-2px);
-}
-
-.map-node:active {
-  transform: translateY(3px);
-  box-shadow: 0 2px 0 var(--line);
-}
-
-.map-mark {
-  grid-row: 1 / span 2;
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
-  color: var(--tint, var(--brand));
-}
-
-.map-title {
-  font-size: 0.92rem;
-  font-weight: 900;
-  line-height: 1.25;
-}
-
-/* The number of the session in the track, before its title: small and quiet, a landmark to find it in a list or a file. */
-.map-number {
-  margin-right: 0.4em;
-  color: var(--muted);
-  font-size: 0.85em;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-}
-
-.map-meta {
-  font-size: 0.75rem;
-  font-weight: 800;
-  color: var(--muted);
-}
-
-.map-progress {
+/* The numbers of the block, and where the learner stands in it. */
+.map-line {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 0.5rem;
-  margin-top: 0.35rem;
-}
-
-.map-progress .map-bar {
-  flex: 1 1 auto;
-}
-
-.map-count {
-  font-size: 0.72rem;
-  font-weight: 900;
   color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
+.map-line .icon-host {
+  flex: none;
+  color: var(--subject);
+}
+
+.map-kind {
+  margin-left: auto;
+}
+
+.map-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.map-title {
+  font-size: 0.97rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
 .map-bar {
-  height: 6px;
-  border-radius: 3px;
+  height: 4px;
+  margin-top: 0.4rem;
+  border-radius: 2px;
   background: var(--line);
   overflow: hidden;
 }
@@ -7577,90 +7391,84 @@ details.written-by p {
 .map-bar span {
   display: block;
   height: 100%;
-  background: var(--tint, var(--brand));
+  background: var(--subject);
 }
 
-/* Finished: checked, quiet, in the colour of its chapter. */
+/* Finished: checked, it steps back. */
 .map-node.done {
-  border-color: color-mix(in srgb, var(--tint) 45%, var(--line));
-  background: color-mix(in srgb, var(--tint) 8%, var(--surface));
-  box-shadow: 0 5px 0 color-mix(in srgb, var(--tint) 25%, var(--line));
-}
-
-/* Next: the one to go on with stands out. */
-.map-node.next {
-  border: 3px solid var(--tint);
-  box-shadow: 0 5px 0 color-mix(in srgb, var(--tint) 70%, black), 0 0 0 7px color-mix(in srgb, var(--tint) 16%, transparent);
-}
-
-.map-node.next .map-mark {
-  background: var(--tint);
-  color: #ffffff;
-}
-
-.map-node.open .map-mark {
-  box-shadow: inset 0 0 0 2px var(--tint);
-}
-
-/* Not open yet: greyed, locked. */
-.map-node.locked {
-  border-color: color-mix(in srgb, var(--tint) 25%, var(--line));
-  box-shadow: 0 5px 0 color-mix(in srgb, var(--tint) 15%, var(--line));
+  border-color: transparent;
   background: var(--surface-2);
+}
+
+.map-node.done .map-title {
   color: var(--muted);
 }
 
-.map-node.locked .map-mark {
+/* Next: the only block filled. */
+.map-node.next {
+  border-color: transparent;
+  background: var(--subject-fill);
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--subject-fill) 70%, black);
+  color: var(--on-subject);
+  transform: scale(1.05);
+}
+
+.map-node.next:active {
+  transform: scale(1.05) translateY(3px);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--subject-fill) 70%, black);
+}
+
+.map-node.next .map-line {
+  color: inherit;
+}
+
+.map-node.next .map-bar {
+  background: rgb(255 255 255 / 0.3);
+}
+
+.map-node.next .map-bar span {
+  background: var(--on-subject);
+}
+
+.map-node.locked,
+.map-node.unwritten {
+  background: transparent;
+  color: var(--muted);
+}
+
+.map-node.locked .map-line .icon-host {
   color: var(--muted);
 }
 
 .map-node.unwritten {
-  border-color: color-mix(in srgb, var(--tint, var(--line)) 35%, var(--line));
   border-style: dashed;
-  background: transparent;
-  box-shadow: none;
-  color: var(--muted);
 }
 
 span.map-node.unwritten {
   cursor: default;
 }
 
-.map-node.review,
-.map-node.mock,
-.map-node.exam {
-  border-radius: 22px;
+/* A block pointed at: what it needs and what it opens stay lit, the rest fades. */
+.map-canvas.pointing .map-node:not(.near) {
+  opacity: 0.35;
 }
 
-/* On a narrow screen: the mark above the title, the count beside the mark. */
+.map-canvas.pointing .map-node.near:not(.next) {
+  border-color: var(--subject);
+}
+
+/* On a narrow screen: smaller, the same lines. */
 .course-map.compact .map-node {
-  grid-template-columns: 1fr;
-  grid-template-rows: auto 1fr auto;
-  align-items: start;
-  row-gap: 0.25rem;
-  padding: 0.45rem 0.55rem;
+  padding: 0.4rem 0.55rem;
 }
 
-.course-map.compact .map-mark,
-.course-map.compact .map-node.chapter .map-mark {
-  grid-row: auto;
-  width: 1.5rem;
-  height: 1.5rem;
+.course-map.compact .map-line {
+  gap: 0.25rem;
+  font-size: 0.72rem;
 }
 
 .course-map.compact .map-title {
   font-size: 0.78rem;
-  padding-right: 0;
-}
-
-.course-map.compact .map-node.chapter .map-title {
-  padding-right: 0;
-}
-
-.course-map.compact .map-count {
-  position: absolute;
-  top: 0.55rem;
-  right: 0.55rem;
 }
 
 .course-page {
@@ -7688,29 +7496,83 @@ span.map-node.unwritten {
   margin: 0;
 }
 
-.course-side .lead {
+/* The session to go on with comes first: its button is the strong one of the page. */
+.course-kind {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.4rem;
+  margin: -0.35rem 0 0;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.course-kind span + span::before {
+  content: '· ';
+}
+
+.course-next {
+  margin: 1.25rem 0;
+}
+
+.course-next h2 {
+  margin: 0.15rem 0 0.35rem;
+  font-size: 1.3rem;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.course-next p {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.course-next .course-next-chapter {
   margin: 0;
-  font-size: 0.98rem;
+  color: var(--subject);
+  font-size: 0.88rem;
+  font-weight: 800;
 }
 
-.course-side .track-score {
-  margin: 0;
+.course-next .button {
+  width: 100%;
+  min-height: 3.4rem;
+  justify-content: center;
+  font-size: 1.1rem;
 }
 
-.course-side .credits {
-  font-size: 0.85rem;
-}
-
-.course-go,
 .course-side .back {
   justify-self: start;
 }
 
-.course-next {
-  margin: -0.35rem 0 0;
-  font-size: 0.88rem;
-  font-weight: 700;
+.course-about {
+  border-top: 1px solid var(--line);
   color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.course-about summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3rem;
+  color: var(--text);
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+}
+
+.course-about summary::-webkit-details-marker {
+  display: none;
+}
+
+.course-about[open] summary .icon-host {
+  rotate: 180deg;
+}
+
+.course-about > :not(summary) {
+  margin: 0 0 0.9rem;
 }
 
 @media (max-width: 960px) {
@@ -7781,10 +7643,6 @@ span.map-node.unwritten {
   ::view-transition-new(root) {
     animation: none;
   }
-}
-
-.panel-note.met {
-  color: var(--correct);
 }
 
 /* What does not come from the documents of the track: set apart, so it is never taken for them. */
@@ -8592,13 +8450,6 @@ button.aside-preset {
 
 /* The Heading (le Cap): one column, more air; the colour of a track only on its dots and bars,
    one primary button per page. */
-
-.top-links a.cap-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  white-space: nowrap;
-}
 
 a.button.quiet {
   min-height: 40px;
@@ -9415,10 +9266,6 @@ details.cap-more[open] summary .icon-host {
   .cap-sum {
     display: none;
   }
-
-  .top-links a.cap-link .icon-host {
-    display: none;
-  }
 }
 
 /* The display formulas that come back on other steps: each step still writes them, and links to the others. */
@@ -9834,18 +9681,11 @@ button.shared-formula-step.current {
 :root.in-session .top-bar {
   height: 0;
   padding: 0;
+  border: 0;
 }
 
 :root.in-session :is(.top-island-places, .top-island-clock, .player-stats, .search-trigger, .gear) {
   display: none;
-}
-
-:root.in-session :is(.top-island, .top-actions) {
-  border: 0;
-  background: none;
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 
 :root.in-session :is(.session-search, .settings-drawer) {

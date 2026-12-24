@@ -7,7 +7,6 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { Chapter, Course, SessionEntry } from '../core/api';
 import { ServerSettingsService } from '../core/server-settings.service';
 import { Link, layOut, reduceLinks } from '../shared/graph-layout';
-import { chapterTint } from '../shared/subject-color';
 import { IconComponent } from '../shared/icon.component';
 import { RichTextComponent } from '../shared/rich-text.component';
 
@@ -16,8 +15,6 @@ type NodeState = 'done' | 'next' | 'open' | 'locked' | 'unwritten';
 
 interface MapNode {
   id: string;
-  /** The colour of its chapter. */
-  tint: string;
   title: string;
   state: NodeState;
   /** Its floor: the nodes and links come in floor after floor, breadth first. */
@@ -36,8 +33,9 @@ interface MapNode {
 
 interface MapLink {
   d: string;
+  from: string;
+  to: string;
   lit: boolean;
-  tint: string;
   floor: number;
 }
 
@@ -46,6 +44,14 @@ interface MapView {
   links: MapLink[];
   width: number;
   height: number;
+}
+
+/** A block with those linked to it: what it needs, what it opens. Empty when no block of the map is pointed at. */
+export function neighbours(id: string | null, map: { nodes: { id: string }[]; links: { from: string; to: string }[] }): ReadonlySet<string> {
+  if (id === null || !map.nodes.some((node) => node.id === id)) {
+    return new Set();
+  }
+  return new Set([id, ...map.links.filter((link) => link.from === id || link.to === id).flatMap((link) => [link.from, link.to])]);
 }
 
 /** The size of a block, and the room between floors; smaller on a narrow screen, where the mark sits above the title. */
@@ -72,7 +78,8 @@ const LEAVE_MS = 240;
  * The map of a track: its chapters as blocks linked by what comes before what, a chapter waiting
  * for those one of its sessions needs; a chapter opens with a zoom on it into its sessions, linked
  * the same way; a track of one chapter opens on it. The blocks pop in floor after floor, each link drawn just before the block it
- * reaches. Finished blocks are checked, the next one stands out, those not open yet are locked.
+ * reaches. The block to go on with is the only one filled; the finished ones step back, checked.
+ * Pointing at a block, or reaching it with the keyboard, lights those it needs and those it opens.
  */
 @Component({
   selector: 'app-course-map',
@@ -81,7 +88,7 @@ const LEAVE_MS = 240;
   host: { class: 'course-map', '[class.compact]': 'compact()' },
   template: `
     @if (openChapter(); as chapter) {
-      <div class="map-head" [style.--tint]="tintOf(chapter.id)">
+      <div class="map-head">
         @if (!single()) {
           <button type="button" class="back" [attr.aria-label]="'map.chapters' | transloco" [title]="'map.chapters' | transloco" (click)="close()"><app-icon name="arrow-left" /></button>
         }
@@ -90,57 +97,63 @@ const LEAVE_MS = 240;
     }
     <div class="map-scroll">
       @if (view(); as current) {
-        <div class="map-canvas" [class.inside]="openChapter()" [style.--tint]="openChapter() ? tintOf(openChapter()!.id) : null" [class.zooming]="zooming()" [class.leaving]="leaving()" [style.width.px]="current.width" [style.height.px]="current.height"
+        <div class="map-canvas" [class.inside]="openChapter()" [class.pointing]="near().size > 0" [class.zooming]="zooming()" [class.leaving]="leaving()" [style.width.px]="current.width" [style.height.px]="current.height"
           [style.transform-origin]="origin()">
           <svg class="map-links" [attr.width]="current.width" [attr.height]="current.height" aria-hidden="true">
             @for (link of current.links; track $index) {
-              <path [attr.d]="link.d" [class.lit]="link.lit" [style.--i]="link.floor" [style.--tint]="link.tint" pathLength="1"></path>
+              <path [attr.d]="link.d" [class.lit]="link.lit" [class.near]="link.from === pointed() || link.to === pointed()" [style.--i]="link.floor" pathLength="1"></path>
             }
           </svg>
           @for (node of current.nodes; track node.id) {
             @if (openChapter()) {
               @if (node.state === 'unwritten') {
                 <span class="map-node unwritten" [style.--i]="node.floor" [style.left.px]="node.x - node.width / 2" [style.top.px]="node.y - node.height / 2" [style.width.px]="node.width" [style.height.px]="node.height">
-                  <span class="map-title">@if (node.number) {<span class="map-number"><span class="visually-hidden">{{ 'course.sessionNumber' | transloco }} </span>{{ node.number }}</span>}<app-rich-text [text]="node.title" /></span>
-                  <span class="map-meta">{{ 'course.notWritten' | transloco }}</span>
+                  <span class="map-line">
+                    <span class="map-number"><span class="visually-hidden">{{ 'course.sessionNumber' | transloco }} </span>{{ node.number }}</span>
+                    <span>{{ 'course.notWritten' | transloco }}</span>
+                  </span>
+                  <span class="map-title"><app-rich-text [text]="node.title" /></span>
                 </span>
               } @else {
-                <a [class]="'map-node session ' + node.state + ' ' + node.kind" [style.--i]="node.floor" [style.--tint]="node.tint"
+                <a [class]="'map-node session ' + node.state + ' ' + node.kind" [class.near]="near().has(node.id)" [style.--i]="node.floor"
                   [style.left.px]="node.x - node.width / 2" [style.top.px]="node.y - node.height / 2" [style.width.px]="node.width" [style.height.px]="node.height"
-                  [routerLink]="['/subjects', course().id, 'sessions', node.id]">
-                  <span class="map-mark" aria-hidden="true">
-                    @switch (node.state) {
-                      @case ('done') { <app-icon name="check" /> }
-                      @case ('locked') { <app-icon name="lock" /> }
-                      @default { <app-icon name="play" /> }
-                    }
+                  [routerLink]="['/subjects', course().id, 'sessions', node.id]"
+                  (pointerenter)="point($event, node.id)" (pointerleave)="pointed.set(null)" (focus)="focused($event, node.id)" (blur)="pointed.set(null)">
+                  <span class="map-line">
+                    <span class="map-number"><span class="visually-hidden">{{ 'course.sessionNumber' | transloco }} </span>{{ node.number }}</span>
+                    @if (node.kind !== 'lesson') { <span class="map-kind">{{ 'kind.' + node.kind | transloco }}</span> }
+                    @if (node.state === 'done') { <app-icon name="check" /> } @else if (node.state === 'locked') { <app-icon name="lock" /> }
                   </span>
-                  <span class="map-title">@if (node.number) {<span class="map-number"><span class="visually-hidden">{{ 'course.sessionNumber' | transloco }} </span>{{ node.number }}</span>}<app-rich-text [text]="node.title" /></span>
-                  @if (node.kind !== 'lesson') {
-                    <span class="map-meta">{{ 'kind.' + node.kind | transloco }}</span>
-                  }
+                  <span class="map-title"><app-rich-text [text]="node.title" /></span>
                   @if (node.waitingFor) {
                     <span class="visually-hidden">{{ afterKey() | transloco: { titles: node.waitingFor } }}</span>
                   }
                 </a>
               }
             } @else {
-              <button type="button" [class]="'map-node chapter ' + node.state" [style.--i]="node.floor" [style.--tint]="node.tint"
+              @let done = node.done ?? 0;
+              @let total = node.total ?? 0;
+              <button type="button" [class]="'map-node chapter ' + node.state" [class.near]="near().has(node.id)" [style.--i]="node.floor"
                 [style.left.px]="node.x - node.width / 2" [style.top.px]="node.y - node.height / 2" [style.width.px]="node.width" [style.height.px]="node.height"
-                (click)="open(node.id)">
-                <span class="map-mark" aria-hidden="true">
+                (click)="open(node.id)"
+                (pointerenter)="point($event, node.id)" (pointerleave)="pointed.set(null)" (focus)="focused($event, node.id)" (blur)="pointed.set(null)">
+                <span class="map-line">
+                  <span class="map-number"><span class="visually-hidden">{{ 'course.sessionsRange' | transloco }} </span>{{ node.number }}</span>
                   @switch (node.state) {
-                    @case ('done') { <app-icon name="check" /> }
-                    @case ('locked') { <app-icon name="lock" /> }
-                    @case ('unwritten') { }
-                    @default { <app-icon name="play" /> }
+                    @case ('done') { <span class="visually-hidden">{{ done }} / {{ total }}</span><app-icon name="check" /> }
+                    @case ('unwritten') { <span>{{ 'course.notWritten' | transloco }}</span> }
+                    @default {
+                      <span class="map-count">
+                        @if (done > 0 || compact()) { {{ done }} / {{ total }} } @else { {{ (total === 1 ? 'course.oneSession' : 'course.countSessions') | transloco: { count: total } }} }
+                        @if (node.state === 'locked') { <app-icon name="lock" /> }
+                      </span>
+                    }
                   }
                 </span>
-                <span class="map-title">@if (node.number) {<span class="map-number"><span class="visually-hidden">{{ 'course.sessionsRange' | transloco }} </span>{{ node.number }}</span>}<app-rich-text [text]="node.title" /></span>
-                <span class="map-progress">
-                  <span class="map-bar"><span [style.width.%]="(100 * (node.done ?? 0)) / (node.total || 1)"></span></span>
-                  <span class="map-count">{{ node.done }} / {{ node.total }}</span>
-                </span>
+                <span class="map-title"><app-rich-text [text]="node.title" /></span>
+                @if (done > 0 && node.state !== 'done') {
+                  <span class="map-bar"><span [style.width.%]="(100 * done) / total"></span></span>
+                }
                 @if (node.waitingFor) {
                   <span class="visually-hidden">{{ afterKey() | transloco: { titles: node.waitingFor } }}</span>
                 }
@@ -179,6 +192,11 @@ export class CourseMapComponent {
     return chapter ? this.sessionsView(chapter) : this.chaptersView();
   });
 
+  /** The block under the pointer or the keyboard. */
+  protected readonly pointed = signal<string | null>(null);
+  /** That block, those it needs and those it opens. */
+  protected readonly near = computed(() => neighbours(this.pointed(), this.view()));
+
   /** The zoom starts from the block clicked. */
   protected readonly origin = computed(() => {
     const node = this.view().nodes.find((found) => found.id === this.zooming());
@@ -199,7 +217,22 @@ export class CourseMapComponent {
     });
   }
 
+  /** With a mouse only: a finger opens the block at once. */
+  protected point(event: PointerEvent, id: string): void {
+    if (event.pointerType === 'mouse') {
+      this.pointed.set(id);
+    }
+  }
+
+  /** Reached with the keyboard, not by the click that opens it. */
+  protected focused(event: FocusEvent, id: string): void {
+    if ((event.target as HTMLElement).matches(':focus-visible')) {
+      this.pointed.set(id);
+    }
+  }
+
   protected open(chapter: string): void {
+    this.pointed.set(null);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
       this.show(chapter);
       return;
@@ -219,11 +252,6 @@ export class CourseMapComponent {
     }
     this.leaving.set(true);
     setTimeout(leave, LEAVE_MS);
-  }
-
-  /** The shade of a chapter, by its place in the track. */
-  protected tintOf(chapter: string): string {
-    return chapterTint(this.course().chapters.findIndex((found) => found.id === chapter));
   }
 
   protected afterKey(): string {
@@ -253,9 +281,9 @@ export class CourseMapComponent {
         : waiting && !this.settings.freeNavigation() ? 'locked' : holds ? 'next' : 'open';
       const numbers = chapter.sessions.map((entry) => this.sessionNumbers().get(entry.id)).filter((found) => found !== undefined);
       const number = numberRange(numbers);
-      return { tint: this.tintOf(id), title: chapter.title, number, state, done, total: written.length,
+      return { title: chapter.title, number, state, done, total: written.length,
         waitingFor: waiting ? chapter.waitingFor.map((wait) => titles.get(wait.id) ?? wait.title).join(', ') : undefined };
-    }, (id) => this.chapterDone(chapters.find((found) => found.id === id)!), (id) => this.tintOf(id));
+    });
   }
 
   private sessionsView(chapter: Chapter): MapView {
@@ -265,9 +293,9 @@ export class CourseMapComponent {
     return this.place(ids, reduceLinks(ids, links), this.compact() ? COMPACT_SESSION : SESSION, (id) => {
       const entry = chapter.sessions.find((found) => found.id === id)!;
       const waits = [...chapterWaits, ...entry.waitingFor.map((prerequisite) => prerequisite.title)];
-      return { tint: this.tintOf(chapter.id), title: entry.title, number: String(this.sessionNumbers().get(entry.id) ?? ''), state: this.sessionState(entry, waits.length > 0), kind: entry.kind,
+      return { title: entry.title, number: String(this.sessionNumbers().get(entry.id) ?? ''), state: this.sessionState(entry, waits.length > 0), kind: entry.kind,
         waitingFor: !entry.finished && waits.length > 0 ? waits.join(', ') : undefined };
-    }, (id) => chapter.sessions.find((found) => found.id === id)?.finished ?? false, () => this.tintOf(chapter.id));
+    });
   }
 
   private sessionState(entry: SessionEntry, waiting: boolean): NodeState {
@@ -283,15 +311,9 @@ export class CourseMapComponent {
     return entry.id === this.resume() ? 'next' : 'open';
   }
 
-  private chapterDone(chapter: Chapter): boolean {
-    const written = chapter.sessions.filter((entry) => entry.written);
-    return written.length > 0 && written.every((entry) => entry.finished);
-  }
-
   /** The blocks on their floors, each floor spread over the width, and the links as curves leaving under a block and reaching the next from above. */
   private place(ids: string[], links: Link[], size: { width: number; height: number; step: number },
-    describe: (id: string) => Omit<MapNode, 'id' | 'floor' | 'x' | 'y' | 'width' | 'height'>, finished: (id: string) => boolean,
-    tint: (id: string) => string): MapView {
+    describe: (id: string) => Omit<MapNode, 'id' | 'floor' | 'x' | 'y' | 'width' | 'height'>): MapView {
     const layout = layOut(ids, links, Math.max(2, Math.floor(this.width() / (this.compact() ? COMPACT_ROOM : ROOM))));
     // the blocks as wide as the fullest floor lets them, a link passing through a floor a narrow lane
     const compact = this.compact();
@@ -304,8 +326,7 @@ export class CourseMapComponent {
     const floorWeight = layout.floors.map((slots) => slots.reduce((sum, slot) => sum + weight(slot), 0));
     // each block as high as its whole title needs; each floor as high as its highest block
     const described = new Map(ids.map((id) => [id, describe(id)]));
-    // The number goes in front of the title, on its first line: measured with it.
-    const heightOf = new Map(ids.map((id) => [id, this.blockHeight(`${described.get(id)!.number ?? ''} ${described.get(id)!.title}`.trim(), blockWidth, size.height)]));
+    const heightOf = new Map(ids.map((id) => [id, this.blockHeight(described.get(id)!.title, blockWidth, size.height)]));
     const floorHeight = layout.floors.map((slots) => Math.max(size.height, ...slots.filter((slot) => 'node' in slot).map((slot) => heightOf.get((slot as { node: string }).node)!)));
     const gap = size.step - size.height;
     const floorTop = floorHeight.map((_, k) => TOP + floorHeight.slice(0, k).reduce((sum, h) => sum + h + gap, 0));
@@ -346,7 +367,10 @@ export class CourseMapComponent {
         const bend = (points[k].y - points[k - 1].y) * 0.55;
         d += ` C${points[k - 1].x} ${points[k - 1].y + bend} ${points[k].x} ${points[k].y - bend} ${points[k].x} ${points[k].y}`;
       }
-      return { d, lit: finished(route.link[0]), tint: tint(route.link[0]), floor: layout.floor.get(route.link[1]) ?? 0 };
+      const [from, to] = route.link;
+      // the way walked so far: from a finished block to a finished one, or to the one to go on with
+      const lit = described.get(from)!.state === 'done' && ['done', 'next'].includes(described.get(to)!.state);
+      return { d, from, to, lit, floor: layout.floor.get(route.link[1]) ?? 0 };
     });
     const last = floorHeight.length - 1;
     return { nodes, links: mapLinks, width, height: last < 0 ? TOP * 2 : floorTop[last] + floorHeight[last] + TOP + 6 };
@@ -355,14 +379,14 @@ export class CourseMapComponent {
   /** How high a block must be for its whole title: its lines measured in the font of the map, the rest of the block around them. */
   private blockHeight(title: string, blockWidth: number, base: number): number {
     const compact = this.compact();
-    const fontSize = compact ? 12.5 : 14.7;
+    const fontSize = compact ? 12.5 : 15.5;
     const line = fontSize * 1.25;
-    const room = compact ? blockWidth - 22 : blockWidth - 29 - 32 - 11;
+    const room = compact ? blockWidth - 20 : blockWidth - 34;
     const context = (CourseMapComponent.measure ??= document.createElement('canvas').getContext('2d'));
     const text = title.replace(/\$|\*\*|`/g, '');
     let lines = 1;
     if (context) {
-      context.font = `900 ${fontSize}px Nunito, system-ui, sans-serif`;
+      context.font = `800 ${fontSize}px 'Nunito Variable', Nunito, system-ui, sans-serif`;
       let current = '';
       for (const word of text.split(/\s+/)) {
         const tried = current ? current + ' ' + word : word;
