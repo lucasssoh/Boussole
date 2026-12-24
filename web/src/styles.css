@@ -1284,6 +1284,19 @@ a:focus-visible {
   opacity: 0.6;
 }
 
+/* A tablet: the name and the date leave first. */
+@media (max-width: 980px) {
+  .top-bar {
+    gap: 0.75rem;
+    padding-inline: 1rem;
+  }
+
+  .brand-name,
+  .top-clock-date {
+    display: none;
+  }
+}
+
 @media (max-width: 720px) {
   .player-stats {
     gap: 0.4rem;
@@ -1322,21 +1335,13 @@ a:focus-visible {
     gap: 0.5rem;
   }
 
-  .brand-name {
-    display: none;
-  }
-
   .top-links a {
     padding: 0.35rem 0.5rem;
   }
-
-  .top-clock-date {
-    display: none;
-  }
 }
 
-/* A narrow phone: the emblem alone in its ring. The header has no room for the clock. */
-@media (max-width: 480px) {
+/* A narrow phone: the emblem alone in its ring. The header has no room for the clock nor the streak. */
+@media (max-width: 600px) {
   .top-clock,
   .top-island-clock {
     display: none;
@@ -1350,8 +1355,12 @@ a:focus-visible {
   }
 
   .top-links a {
-    padding: 0.35rem;
-    font-size: 0.92rem;
+    padding: 0.35rem 0.25rem;
+    font-size: 0.88rem;
+  }
+
+  .player-stats .streak {
+    display: none;
   }
 
   .player-stats .rank-pill-text {
