@@ -4,7 +4,7 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 also get a code name, minor ones their date; patch releases have neither. Until `1.0.0`, a
 minor release may break things and says so.
 
-## Unreleased
+## 1.1.0 (December 24 2026)
 
 ### Added
 - **One bar during a session:** the track and the session, the time, small, in the middle, then the Aside and the documents. Under it, a stroke per step shows where you are, by part; hover it for the number of the step. The **⋯** menu opens the search and the settings, and copies the ID of the step. Each step starts at the top, with its part and its place: *Warm-up · question 3 of 3*. The keys of the buttons show once you type a key and hide when you take the mouse (*With the keyboard*, in the settings); those of the choices sit inside them, on the right.
@@ -56,7 +56,6 @@ minor release may break things and says so.
 - **The last day before an exam goes to that exam:** on the last day with free time before an exam, the Heading places the sessions that exam needs first, even for a track you are sure of, before those of a later exam.
 - **The Heading in the header from the start:** *The Heading* shows in the header even before you give a date, so you can find where to give it.
 - **The numbers on the map:** each session on the map of a track shows the number of its name and its file (*61* for session `s61`, *151* for `x151`), no longer its place in the track; a chapter shows the numbers of its first and last sessions (*61–69*).
-- **A colour for each track:** two of your tracks no longer wear the same colour, as long as Boussole has a colour left (it has eight).
 - **Labels of a graph in full:** a long label on an arrow, such as *TCP, JSON/ligne*, is no longer cut short under the boxes beside it: the boxes move apart to make room for it.
 - **« The model wrote no text »:** a model that thinks before it answers, such as Nemotron, could spend all its tokens thinking and answer nothing. An answer now has room for 4 000 tokens, thinking included, and a model that still writes nothing is asked once more, told to think briefly.
 - **Wide tables in the Aside:** a table or a formula wider than the panel no longer makes the whole conversation scroll sideways. A table narrows first, its cells wrapping at the width of the panel; only what still cannot fit, a long formula or a table too wide, scrolls by itself.
