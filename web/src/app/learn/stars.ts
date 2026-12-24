@@ -62,6 +62,25 @@ export function starSummary(questions: StarredQuestion[], stars: ReadonlyMap<str
   return summary;
 }
 
+/** The stars of one question on the wrap-up; {@code earned}, in a replay, those of its first answer. */
+export interface QuestionStars {
+  id: string;
+  tone: StarTone;
+  count: number;
+  earned: number | null;
+}
+
+/**
+ * The stars of each question of a part, in the order of the steps: its own when it has some, else
+ * those asked again. One not answered shows none earned. With {@code first}, in a replay, each
+ * says what its first answer earned.
+ */
+export function questionStars(questions: StarredQuestion[], stars: ReadonlyMap<string, number>, first: ReadonlyMap<string, number> | null): QuestionStars[] {
+  const tone: StarTone = questions.some((question) => question.tone === 'gold') ? 'gold' : 'blue';
+  const kept = new Map(questions.filter((question) => question.tone === tone).map((question) => [question.id, question]));
+  return [...kept.keys()].map((id) => ({ id, tone, count: stars.get(id) ?? 0, earned: first ? (first.get(id) ?? 0) : null }));
+}
+
 /** The stars of several answers taken together: their mean, rounded. */
 export function averageStars(stars: number[]): number {
   return stars.length === 0 ? 0 : Math.round(stars.reduce((sum, each) => sum + each, 0) / stars.length);

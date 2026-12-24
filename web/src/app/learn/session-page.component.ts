@@ -24,10 +24,9 @@ import { shownMinutes, stepMinutes } from './step-time';
 import { Foundation, OutlinePart, foundations, sessionOutline } from './session-outline';
 import { HeaderTools } from '../core/header-tools.service';
 import { ClockComponent } from '../shared/clock.component';
-import { RankEmblemComponent } from '../shared/rank-emblem.component';
 import { FirstAnswer, SessionRun } from './session-run';
 import { StarsComponent } from './stars.component';
-import { MAX_STARS, StarTone, averageStars, blockStarTone, starSummary } from './stars';
+import { MAX_STARS, StarTone, blockStarTone, questionStars, starSummary } from './stars';
 import { SidePanelComponent } from './side-panel.component';
 import { PinnedLandmarks } from './landmarks';
 import { MarkdownRenderer } from '../shared/markdown-renderer';
@@ -51,7 +50,7 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
  */
 @Component({
   selector: 'app-session-page',
-  imports: [LoadingComponent, IconComponent, RichTextComponent, RouterLink, TranslocoPipe, BlockListComponent, SessionPathComponent, SidePanelComponent, StarsComponent, TrackLanguagesComponent, SelectionPillsDirective, ScreenPanDirective, NgTemplateOutlet, ClockComponent, RankEmblemComponent],
+  imports: [LoadingComponent, IconComponent, RichTextComponent, RouterLink, TranslocoPipe, BlockListComponent, SessionPathComponent, SidePanelComponent, StarsComponent, TrackLanguagesComponent, SelectionPillsDirective, ScreenPanDirective, NgTemplateOutlet, ClockComponent],
   providers: [SessionRun],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -93,12 +92,12 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
           <a class="screen-back" data-key="track" [routerLink]="['/subjects', current.subject]" [queryParams]="{ chapter: current.chapterId }"
              [title]="'session.backToTrack' | transloco: { name: learn.course()?.name }" [attr.aria-label]="'session.backToTrack' | transloco: { name: learn.course()?.name }"><app-icon name="arrow-left" /></a>
         }
-        <button type="button" class="quiet outline-toggle" data-key="none" [attr.aria-expanded]="outlineOpen()" (click)="showTrail()" [attr.aria-label]="'session.plan' | transloco"><app-icon name="menu" /> <span class="nav-label">{{ 'session.plan' | transloco }}</span></button>
+        <button type="button" class="quiet outline-toggle" data-key="none" [attr.aria-expanded]="outlineOpen() || !trailFolded()" (click)="showTrail()" [attr.aria-label]="'session.plan' | transloco"><app-icon name="menu" /> <span class="nav-label">{{ 'session.plan' | transloco }}</span></button>
         <span class="screen-where">
           <span class="screen-track"><span class="map-dot" aria-hidden="true"></span>{{ learn.course()?.name }}</span>
           <span class="screen-title"><app-rich-text [text]="opened()?.title ?? ''" /></span>
         </span>
-        <!-- The time, large, in the middle of the bar. -->
+        <!-- The time, small and quiet, in the middle of the bar. -->
         <span class="screen-clock"><app-clock /></span>
         @if (run.replay()) {
           <span class="replay-tag" [title]="'replay.note' | transloco"><app-icon name="replay" /> {{ 'replay.tag' | transloco }}</span>
@@ -108,18 +107,6 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
         }
         @if (opened(); as current) {
           <app-track-languages [languages]="current.languages" [current]="current.lang" [compact]="true" (choose)="switchLanguage($event)" />
-        }
-        @if (stats.stats(); as current) {
-          <!-- The days in a row and the rank, small, first of the tools: the detail is on the profile. -->
-          <a class="screen-status" data-key="none" routerLink="/profile"
-             [title]="'session.status' | transloco: { level: current.culture.level, days: current.streakDays }"
-             [attr.aria-label]="'session.status' | transloco: { level: current.culture.level, days: current.streakDays }">
-            <span class="streak" [class.cold]="!current.studiedToday">
-              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-6 1-8.5z"></path></svg>
-              {{ current.streakDays }}
-            </span>
-            <app-rank-emblem [tier]="current.culture.tier" [division]="current.culture.division" [size]="22" />
-          </a>
         }
         <button type="button" class="documents-toggle aside-toggle" data-key="assistant" [class.active]="learn.panel()?.kind === 'assistant'"
                 [attr.aria-pressed]="learn.panel()?.kind === 'assistant'" (click)="toggleAssistant()"
@@ -167,24 +154,31 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
             </div>
           }
         </div>
-        <!-- A stroke per step, by part in the shades of the Trail: done, here, still to come. -->
+        <!-- A stroke per step, by part: done, here, still to come; that of an answered question in three, a third per star. -->
         <div class="screen-ribbon" role="img" [attr.aria-label]="'session.stepCount' | transloco: { n: index() + 1, count: plan().screens.length }"
              [title]="'session.stepCount' | transloco: { n: index() + 1, count: plan().screens.length }">
           @for (part of ribbon(); track $index) {
             <span class="screen-ribbon-part" [style.--tint]="part.tint" [style.flex-grow]="part.steps.length">
               @for (step of part.steps; track step.at) {
-                <i [class]="step.state"></i>
+                @if (step.stars; as stars) {
+                  <i [class]="step.state + ' starred ' + stars.tone">
+                    @for (third of thirds; track third) {
+                      <b [class.on]="third < stars.count"></b>
+                    }
+                  </i>
+                } @else {
+                  <i [class]="step.state"></i>
+                }
               }
             </span>
           }
         </div>
       </div>
 
-      <!-- On a wide screen, a grip on the Trail's edge folds it away; folded, it waits at the left edge. -->
-      <button type="button" class="trail-grip" [attr.aria-expanded]="!trailFolded()"
-              [attr.aria-label]="(trailFolded() ? 'session.unfoldTrail' : 'session.foldTrail') | transloco"
-              [title]="(trailFolded() ? 'session.unfoldTrail' : 'session.foldTrail') | transloco"
-              (click)="trailFolded() ? showTrail() : foldTrail()"></button>
+      <!-- On a wide screen, a grip on the edge of the open Trail folds it away; the button of the bar opens it. -->
+      @if (!trailFolded()) {
+        <button type="button" class="trail-grip" [attr.aria-label]="'session.foldTrail' | transloco" [title]="'session.foldTrail' | transloco" (click)="foldTrail()"></button>
+      }
 
       <main class="session" tabindex="-1" [class.side-mode]="sideBySide()" [attr.lang]="learn.course()?.lang" [appScreenPan]="index()">
 
@@ -302,21 +296,26 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
               @let starred = starsBilan();
               @if (starred.answered > 0) {
                 <section class="bilan-stars" [attr.aria-label]="'session.starsTitle' | transloco">
-                  <ul class="bilan-stars-parts">
-                    @for (part of starred.parts; track $index) {
-                      <li>
-                        <span class="bilan-stars-part"><app-rich-text [text]="part.title" /></span>
-                        <app-stars [count]="part.count" [tone]="part.tone" [play]="true" [delay]="0.3 + $index * 0.25" [earned]="part.earned" />
-                      </li>
-                    }
-                  </ul>
                   @if (starred.possible > 0) {
                     <div class="bilan-stars-total">
-                      <app-stars [count]="starred.average" [play]="true" [delay]="0.3 + starred.parts.length * 0.25" [earned]="starred.earned" decorative />
+                      <app-stars [count]="starred.average" [play]="true" [delay]="0.15" [earned]="starred.earned" decorative />
                       <strong>{{ shownStars() }} / {{ starred.possible }}</strong>
                       <span>{{ 'session.starsTotal' | transloco }}</span>
                     </div>
                   }
+                  <ul class="bilan-stars-parts">
+                    @for (part of starred.parts; track $index) {
+                      <li>
+                        <span class="bilan-stars-part"><app-rich-text [text]="part.title" /></span>
+                        <span class="bilan-stars-questions">
+                          @for (question of part.questions; track question.id) {
+                            <app-stars [count]="question.count" [tone]="question.tone" [play]="true" [delay]="0.3 + $index * 0.2" [earned]="question.earned" />
+                          }
+                        </span>
+                        <span class="bilan-stars-count">{{ part.possible > 0 ? part.stars + ' / ' + part.possible : '' }}</span>
+                      </li>
+                    }
+                  </ul>
                 </section>
               }
               <div class="bilan-stats">
@@ -431,8 +430,8 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
                 {{ 'session.resumeAt' | transloco: { n: resumeAt + 1 } }} <app-icon name="arrow-right" />
               </button>
             } @else {
-              <button type="button" class="primary" data-key="next" [disabled]="index() >= gate()" (click)="goTo(index() + 1)">
-                {{ (screen().kind === 'start' ? 'session.begin' : 'session.nextScreen') | transloco }} <app-icon name="arrow-right" />
+              <button type="button" class="next" [class.primary]="!unanswered()" data-key="next" [disabled]="index() >= gate()" (click)="goTo(index() + 1)">
+                {{ (screen().kind === 'start' ? 'session.begin' : unanswered() ? 'session.skip' : 'session.nextScreen') | transloco }} <app-icon name="arrow-right" />
               </button>
             }
           }
@@ -495,9 +494,9 @@ export class SessionPageComponent {
 
   protected readonly finishedIn = signal<number | null>(null);
   protected readonly outlineOpen = signal(false);
-  /** On a wide screen, the Trail put away by the learner, so that the text takes its room; kept in this browser. */
   protected readonly panelWidth = inject(PanelWidth);
-  protected readonly trailFolded = signal(storedValue('trail', ['shown', 'folded'], 'shown') === 'folded');
+  /** On a wide screen, the Trail waits folded: the ribbon says where the learner is. Opened, it stays open in this browser. */
+  protected readonly trailFolded = signal(storedValue('trail', ['shown', 'folded'], 'folded') === 'folded');
   protected readonly opened = computed(() => {
     const session = this.learn.session();
     return session && session.subject === this.subject() && session.id === this.session() ? session : null;
@@ -588,7 +587,14 @@ export class SessionPageComponent {
   protected readonly copied = signal(false);
   /** The ID to give an agent about this step: that of its question, else that of the session. */
   protected readonly stepId = computed(() => this.screen().question?.id ?? this.session());
-  /** The steps of each part, as the ribbon under the bar shows them: done, here, or still to come. */
+  /** A question of a lesson still waits for its answer: Check is the strong button, going on without answering a quiet one. */
+  protected readonly unanswered = computed(() => {
+    const screen = this.screen();
+    return !this.timed() && screen.kind === 'question' && !this.run.verdicts().has(screen.question!.id)
+      && (this.run.replay() || !this.answeredBefore(screen));
+  });
+  protected readonly thirds = Array.from({ length: MAX_STARS }, (_, index) => index);
+  /** The steps of each part, as the ribbon under the bar shows them: done, here, or still to come, with the stars of those answered. */
   protected readonly ribbon = computed(() => {
     const plan = this.plan();
     const here = this.index();
@@ -599,9 +605,16 @@ export class SessionPageComponent {
       const screen = plan.screens[at];
       return screen.question ? verdicts.has(screen.question.id) || (!replay && this.answeredBefore(screen)) : seen.has(at);
     };
+    const given = this.run.stars();
+    const starsAt = (at: number): { count: number; tone: StarTone } | null => {
+      const block = this.questionOf(plan.screens[at]);
+      const tone = block ? blockStarTone(block) : null;
+      const count = given.get(plan.screens[at].question?.id ?? '');
+      return tone && count !== undefined ? { count, tone } : null;
+    };
     return plan.parts.map((part, index) => ({
       tint: this.partTint(index),
-      steps: part.screens.map((at) => ({ at, state: at === here ? 'here' : done(at) ? 'done' : 'open' })),
+      steps: part.screens.map((at) => ({ at, state: at === here ? 'here' : done(at) ? 'done' : 'open', stars: starsAt(at) })),
     }));
   });
   protected readonly color = computed(() => this.learn.colorOf(this.subject()));
@@ -627,8 +640,8 @@ export class SessionPageComponent {
     return [...chapters, ...entry.waitingFor];
   });
   /**
-   * The stars of the wrap-up: those of each part (gold when it has questions of its own, else the
-   * blue of those asked again), and the total of the session's own questions, out of 3 for each.
+   * The stars of the wrap-up: those of each question, part by part (gold when the part has
+   * questions of its own, else the blue of those asked again), and the total of the session's own questions, out of 3 for each.
    * In a replay, each also says the stars of the first answers to the same questions, so that
    * those above them show dotted.
    */
@@ -653,10 +666,8 @@ export class SessionPageComponent {
     const total = starSummary(all, stars);
     const parts = plan.parts.flatMap((part) => {
       const summary = starSummary(questionsOf(part.screens), stars);
-      const tone: StarTone | null = summary.gold.length > 0 ? 'gold' : summary.blue.length > 0 ? 'blue' : null;
-      const before = starSummary(questionsOf(part.screens), first);
-      const earned = replay ? averageStars(tone === 'gold' ? before.gold : before.blue) : null;
-      return tone ? [{ title: this.partTitle(part.part), tone, count: averageStars(tone === 'gold' ? summary.gold : summary.blue), earned }] : [];
+      const questions = questionStars(questionsOf(part.screens), stars, replay ? first : null);
+      return questions.length > 0 ? [{ title: this.partTitle(part.part), questions, stars: summary.stars, possible: summary.possible }] : [];
     });
     const before = starSummary(all, first);
     return {
@@ -817,12 +828,12 @@ export class SessionPageComponent {
     this.learn.panel.set(this.learn.panel()?.kind === 'documents' ? null : { kind: 'documents' });
   }
 
-  /** The Trail button: a drawer over the text on a narrow screen, the column back on a wide one. */
+  /** The Trail button: a drawer over the text on a narrow screen, a column beside it on a wide one. */
   protected showTrail(): void {
     if (narrowScreen()) {
       this.outlineOpen.update((open) => !open);
     } else {
-      this.setTrailFolded(false);
+      this.setTrailFolded(!this.trailFolded());
     }
   }
 

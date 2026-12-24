@@ -88,13 +88,15 @@ Une formule qui revient dans d'autres étapes reste écrite en entier dans chacu
 qui reviennent** donne le numéro des autres étapes qui l'utilisent : un clic t'y emmène. Le bouton **Σ** de la barre ouvre la fiche de la séance : toutes ses formules, dans l'ordre,
 avec les étapes où elles servent.
 
-**« Où j'en suis, et combien il en reste ? »** C'est le rôle du :term[Tracé]{id=trace}, à gauche : une zone
-par partie (échauffement, notions, point de contrôle, entraînement) et un rond par étape. La poignée sur
-son bord le replie quand tu veux toute la place, et le rouvre.
+**« Où j'en suis, et combien il en reste ? »** Le ruban, sous la barre, montre un trait par étape.
+Quand tu réponds à une question, son trait se colore d'un tiers par étoile gagnée. Le bouton **Tracé** de la
+barre ouvre le :term[Tracé]{id=trace}, à gauche : une zone par partie (échauffement, notions, point de
+contrôle, entraînement), un rond par étape et tes étoiles sous les questions répondues. Le même bouton le replie.
 
 | Rond | Sens |
 |---|---|
-| vert | vu, ou réponse juste |
+| vert | réponse juste |
+| teinté de la couleur du parcours | étape vue |
 | gris, plein | réponse en partie juste |
 | rouge | réponse fausse |
 | cadenas | réponds d'abord à la question en cours |
@@ -179,7 +181,7 @@ même si tu reviens sur la séance un autre jour. Pour t'aider à bien répondre
   confirmer avant d'envoyer ;
 - **Correction expliquée** : juste après, la bonne réponse passe au vert, la tienne au rouge si
   elle était fausse, tes étoiles arrivent à côté du verdict, et un encadré **Pourquoi** explique.
-  À la fin de la séance, le bilan additionne les étoiles de chaque partie.
+  À la fin de la séance, le bilan montre les étoiles de chaque question.
 
 **« Je ne vois pas mes progrès. »** Chaque bonne réponse rapporte des **points**, davantage dans un
 parcours exigeant : ils s'envolent à côté de ton palier, en haut à droite. L'anneau autour de son
@@ -264,7 +266,7 @@ elle a besoin, et place les deux avant l'examen quand ton temps libre le permet.
 Associe chaque rond du Tracé à son sens.
 
 :::answer
-vert => vu, ou réponse juste
+vert => réponse juste
 rouge => réponse fausse
 cadenas => une question avant attend ta réponse
 :::
@@ -274,7 +276,7 @@ Le cadenas n'est pas une couleur : il bloque.
 :::
 
 :::solution
-**Vert** : vu ou juste ; **rouge** : faux ; **cadenas** : réponds d'abord à la question en cours.
+**Vert** : juste ; **rouge** : faux ; **cadenas** : réponds d'abord à la question en cours.
 :::
 ::::
 :::::

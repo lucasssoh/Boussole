@@ -66,7 +66,7 @@ package "learn" {
   class SubjectListComponent <<page />: the session to resume, the tracks one line each, by domain or by progress>>
   class "track-groups.ts" as TrackGroups <<groupByDomain(), groupByState(), lastStudiedLabel()>>
   class CoursePageComponent <<page subjects/:subject>>
-  class SessionPageComponent <<page …/sessions/:session?screen=N&replay=1; the bar of the step above the Trail, a grip folds the Trail>> {
+  class SessionPageComponent <<page …/sessions/:session?screen=N&replay=1; the bar of the step above the Trail, its ribbon with the stars of each answer; the Trail folded until asked for>> {
     index, screen : Signal
     +goTo(index)
     +replay()
@@ -79,7 +79,7 @@ package "learn" {
   class PairPageComponent <<page /pair: a code typed, or one shown to accept>>
   class SessionPathComponent <<the session as a path of nodes, stars on a plate under answered ones>>
   class StarsComponent <<3 stars in relief: gold, blue (met before), outlined (own estimate); arrive one by one; dotted above the first time in a replay>>
-  class "starTone(), starSummary()" as StarRules <<gold counts, blue and outlined do not, hooks have none>>
+  class "starTone(), starSummary(), questionStars()" as StarRules <<gold counts, blue and outlined do not, hooks have none>>
   class LoadingComponent <<the needle turning while a page waits>>
   class CourseMapComponent <<the map of a track: chapters, then a chapter zoomed into its sessions>>
   class "graph-layout.ts" as GraphLayout <<floors no wider than the map, order without crossings, links routed>>

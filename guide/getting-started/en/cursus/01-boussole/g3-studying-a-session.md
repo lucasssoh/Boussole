@@ -85,13 +85,15 @@ A formula that comes back on other steps stays written in full on each. Below th
 come back** gives the number of the other steps that use it: a click takes you there. The **Σ** button in the bar opens the sheet of the session: all its formulas, in
 order, with the steps that use them.
 
-**"Where am I, and how much is left?"** That is what the :term[Trail]{id=trail} is for, on the left: a zone
-per part (warm-up, notions, checkpoint, practice) and a dot per step. The grip on
-its edge folds it away when you want all the room, and opens it again.
+**"Where am I, and how much is left?"** The ribbon under the bar shows a stroke per
+step. When you answer a question, a third of its stroke lights for each star earned. The **Trail** button of
+the bar opens the :term[Trail]{id=trail}, on the left: a zone per part (warm-up, notions, checkpoint,
+practice), a dot per step, and your stars under the questions you answered. The same button folds it.
 
 | Dot | Meaning |
 |---|---|
-| green | seen, or right answer |
+| green | right answer |
+| tinted in the colour of the track | step seen |
 | grey, full | partly right answer |
 | red | wrong answer |
 | padlock | answer the current question first |
@@ -170,7 +172,7 @@ even if you come back to the session another day. To help you answer well:
 - :term[Final check]{id=final-check}: when several answers are right, Boussole asks you to confirm before sending;
 - **Explained answer**: right after, the right answer turns green, yours red if it was wrong,
   your stars arrive beside the verdict, and a **Why** box explains. At the end of the session,
-  the wrap-up adds up the stars of each part.
+  the wrap-up shows the stars of each question.
 
 **"I can't see my progress."** Every right answer earns **points**, more in a demanding track:
 they rise beside your tier, top right. The ring around its emblem fills with each level; the gauge
@@ -251,7 +253,7 @@ both before the exam when your free time allows.
 Match each dot of the Trail with its meaning.
 
 :::answer
-green => seen, or right answer
+green => right answer
 red => wrong answer
 padlock => a question before it waits for your answer
 :::
@@ -261,7 +263,7 @@ The padlock is not a colour: it blocks.
 :::
 
 :::solution
-**Green**: seen or right; **red**: wrong; **padlock**: answer the current question first.
+**Green**: right; **red**: wrong; **padlock**: answer the current question first.
 :::
 ::::
 :::::

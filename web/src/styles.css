@@ -80,6 +80,9 @@
   --star-blue-bottom: #339af0;
   --star-blue-edge: #1864ab;
   --star-blue-line: #1971c2;
+  /* The stars in the ribbon of a session: flat, dark enough on the bar. */
+  --ribbon-gold: #d08c00;
+  --ribbon-blue: #339af0;
   --star-empty-top: #f1f4f7;
   --star-empty-bottom: #d3dbe2;
   --star-empty-edge: #b3bfc9;
@@ -89,6 +92,8 @@
   --top-bar: 4rem;
   --content-width: 48rem;
   --font: 'Nunito Variable', Nunito, system-ui, sans-serif;
+  /* The text of a course, close to the letters of its formulas; the interface keeps --font. */
+  --read: 'STIX Two Text Variable', 'STIX Two Text', Georgia, serif;
   --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   /* Code and algorithms: a discreet palette, readable on the light surface. */
   --code-keyword: #7b2f8f;
@@ -223,6 +228,8 @@
   --discover-line: #85591d;
   --discover-strong: #6b4612;
   --streak: #ec9a4c;
+  --ribbon-gold: #f0b429;
+  --ribbon-blue: #74b9f5;
   --star-empty-top: #2b3037;
   --star-empty-bottom: #1d2127;
   --star-empty-edge: #14171b;
@@ -2125,10 +2132,6 @@ a:focus-visible {
     color: var(--subject-ink);
   }
 
-  .player.trail-folded .trail-grip {
-    left: 0.4rem;
-  }
-
   .player.trail-folded {
     grid-template-columns: 0px minmax(0, 1fr) 0px;
   }
@@ -2424,7 +2427,11 @@ a:focus-visible {
   right: 36px;
 }
 
-.path-node.done .path-dot,
+/* Seen, in the colour of the track: green is for a right answer. */
+.path-node.done .path-dot {
+  background: color-mix(in srgb, var(--subject) 22%, var(--surface));
+}
+
 .path-node.correct .path-dot {
   border-color: var(--correct-strong);
   background: var(--correct-strong);
@@ -2566,23 +2573,7 @@ a:focus-visible {
   font-size: 1rem;
 }
 
-/* The days in a row and the rank, small, first of the tools. */
-.screen-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-left: auto;
-  padding-right: 0.25rem;
-  color: var(--muted);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.screen-status .streak {
-  font-size: 0.9rem;
-}
-
-/* The time, large, on the dark face of the clock of the header: a glance tells how much of the evening is left. */
+/* The time, small and quiet: there when the learner looks for it. */
 .screen-clock .top-clock {
   padding: 0;
   border: 0;
@@ -2590,12 +2581,18 @@ a:focus-visible {
   box-shadow: none;
 }
 
-.screen-clock .top-clock-face {
-  padding: 0.3rem 0.75rem 0.35rem;
-  border-radius: 11px;
-  font-size: 1.3rem;
+:root .screen-clock .top-clock-face.top-clock-face {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 0.9rem;
   line-height: 1;
-  letter-spacing: 0.04em;
+}
+
+:root .screen-clock .top-clock-face .top-clock-colon,
+.screen-clock .top-clock-face * {
+  color: inherit;
 }
 
 .screen-clock .top-clock-date {
@@ -2671,7 +2668,7 @@ a:focus-visible {
   font: 0.78rem var(--mono);
 }
 
-/* Along the bottom of the bar, a stroke per step, by part: done in the colour of the part, here larger. */
+/* Along the bottom of the bar, a stroke per step, by part: grey once done, here larger. */
 .screen-ribbon {
   display: flex;
   flex-basis: 100%;
@@ -2693,17 +2690,48 @@ a:focus-visible {
   min-width: 2px;
   height: 5px;
   border-radius: 3px;
-  background: color-mix(in srgb, var(--tint) 18%, var(--line));
+  background: var(--line);
   transition: background 0.3s, height 0.2s;
 }
 
 .screen-ribbon i.done {
-  background: var(--tint);
+  background: var(--muted);
 }
 
 .screen-ribbon i.here {
-  height: 0.75rem;
+  height: 0.6rem;
   background: var(--text);
+}
+
+/* An answered question: its stroke in three, a third per star, in the colour of its stars. */
+.screen-ribbon i.starred {
+  display: flex;
+  gap: 2px;
+  background: none;
+}
+
+.screen-ribbon i.starred b {
+  flex: 1;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.screen-ribbon i.gold b.on {
+  background: var(--ribbon-gold);
+}
+
+.screen-ribbon i.blue b.on {
+  background: var(--ribbon-blue);
+}
+
+.screen-ribbon i.outline b.on {
+  background: var(--muted);
+}
+
+.screen-ribbon i.starred.here {
+  height: 5px;
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
 }
 
 /* A finished session played again: a tag in the bar, the same violet on every step of it. */
@@ -2734,10 +2762,6 @@ a:focus-visible {
 .timer.over {
   background: var(--wrong-bg);
   color: var(--wrong);
-}
-
-.outline-toggle {
-  display: none;
 }
 
 /* A step starts at the top, under the bar, never in the middle of an empty screen. */
@@ -2943,6 +2967,10 @@ a:focus-visible {
   pointer-events: none;
 }
 
+.screen-nav .next {
+  margin-left: auto;
+}
+
 .screen-nav .primary {
   margin-left: auto;
   min-height: 52px;
@@ -2974,7 +3002,7 @@ a:focus-visible {
   font-weight: 700;
 }
 
-.gate-note + .primary {
+.gate-note + .next {
   margin-left: 0.75rem;
 }
 
@@ -3323,16 +3351,36 @@ a:focus-visible {
 
 .bilan-stars-parts li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto 3.5rem;
   align-items: center;
-  gap: 1rem;
-  padding: 0.4rem 0;
+  gap: 0.25rem 1rem;
+  padding: 0.6rem 0;
   border-top: 1px solid var(--line);
-  font-weight: 800;
+  font-weight: 700;
 }
 
-.bilan-stars-parts li:first-child {
-  border-top: 0;
+.bilan-stars-questions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.3rem 0.9rem;
+}
+
+.bilan-stars-count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .bilan-stars-parts li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .bilan-stars-questions {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
 }
 
 .bilan-stars-parts .stars {
@@ -3344,14 +3392,12 @@ a:focus-visible {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4rem 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 2px solid var(--line);
   color: var(--muted);
   font-weight: 700;
 }
 
 .bilan-stars-total .stars {
-  font-size: 1.9rem;
+  font-size: 2.6rem;
 }
 
 .bilan-stars-total strong {
@@ -3950,10 +3996,6 @@ a:focus-visible {
     border-radius: 0;
     background: rgb(0 0 0 / 0.3);
     box-shadow: none;
-  }
-
-  .outline-toggle {
-    display: inline-flex;
   }
 
   /* Over the text, the path is a drawer of its own: the bar of the screen stays under it. */
@@ -7764,9 +7806,8 @@ span.map-node.unwritten {
     padding-inline: 0.85rem;
   }
 
-  /* The title of the session alone; the time, the days and the rank wait until the session ends. */
+  /* The title of the session alone; the time waits until the session ends. */
   .screen-track,
-  .screen-status,
   .screen-clock {
     display: none;
   }
@@ -9815,5 +9856,203 @@ button.shared-formula-step.current {
     left: 0.5rem;
     right: auto;
     width: calc(100vw - 1rem);
+  }
+}
+
+/*
+ * A session is a page to read, the rest of Boussole a place to come back to: in a session the
+ * ground is plain, the text of the course in the letters of its formulas on lines of about 70
+ * characters, and a frame is a line in the colour of its kind. One button is strong at a time.
+ */
+:root.in-session {
+  --stage: none;
+  --glow: none;
+}
+
+.player > .screen-bar .documents-toggle:not(.active),
+.player > .screen-bar .outline-toggle {
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
+}
+
+.player > .screen-bar .documents-toggle:not(.active):hover,
+.player > .screen-bar .outline-toggle:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.screen .prose,
+.choices .choice-text,
+.screen-start .lead {
+  font-family: var(--read);
+}
+
+.screen h1 {
+  font-family: var(--read);
+  font-weight: 700;
+}
+
+.screen .prose {
+  font-size: 1.12rem;
+  line-height: 1.6;
+}
+
+.screen .prose .prose,
+.screen .prose table {
+  font-size: 1em;
+}
+
+.screen .question .prose {
+  font-weight: 500;
+}
+
+.screen .question-main > app-block-list .prose {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.screen .prose > :is(p, ul, ol) {
+  max-width: 42rem;
+}
+
+/* A step of text or a question alone stands in a narrow column; a step with a drawing, code or a step by step keeps the room. */
+@media (min-width: 1101px) {
+  :root[data-step-width='wide'] .session:not(.side-mode):has(> .screen-explanation, > .screen-question):not(:has(pre, svg.graph, .frame.algorithm, .frame.walkthrough, app-graph-block, app-plane-block)) {
+    --content-width: 44rem;
+  }
+}
+
+.screen .choices {
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+
+.screen .choices li {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.screen .choices li:hover:not(.correct):not(.wrong):not(:has(input:disabled)) {
+  background: var(--surface-2);
+}
+
+.screen .choices li.picked:not(.correct):not(.wrong) {
+  background: var(--subject-soft);
+}
+
+.screen .choices li.correct {
+  background: var(--correct-bg);
+}
+
+.screen .choices li.wrong {
+  background: var(--wrong-bg);
+}
+
+.screen .choices label {
+  font-weight: 500;
+}
+
+.screen .frame:is(.example, .recall, .callout, .hint, .beyond, .landmark) {
+  --kind: var(--line);
+  padding: 0.1rem 0 0.1rem 1.25rem;
+  border: 0;
+  border-left: 3px solid var(--kind);
+  border-radius: 0;
+  background: none;
+}
+
+.screen .frame.example {
+  --kind: var(--example-line);
+}
+
+.screen .frame.recall {
+  --kind: var(--recall-line);
+}
+
+.screen .frame.hint {
+  --kind: var(--hint-line);
+}
+
+.screen .frame.warning {
+  --kind: var(--partly-strong);
+}
+
+.screen .frame.tip {
+  --kind: var(--subject);
+}
+
+.screen .frame.beyond {
+  --kind: var(--beyond-line);
+}
+
+/* A step that is one example is the page itself: no line beside it. */
+.screen-example > app-block-list > .frame.example,
+.screen-example .side-wide > app-block-list > .frame.example {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.screen .frame.walkthrough {
+  --walk-ink: var(--subject-ink);
+  --walk-line: color-mix(in srgb, var(--subject) 45%, var(--surface));
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.screen .frame.walkthrough > .frame-title {
+  font-size: 0.9rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.screen .walkthrough-stage {
+  padding-inline: 0.75rem 0;
+  background: none;
+}
+
+.screen .walkthrough-title {
+  color: var(--text);
+  font-family: var(--read);
+  font-size: 1.35rem;
+}
+
+/* Step by step, where there is room: the sentences on the left, the table they fill on the right, in larger cells. */
+.screen .walkthrough-stage {
+  container-type: inline-size;
+}
+
+@container (min-width: 50rem) {
+  .screen .walkthrough-body .walkthrough-stage > app-block-list:has(> app-prose-block:last-child .table-frame):has(> :nth-child(2)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+    grid-auto-flow: dense;
+    column-gap: 2.5rem;
+    align-items: start;
+  }
+
+  .screen .walkthrough-body .walkthrough-stage > app-block-list > * {
+    grid-column: 1;
+  }
+
+  .screen .walkthrough-body .walkthrough-stage > app-block-list:has(> :nth-child(2)) > app-prose-block:last-child:has(.table-frame) {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+  }
+}
+
+/* The pin of a table stands beside it, never over its last column; on a phone, above it. */
+.screen .walkthrough-stage .pinnable-piece:has(> .pin-button):has(table) {
+  padding-top: 2.4rem;
+}
+
+@container (min-width: 50rem) {
+  .screen .walkthrough-stage .pinnable-piece:has(> .pin-button):has(table) {
+    padding-top: 0;
+    padding-right: 2.6rem;
   }
 }

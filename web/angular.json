@@ -26,6 +26,8 @@
             ],
             "styles": [
               "node_modules/@fontsource-variable/nunito/index.css",
+              "node_modules/@fontsource-variable/stix-two-text/index.css",
+              "node_modules/@fontsource-variable/stix-two-text/wght-italic.css",
               "node_modules/katex/dist/katex.min.css",
               "src/styles.css"
             ],
