@@ -514,14 +514,12 @@ button.choice-trigger:disabled .icon-host {
   display: none;
 }
 
+/* A popover, placed by the component: above the page, no scrolling block can cut it. */
 .choice-list {
-  position: absolute;
-  z-index: 30;
-  top: calc(100% + 0.4rem);
-  left: 0;
+  position: fixed;
+  inset: auto;
   box-sizing: border-box;
   width: max-content;
-  min-width: 100%;
   max-width: min(26rem, calc(100vw - 1rem));
   max-height: 16rem;
   margin: 0;
@@ -531,13 +529,9 @@ button.choice-trigger:disabled .icon-host {
   border: 2px solid var(--line);
   border-radius: 14px;
   background: var(--surface);
+  color: inherit;
   box-shadow: 0 4px 0 var(--line), 0 12px 28px rgb(0 0 0 / 0.12);
   animation: choice-list-in 0.12s ease-out;
-}
-
-.choice-list.above {
-  top: auto;
-  bottom: calc(100% + 0.4rem);
 }
 
 @keyframes choice-list-in {
@@ -4081,8 +4075,11 @@ a:focus-visible {
 /* Code blocks: coloured by language, discreetly; numbered and marked lines; a copy button. */
 
 .prose .code-block {
-  position: relative;
+  display: flex;
+  flex-direction: column;
   margin: 1rem 0;
+  border-radius: 14px;
+  background: var(--surface-2);
 }
 
 .prose .code-block pre {
@@ -4116,10 +4113,10 @@ a:focus-visible {
   box-shadow: inset 3px 0 0 var(--code-mark-line);
 }
 
+/* On a line of its own above the code, always in view: over the code, it hid the end of its first line. */
 .code-copy {
-  position: absolute;
-  top: 0.35rem;
-  right: 0.45rem;
+  align-self: flex-end;
+  margin: 0.35rem 0.45rem 0;
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
@@ -4128,25 +4125,14 @@ a:focus-visible {
   font-size: 0.75rem;
   font-weight: 800;
   color: var(--muted);
-  background: var(--surface);
-  opacity: 0;
-  transition: opacity 0.15s;
 }
 
-.code-block:hover .code-copy,
-.code-copy:focus-visible,
-.code-copy.copied {
-  opacity: 1;
+.prose .code-copy + pre {
+  padding-top: 0.25rem;
 }
 
 .code-copy.copied {
   color: var(--correct);
-}
-
-@media (hover: none) {
-  .code-copy {
-    opacity: 1;
-  }
 }
 
 .prose pre.hljs .hljs-keyword,
@@ -4998,6 +4984,11 @@ mark.mark-focus {
 .question .prose {
   font-size: 1.12rem;
   font-weight: 700;
+}
+
+/* As wide as the step at most: wide code scrolls in its own block. */
+.question-main {
+  min-width: 0;
 }
 
 .question-body {
