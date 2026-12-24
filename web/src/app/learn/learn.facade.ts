@@ -5,7 +5,7 @@ import { LanguageService } from '../core/language.service';
 import { storeValue, storedText } from '../core/local-preferences';
 import { SearchableSession } from './session-search';
 import { Zone, zoneAfter } from './zones';
-import { TrackColor, trackColor } from '../shared/subject-color';
+import { TrackColor, readPlaces, trackColor } from '../shared/subject-color';
 
 /**
  * What opens beside the text: a YouTube video, a video file of the sources, a document or a web
@@ -57,14 +57,23 @@ export class LearnFacade {
       }
     });
     effect(() => {
+      const subjects = this.subjects();
+      if (subjects) {
+        storeValue('track-places', JSON.stringify(Object.fromEntries(subjects.map((found) => [found.id, found.color]))));
+      }
+    });
+    effect(() => {
       const panel = this.panel();
       untracked(() => this.zone.set(zoneAfter(panel, this.zone())));
     });
   }
 
+  /** The places of the last visit, until the tracks are listed. */
+  private readonly lastPlaces = readPlaces(storedText('track-places'));
+
   /** The colour of a track, at the place of the palette the server gave it. */
   colorOf(subject: string): TrackColor {
-    return trackColor(subject, this.subjects()?.find((found) => found.id === subject)?.color);
+    return trackColor(subject, this.subjects()?.find((found) => found.id === subject)?.color ?? this.lastPlaces[subject]);
   }
 
   /** Gives a track another colour of the palette, kept from then on. */

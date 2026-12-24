@@ -44,6 +44,7 @@ minor release may break things and says so.
 - **Asking the Aside:** when you send a question, it rises to the top of the conversation and the answer starts just below it, its first lines in view however long it gets.
 
 ### Fixed
+- **The colour of a track, from the first instant:** a page opened directly no longer shows the colour of another track while Boussole loads. It wears the one of your last visit, or a grey the first time.
 - **Copy, beside the code and not over it:** the *Copy* button of a code block has its own line above the code, always in view. It no longer covers the end of the first line.
 - **The choices of a gap in code, whole:** in a code block with gaps to choose, the list now opens above the page. The block no longer cuts it, nor scrolls the code out of sight. On a phone, code wider than the screen scrolls, so every gap can be reached.
 - **Maths in the Aside, however the model writes it:** a formula the model puts in code, such as `K[i][c] = max(K[i-1][c], v_i)` or `(i, c)`, now shows as maths, and so does maths written between `\(` `\)` or `\[` `\]`. A formula followed by a letter (*$n$ième*), a range such as *1..i-1* and a bar inside a table cell show as maths too. Real code stays code: a name of more than one letter, quotes, or `==` keep it as code.

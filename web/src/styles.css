@@ -30,6 +30,8 @@
    */
   --track-brand: #0b7a5f;
   --track-brand-fill: #0b7a5f;
+  --track-unknown: #5d6e7e;
+  --track-unknown-fill: #5d6e7e;
   --track-1: #1251cc;
   --track-1-fill: #1251cc;
   --track-2: #b00458;
@@ -188,6 +190,8 @@
    */
   --track-brand: #3fbf96;
   --track-brand-fill: #0b7a5f;
+  --track-unknown: #7f8995;
+  --track-unknown-fill: #4a545e;
   --track-1: #4785ff;
   --track-1-fill: #0244be;
   --track-2: #e0407d;
