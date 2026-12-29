@@ -4,7 +4,7 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 also get a code name, minor ones their date; patch releases have neither. Until `1.0.0`, a
 minor release may break things and says so.
 
-## Unreleased
+## 1.2.0 (December 29 2026)
 
 ### Added
 - **A lesson as one page:** a lesson now reads from top to bottom. *Next* adds the next step under the one you just did, questions included, and everything before stays above. A step by step shows all its stages, one under the other. A finished lesson shows whole, and *Show the questions* hides them. The *One page* button in the bar brings back one step at a time.
