@@ -16,7 +16,7 @@ import { QuestionState } from './question-state';
     @let question = state();
     @for (hint of question.hints(); track $index) {
       <aside class="frame hint">
-        <h4 class="frame-title">{{ 'question.hintCount' | transloco: { number: $index + 1, total: question.hintTotal } }}</h4>
+        <h4 class="frame-title"><app-icon name="hint" [size]="16" /> {{ 'question.hintCount' | transloco: { number: $index + 1, total: question.hintTotal } }}</h4>
         <app-block-list [blocks]="hint" />
       </aside>
     }

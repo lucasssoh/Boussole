@@ -55,13 +55,13 @@ import { shownMinutes } from '../step-time';
         }
         @case ('recall') {
           <aside class="frame recall">
-            <h4 class="frame-title">{{ 'block.recall' | transloco }}</h4>
+            <h4 class="frame-title"><app-icon name="replay" [size]="16" /> {{ 'block.recall' | transloco }}</h4>
             <app-block-list [blocks]="block.blocks" />
           </aside>
         }
         @case ('callout') {
           <aside class="frame callout" [class]="block.kind">
-            <h4 class="frame-title">{{ 'block.' + block.kind | transloco }}</h4>
+            <h4 class="frame-title">@if (block.kind === 'warning') { <app-icon name="warning" [size]="16" /> }{{ 'block.' + block.kind | transloco }}</h4>
             <app-block-list [blocks]="block.blocks" />
           </aside>
         }

@@ -9,6 +9,9 @@ minor release may break things and says so.
 ### Added
 - **A lesson as one page:** a lesson now reads from top to bottom. *Next* adds the next step under the one you just did, questions included, and everything before stays above. A step by step shows all its stages, one under the other. A finished lesson shows whole, and *Show the questions* hides them. The *One page* button in the bar brings back one step at a time.
 
+### Changed
+- **A softer lesson:** the lines beside the text are gone. An example reads as part of the lesson; a recall, a nudge or a landmark lies on a light ground; only *Watch out* has an outline. *Right!*, *Almost!* and *Not this time* share one shape, each in its colour. In an exercise to put in order, only the numbers are coloured. The bar of a session blends into the page: its title on one line, and a fine thread in the colour of the track for the steps.
+
 ### Fixed
 - **The background of a page:** the soft green light stays at the top of the window. It no longer repeats in bands while a page loads, nor stretches down a long page.
 

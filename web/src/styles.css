@@ -134,6 +134,11 @@
   --example-ink: #1971c2;
   --recall-line: #b197fc;
   --recall-ink: #7048e8;
+  /* How strong the ground of a frame, and of a verdict: more in Nuit, where a faint tint is lost. */
+  --frame-tint: 8%;
+  --correct-ground: color-mix(in srgb, var(--correct-strong) 11%, var(--bg));
+  --partly-ground: color-mix(in srgb, var(--partly-strong) 12%, var(--bg));
+  --wrong-ground: color-mix(in srgb, var(--wrong-strong) 10%, var(--bg));
   --hint-line: #fcc419;
   --hint-ink: #e67700;
   /* The walkthrough, and the marks of a table: the pivot, what leaves, what enters, where to look. */
@@ -272,6 +277,10 @@
   --example-ink: #7cb6e8;
   --recall-line: #54468f;
   --recall-ink: #a993ec;
+  --frame-tint: 13%;
+  --correct-ground: color-mix(in srgb, var(--correct-strong) 19%, var(--bg));
+  --partly-ground: color-mix(in srgb, var(--partly-strong) 16%, var(--bg));
+  --wrong-ground: color-mix(in srgb, var(--wrong-strong) 15%, var(--bg));
   --hint-line: #8a7012;
   --hint-ink: #e0b24a;
   --walk-line: #1f6b55;
@@ -5054,15 +5063,12 @@ mark.mark-focus {
 
 .feedback {
   margin: 0 1rem 0.8rem 2.9rem;
-  padding-left: 0.7rem;
-  border-left: 3px solid var(--wrong-strong);
   color: var(--text);
   font-size: 0.95rem;
   font-weight: 600;
 }
 
 .choices li.correct .feedback {
-  border-left-color: var(--correct-strong);
   color: var(--correct);
   font-weight: 700;
 }
@@ -5129,31 +5135,27 @@ mark.mark-focus {
   list-style: none;
 }
 
-/* Each line wears its own colour (--tone), kept wherever it goes, so that the eye follows it. */
+/* Quiet lines: only the number wears the colour of its line (--tone), kept wherever it goes, so that the eye follows it. */
 .order-item {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.45rem 0.6rem;
-  border: 3px solid color-mix(in srgb, var(--tone) 45%, var(--surface));
-  border-left-width: 8px;
-  border-left-color: var(--tone);
+  padding: 0.55rem 0.75rem;
+  border: 1px solid transparent;
   border-radius: 14px;
-  background: color-mix(in srgb, var(--tone) 9%, var(--surface));
-  box-shadow: 0 4px 0 color-mix(in srgb, var(--tone) 35%, var(--surface));
-  font-weight: 800;
+  background: var(--surface-2);
+  font-weight: 700;
   cursor: grab;
   touch-action: none;
 }
 
 .order-item.locked {
   cursor: default;
-  box-shadow: none;
 }
 
 .order-grip {
   flex: none;
-  color: var(--tone);
+  color: var(--muted);
 }
 
 .order-rank {
@@ -5163,8 +5165,8 @@ mark.mark-focus {
   width: 1.7rem;
   height: 1.7rem;
   border-radius: 50%;
-  background: var(--tone);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--tone) 24%, var(--surface));
+  color: color-mix(in srgb, var(--tone) 60%, var(--text));
   font-size: 0.85rem;
   font-weight: 900;
 }
@@ -5174,13 +5176,11 @@ mark.mark-focus {
 }
 
 .order-item.correct {
-  border-color: var(--correct-strong);
-  background: var(--correct-bg);
+  background: var(--correct-ground);
 }
 
 .order-item.wrong {
-  border-color: var(--wrong-strong);
-  background: var(--wrong-bg);
+  background: var(--wrong-ground);
 }
 
 .order-buttons {
@@ -5202,9 +5202,8 @@ mark.mark-focus {
 }
 
 .order-item.cdk-drag-placeholder {
-  opacity: 0.35;
-  border-style: dashed;
-  box-shadow: none;
+  opacity: 0.45;
+  border: 1px dashed var(--muted);
 }
 
 .order-list.cdk-drop-list-dragging .order-item:not(.cdk-drag-placeholder),
@@ -5342,10 +5341,9 @@ input:disabled {
   min-width: 0;
   gap: 0.5rem;
   margin-top: 0.5rem;
-  padding: 1rem 1.25rem;
-  border: 3px solid var(--line);
+  padding: 1.1rem 1.4rem;
   border-radius: 20px;
-  background: var(--surface);
+  background: var(--surface-2);
   animation: bubble 0.45s var(--spring) backwards;
 }
 
@@ -5373,27 +5371,21 @@ input:disabled {
 /* The correction a learner grades themself: no verdict to colour, so no frame around it either. */
 .correction.neutral {
   padding: 0.5rem 0 0;
-  border: 0;
   border-radius: 0;
   background: none;
 }
 
+/* The three verdicts have one shape: a ground, a sign and a title in the colour of the result. */
 .correction.correct {
-  border-color: var(--correct-strong);
-  background: var(--correct-bg);
+  background: var(--correct-ground);
 }
 
-/* Not right: the verdict in its colour on the edge and the title, the explanation on a calm ground to be read. */
 .correction.partly {
-  border-color: var(--line);
-  background: var(--surface);
-  box-shadow: inset 6px 0 0 var(--partly-strong);
+  background: var(--partly-ground);
 }
 
 .correction.wrong {
-  border-color: var(--line);
-  background: var(--surface);
-  box-shadow: inset 6px 0 0 var(--wrong-strong);
+  background: var(--wrong-ground);
 }
 
 .correction-head {
@@ -5411,6 +5403,9 @@ input:disabled {
 }
 
 .correction-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   font-size: 1.3rem;
   font-weight: 900;
 }
@@ -9741,9 +9736,69 @@ button.shared-formula-step.current {
   background-attachment: scroll;
 }
 
+/* In a session, the bar is part of the page: no box, the title and its track on one line, the steps as a fine thread under them. */
 :root.in-session .screen-bar {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+.player > .screen-bar .screen-back {
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.player > .screen-bar .screen-back:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* A track whose name does not fit beside the title goes to a second line, out of sight: never cut in the middle. */
+.player > .screen-bar .screen-where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  height: 1.4rem;
+  margin-right: auto;
+  overflow: hidden;
+  line-height: 1.4rem;
+}
+
+.player > .screen-bar .screen-title {
+  order: -1;
+  max-width: 100%;
+}
+
+.player > .screen-bar .screen-track {
+  max-width: none;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+@media (min-width: 1100px) {
+  .player > .screen-bar .screen-where {
+    max-width: calc(50cqi - 13rem);
+  }
+}
+
+.player > .screen-bar .screen-ribbon i {
+  height: 3px;
+}
+
+.player > .screen-bar .screen-ribbon i.done {
+  background: color-mix(in srgb, var(--subject) 50%, var(--bg));
+}
+
+.player > .screen-bar .screen-ribbon i.here:not(.starred) {
+  height: 5px;
+  background: var(--subject);
+}
+
+.player > .screen-bar .screen-ribbon i.starred.here {
+  outline: 1.5px solid var(--subject);
 }
 
 .player > .screen-bar .documents-toggle:not(.active),
@@ -9818,6 +9873,7 @@ button.shared-formula-step.current {
 }
 
 .screen .choices li.picked:not(.correct):not(.wrong) {
+  box-shadow: none;
   background: var(--subject-soft);
 }
 
@@ -9833,29 +9889,35 @@ button.shared-formula-step.current {
   font-weight: 500;
 }
 
-.screen .frame:is(.example, .recall, .callout, .hint, .beyond, .landmark) {
-  --kind: var(--line);
-  padding: 0.1rem 0 0.1rem 1.25rem;
+/*
+ * One accent per role. An example is the text of the lesson, under its name; a recall, a nudge or a
+ * landmark lies on a light ground of its colour; only a warning has an outline, so that it is seen.
+ */
+.screen .frame.example {
+  padding: 0;
   border: 0;
-  border-left: 3px solid var(--kind);
   border-radius: 0;
   background: none;
 }
 
-.screen .frame.example {
-  --kind: var(--example-line);
+.screen .frame:is(.recall, .callout, .hint, .beyond, .landmark) {
+  --kind: var(--text);
+  padding: 1rem 1.4rem;
+  border: 0;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--kind) var(--frame-tint), var(--bg));
+}
+
+.screen .frame.callout.note {
+  background: var(--surface-2);
 }
 
 .screen .frame.recall {
-  --kind: var(--recall-line);
+  --kind: var(--recall-ink);
 }
 
 .screen .frame.hint {
-  --kind: var(--hint-line);
-}
-
-.screen .frame.warning {
-  --kind: var(--partly-strong);
+  --kind: var(--hint-ink);
 }
 
 .screen .frame.tip {
@@ -9863,14 +9925,34 @@ button.shared-formula-step.current {
 }
 
 .screen .frame.beyond {
-  --kind: var(--beyond-line);
+  --kind: var(--beyond-ink);
 }
 
-/* A step that is one example is the page itself: no line beside it. */
-.screen-example > app-block-list > .frame.example,
-.screen-example .side-wide > app-block-list > .frame.example {
-  padding-left: 0;
-  border-left: 0;
+.screen .frame.landmark {
+  --kind: var(--how-to-ink);
+}
+
+.screen .frame.callout.warning {
+  --kind: var(--partly);
+  border: 1px solid color-mix(in srgb, var(--partly-strong) 60%, var(--bg));
+  background: none;
+}
+
+/* The ground ends as close under the text as it starts above it. */
+.screen :is(.correction, .frame:is(.recall, .callout, .hint, .beyond, .landmark)) app-block-list > :last-child.prose > :last-child {
+  margin-bottom: 0;
+}
+
+.screen .frame:is(.recall, .callout, .hint, .beyond) > .frame-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0;
+  font-size: 0.92rem;
+}
+
+.screen .frame:is(.warning, .tip) > .frame-title {
+  color: var(--kind);
 }
 
 .screen .frame.walkthrough {

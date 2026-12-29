@@ -33,6 +33,8 @@ export const ICONS = {
   flag: 'M5 21V4M5 4h11l-2 4 2 4H5',
   later: 'M4 5v6a4 4 0 004 4h12M16 11l4 4-4 4',
   plus: 'M12 5v14M5 12h14',
+  warning: 'M12 4L2.5 20h19zM12 10v4M12 17h.01',
+  minus: 'M5 12h14',
   search: 'M11 18a7 7 0 100-14 7 7 0 000 14zM20 20l-4-4',
 } as const;
 

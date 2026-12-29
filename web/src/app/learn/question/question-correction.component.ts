@@ -4,6 +4,7 @@ import { formatPoints } from '../../shared/ranks';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { BlockListComponent } from '../blocks/block-list.component';
 import { QuestionState } from './question-state';
+import { IconComponent } from '../../shared/icon.component';
 import { StarsComponent } from '../stars.component';
 
 /**
@@ -14,13 +15,16 @@ import { StarsComponent } from '../stars.component';
  */
 @Component({
   selector: 'app-question-correction',
-  imports: [TranslocoPipe, StarsComponent, forwardRef(() => BlockListComponent)],
+  imports: [IconComponent, TranslocoPipe, StarsComponent, forwardRef(() => BlockListComponent)],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'correction', role: 'status', '[class]': "'correction ' + (state().isFree ? 'neutral' : verdict() ?? 'neutral')" },
   template: `
     <div class="correction-head">
       <span class="correction-verdict">
         <span class="correction-title">
+          @if (!state().isFree && verdict(); as result) {
+            <app-icon [name]="result === 'correct' ? 'check' : result === 'partly' ? 'minus' : 'close'" [size]="20" />
+          }
           {{ (state().isFree ? 'question.proposedCorrection' : verdict() ? 'verdict.' + verdict() : 'question.solutionTitle') | transloco }}
         </span>
         @if (state().starTone && state().stars() !== null && verdict()) {
