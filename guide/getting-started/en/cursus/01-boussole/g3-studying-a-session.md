@@ -65,7 +65,12 @@ Something wider than the window? Hold the middle button of the mouse and drag, o
 with two fingers on a trackpad: the whole step moves. On a wide screen, the settings also offer
 **Whole screen** for the width of a step: long tables then fit whole.
 
-Rather read the text beside its formulas? The setting **How a step shows** also changes a step by step. What the session says stays
+A lesson reads from top to bottom, on one page. **Next** adds the next step under the one you just did,
+and everything you have been through stays above. A step by step shows all its stages in it. A finished
+lesson shows whole: untick **Show the questions** to keep only the course. The **One page** button in the
+bar goes back to one step at a time.
+
+Rather read the text beside its formulas? The setting **How a step shows** also changes a step by step. It applies when you take one step at a time. What the session says stays
 the same.
 
 | Setting | What you see |

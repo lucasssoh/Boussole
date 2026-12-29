@@ -67,7 +67,12 @@ ou glisse deux doigts sur le pavé tactile, de côté : toute l'étape se dépla
 réglages proposent aussi **Tout l'écran** pour la largeur d'une étape : les grands tableaux tiennent alors
 en entier.
 
-Tu préfères lire le texte à côté de ses formules ? Le réglage **Présentation d'une étape** change aussi le pas à pas. Le contenu de la
+Une leçon se lit de haut en bas, sur une seule page. **Suivant** ajoute l'étape d'après sous celle que tu
+viens de finir, et tout ce que tu as déjà passé reste au-dessus. Un pas à pas y montre toutes ses étapes.
+Une leçon terminée s'affiche en entier : décoche **Afficher les questions** pour ne garder que le cours.
+Le bouton **Page continue** de la barre revient à une étape à la fois.
+
+Tu préfères lire le texte à côté de ses formules ? Le réglage **Présentation d'une étape** change aussi le pas à pas. Il sert quand tu suis une étape à la fois. Le contenu de la
 séance reste le même.
 
 | Réglage | Ce que tu vois |

@@ -394,6 +394,11 @@ web/src/app/
   step. A ribbon under it has a stroke per step, by part. The keys of the controls show from the
   first key typed until the mouse is used again (`KeyHintsService`: with the keyboard, always or
   never); those of the choices of a question sit inside them.
+- **A lesson is one page** by default (`reading.ts`): the steps reached show one under the other, the
+  next one joins them with *Next*, within what the guided mode allows (`gate`), and a finished lesson
+  shows whole. `ReadingDirective` marks that page, so that a step by step inside it shows all its
+  stages. The step being read stays the current one (`?screen=N`) as the page scrolls. The first step
+  and the wrap-up stand alone; so do the steps of a review or an exam.
 - **The search** of the header (`SessionSearchComponent`, `/` or Ctrl+K from anywhere) finds a
   session in every track and opens it: an exact ID first, then the IDs that begin so in the order
   of their numbers, then the words of the title, case and accents ignored (`searchSessions()`).

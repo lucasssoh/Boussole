@@ -3,6 +3,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { BlockView, WalkthroughBlockView } from '../../core/api';
 import { PresentationService } from '../../core/presentation.service';
+import { ReadingDirective } from '../reading';
 import { markChanges } from './stage-changes';
 import { IconComponent } from '../../shared/icon.component';
 import { RichTextComponent } from '../../shared/rich-text.component';
@@ -16,7 +17,7 @@ import { RichTextComponent } from '../../shared/rich-text.component';
  * the drawing, then reads the move. Its tables come last, below the sentences: the learner reads
  * the move, then checks it in the cells, where Boussole lights what changed since the stage
  * before. Side by side, in the settings, the stages scroll sideways in a band, an arrow from each
- * to the next.
+ * to the next. On the reading page, every stage shows, one under the other.
  */
 @Component({
   selector: 'app-walkthrough-block',
@@ -25,7 +26,19 @@ import { RichTextComponent } from '../../shared/rich-text.component';
   template: `
     <section class="frame walkthrough">
       <h4 class="frame-title">{{ 'block.walkthrough' | transloco }}@if (walkthrough().title) { — <app-rich-text [text]="walkthrough().title" />}</h4>
-      @if (band()) {
+      <ng-template #stageCard let-at>
+        <div class="walkthrough-stage" [attr.data-at]="at">
+          <h5 class="walkthrough-title"><span class="walkthrough-number">{{ at + 1 }}</span> <app-rich-text [text]="stageTitle(walkthrough().stages[at].title, at + 1)" /></h5>
+          <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: shownStages()[at] }" />
+        </div>
+      </ng-template>
+      @if (stacked) {
+        <ol class="walkthrough-stack">
+          @for (stage of walkthrough().stages; track $index) {
+            <li><ng-container *ngTemplateOutlet="stageCard; context: { $implicit: $index }" /></li>
+          }
+        </ol>
+      } @else if (band()) {
         <div class="walkthrough-nav walkthrough-band-nav">
           <button type="button" data-key="before" [disabled]="first() === 0" (click)="go(first() - 1)">
             <app-icon name="arrow-left" [size]="16" /> {{ 'block.walkthroughBefore' | transloco }}
@@ -66,12 +79,6 @@ import { RichTextComponent } from '../../shared/rich-text.component';
             }
           </ol>
         </div>
-        <ng-template #stageCard let-at>
-          <div class="walkthrough-stage" [attr.data-at]="at">
-            <h5 class="walkthrough-title"><span class="walkthrough-number">{{ at + 1 }}</span> <app-rich-text [text]="stageTitle(walkthrough().stages[at].title, at + 1)" /></h5>
-            <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: shownStages()[at] }" />
-          </div>
-        </ng-template>
       } @else {
       <div class="walkthrough-nav">
         <button type="button" data-key="before" [disabled]="current() === 0" (click)="move(-1)">
@@ -110,6 +117,8 @@ export class WalkthroughBlockComponent {
   readonly blocks = input.required<TemplateRef<{ $implicit: BlockView[] }>>();
   protected readonly current = signal(0);
   private readonly presentation = inject(PresentationService);
+  /** On the reading page, all the stages at once. */
+  protected readonly stacked = inject(ReadingDirective, { optional: true }) !== null;
   /**
    * Side by side, in the settings: the stages in a band that scrolls sideways, two in view where
    * there is room, Before and After moving it by one stage. A stage can be kept on the left, to

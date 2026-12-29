@@ -9913,3 +9913,106 @@ button.shared-formula-step.current {
     padding-right: 2.6rem;
   }
 }
+
+/*
+ * A lesson as one page, from top to bottom, each step under those before. A step by step shows all its stages,
+ * and an answered question keeps only what matters: the right answer, and the wrong one picked.
+ */
+@media (min-width: 1101px) {
+  :root[data-step-width='wide'] .session:has(> .screen-reading) {
+    --content-width: 50rem;
+  }
+}
+
+.screen-reading {
+  /* Room under the last step, so that a new one always comes up under the bar. */
+  padding-bottom: 55vh;
+}
+
+/* With no step head, a question says its own time. */
+.screen-reading .question-header .question-minutes {
+  display: inline-flex;
+}
+
+.session .screen-reading .question-header:not(:has(.tag:not(.question-minutes))) {
+  display: flex;
+}
+
+.reading-questions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  color: var(--muted);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reading-part {
+  margin-top: 2.5rem;
+}
+
+.reading-part > h2 {
+  margin: 0 0 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  font-family: var(--read);
+  font-size: 1.6rem;
+}
+
+.reading-part,
+.reading-step {
+  scroll-margin-top: calc(var(--below-bars) + 0.5rem);
+}
+
+.reading-step + .reading-step {
+  margin-top: 1.75rem;
+}
+
+.screen-reading .question.corrected .choices li:not(.correct):not(.wrong) {
+  display: none;
+}
+
+.walkthrough-stack {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.walkthrough-stack > li + li {
+  margin-top: 1.5rem;
+}
+
+.screen-reading .walkthrough-stack .walkthrough-stage {
+  padding-inline: 0;
+}
+
+.reading-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 2.5rem;
+}
+
+/* On by default, the button of the page stays quiet: it never competes with the lesson. */
+.player > .screen-bar .reading-toggle.active {
+  border-color: transparent;
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* On a phone, the button of the page goes to the menu of the bar, and the title keeps its room. */
+.screen-menu .reading-item {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .player > .screen-bar .reading-toggle {
+    display: none;
+  }
+
+  .screen-menu .reading-item {
+    display: flex;
+  }
+}

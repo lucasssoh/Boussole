@@ -85,6 +85,9 @@ export const FR: Translations = {
     chapters: 'Tous les chapitres',
   },
   session: {
+    reading: 'Page continue',
+    showQuestions: 'Afficher les questions',
+    toWrapUp: 'Voir le bilan',
     readingTime: '{{minutes}} min de lecture',
     sheetButton: 'Fiche de la séance : {{ count }} formules',
     sheetTitle: 'Fiche de la séance',

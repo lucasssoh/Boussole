@@ -6,6 +6,9 @@ minor release may break things and says so.
 
 ## Unreleased
 
+### Added
+- **A lesson as one page:** a lesson now reads from top to bottom. *Next* adds the next step under the one you just did, questions included, and everything before stays above. A step by step shows all its stages, one under the other. A finished lesson shows whole, and *Show the questions* hides them. The *One page* button in the bar brings back one step at a time.
+
 ### Fixed
 - **The background of a page:** the soft green light stays at the top of the window. It no longer repeats in bands while a page loads, nor stretches down a long page.
 

@@ -83,6 +83,9 @@ export const EN = {
     chapters: 'All the chapters',
   },
   session: {
+    reading: 'One page',
+    showQuestions: 'Show the questions',
+    toWrapUp: 'See the wrap-up',
     readingTime: '{{minutes}} min read',
     sheetButton: 'Sheet of the session: {{ count }} formulas',
     sheetTitle: 'Sheet of the session',

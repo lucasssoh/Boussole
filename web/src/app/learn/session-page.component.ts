@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, Injector, afterNextRender, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { IconComponent } from '../shared/icon.component';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -38,19 +38,22 @@ import { NgTemplateOutlet } from '@angular/common';
 import { PresentationService } from '../core/presentation.service';
 import { displayFormulas, sharedFormulas } from './shared-formulas';
 import { sideRows } from './step-canvas';
+import { ReadingDirective, readingParts, stepAt } from './reading';
 import { SelectionPillsDirective } from '../shared/selection-pills.directive';
 
 /**
  * The session player: one screen at a time (the goal, then each explanation, example and
  * question, then the end), an explanation side by side if the learner chooses so in the
  * settings; the plan of the session beside it, and the video or document opened. A
- * display formula that comes back on other steps links to them.
+ * display formula that comes back on other steps links to them. A lesson is one page by default:
+ * each step joins it under those before once the learner reaches it, every step by step unrolled,
+ * and a finished lesson shows whole; the step being read stays the current one.
  * The screen is kept in the address, and in this browser for the next visit. A lesson ends when
  * the learner says so; a review or a mock exam is timed.
  */
 @Component({
   selector: 'app-session-page',
-  imports: [LoadingComponent, IconComponent, RichTextComponent, RouterLink, TranslocoPipe, BlockListComponent, SessionPathComponent, SidePanelComponent, StarsComponent, TrackLanguagesComponent, SelectionPillsDirective, ScreenPanDirective, NgTemplateOutlet, ClockComponent],
+  imports: [LoadingComponent, IconComponent, RichTextComponent, RouterLink, TranslocoPipe, BlockListComponent, SessionPathComponent, SidePanelComponent, StarsComponent, TrackLanguagesComponent, SelectionPillsDirective, ScreenPanDirective, NgTemplateOutlet, ClockComponent, ReadingDirective],
   providers: [SessionRun],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -62,6 +65,7 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
     '(document:keydown)': 'onKey($event)',
     '(document:keyup)': 'onKeyUp($event)',
     '(window:blur)': 'altGraphHeld = false',
+    '(window:scroll)': 'followReading()',
     '(document:focusin)': 'follow($event.target)',
     '(document:pointerdown)': 'follow($event.target)',
     '[class.zone-step]': "learn.panel() !== null && learn.zone() === 'step'",
@@ -108,6 +112,13 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
         @if (opened(); as current) {
           <app-track-languages [languages]="current.languages" [current]="current.lang" [compact]="true" (choose)="switchLanguage($event)" />
         }
+        @if (canRead()) {
+          <button type="button" class="documents-toggle reading-toggle" data-key="none" [class.active]="readingWanted()"
+                  [attr.aria-pressed]="readingWanted()" (click)="toggleReading()"
+                  [attr.aria-label]="'session.reading' | transloco" [title]="'session.reading' | transloco">
+            <app-icon name="reading" /> <span class="aside-toggle-label">{{ 'session.reading' | transloco }}</span>
+          </button>
+        }
         <button type="button" class="documents-toggle aside-toggle" data-key="assistant" [class.active]="learn.panel()?.kind === 'assistant'"
                 [attr.aria-pressed]="learn.panel()?.kind === 'assistant'" (click)="toggleAssistant()"
                 [attr.aria-label]="'assistant.title' | transloco" [title]="'assistant.title' | transloco">
@@ -145,6 +156,11 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
               <button type="button" role="menuitem" (click)="moreOpen.set(false); tools.openSearch()">
                 <app-icon name="search" /> {{ 'search.title' | transloco }} <kbd>/</kbd>
               </button>
+              @if (canRead()) {
+                <button type="button" role="menuitemcheckbox" class="reading-item" [attr.aria-checked]="readingWanted()" (click)="moreOpen.set(false); toggleReading()">
+                  <app-icon [name]="readingWanted() ? 'check' : 'reading'" /> {{ 'session.reading' | transloco }}
+                </button>
+              }
               <button type="button" role="menuitem" (click)="copyStepId()">
                 <app-icon [name]="copied() ? 'check' : 'copy'" /> {{ (copied() ? 'session.copied' : 'session.copyId') | transloco }} <code>{{ stepId() }}</code>
               </button>
@@ -201,6 +217,34 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
           }
         </ng-template>
 
+        @if (reading()) {
+          <article appReading appSelectionPills class="screen screen-reading">
+            <h1><app-rich-text [text]="current.title" /></h1>
+            @if (whole()) {
+              <label class="reading-questions">
+                <input type="checkbox" [checked]="questionsShown()" (change)="showQuestions(!questionsShown())" />
+                {{ 'session.showQuestions' | transloco }}
+              </label>
+            }
+            @for (part of readingParts(); track part.index) {
+              <section class="reading-part">
+                <h2><app-rich-text [text]="partName(part.index)" /></h2>
+                @for (at of part.steps; track at) {
+                  <div class="reading-step" [attr.data-at]="at"><app-block-list [blocks]="plan().screens[at].blocks" /></div>
+                }
+              </section>
+            }
+            <!-- Under the last step reached: what brings the next one. -->
+            <p class="reading-end">
+              @if (revealed() + 1 > gate()) {
+                <span class="gate-note">{{ 'session.answerFirst' | transloco }}</span>
+              }
+              <button type="button" class="next" [class.primary]="!waiting()" data-key="next" [disabled]="revealed() + 1 > gate()" (click)="goTo(revealed() + 1)">
+                {{ (revealed() + 1 === plan().screens.length - 1 ? 'session.toWrapUp' : waiting() ? 'session.skip' : 'session.nextScreen') | transloco }} <app-icon name="arrow-right" />
+              </button>
+            </p>
+          </article>
+        } @else {
         @for (shown of [screen()]; track index()) {
         <article appSelectionPills [class]="'screen screen-' + shown.kind">
           @switch (shown.kind) {
@@ -436,6 +480,7 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
             }
           }
         </nav>
+        }
       </main>
 
       @if (sheetOpen()) {
@@ -507,6 +552,37 @@ export class SessionPageComponent {
     return Number.isInteger(wanted) ? Math.min(Math.max(wanted, 0), this.gate()) : 0;
   });
   protected readonly screen = computed<SessionScreen>(() => this.plan().screens[this.index()]);
+
+  /** Locked by its prerequisites, or timed, a session has no reading page. */
+  protected readonly canRead = computed(() => this.opened()?.kind === 'lesson' && !this.locked());
+  private readonly readingChosen = signal(storedValue('sessionView', ['steps', 'reading'], 'reading') === 'reading');
+  protected readonly readingWanted = computed(() => this.readingChosen() && this.canRead());
+  /** The lesson as one page, rather than one step at a time; its first step and its wrap-up stand alone. */
+  protected readonly reading = computed(() => this.readingWanted() && this.screen().kind !== 'start' && this.screen().kind !== 'end');
+  /** The farthest step of this sitting: scrolling back up hides nothing. */
+  private readonly reached = signal(0);
+  /** The whole lesson shows: it is finished, and not being played again. */
+  protected readonly whole = computed(() => this.finishedBefore() && !this.run.replay());
+  /** The last step on the page: all of them once the lesson is finished, else the farthest reached. */
+  protected readonly revealed = computed(() => {
+    const screens = this.plan().screens;
+    const last = screens.length - 2;
+    if (this.whole()) {
+      return last;
+    }
+    const verdicts = this.run.verdicts();
+    const answered = screens.flatMap((screen, at) => (screen.question && verdicts.has(screen.question.id) ? [at] : []));
+    const seen = this.run.replay() ? [] : [...this.run.seen()];
+    return Math.min(last, this.gate(), Math.max(this.index(), this.reached(), ...answered, ...seen));
+  });
+  /** The last question on the page waits for its answer: going on without it is the quiet button. */
+  protected readonly waiting = computed(() => this.unansweredAt(this.revealed()));
+  private readonly questionsChosen = signal(storedValue('readingQuestions', ['shown', 'hidden'], 'shown') === 'shown');
+  /** The questions leave the page only once the lesson is finished. */
+  protected readonly questionsShown = computed(() => !this.whole() || this.questionsChosen());
+  protected readonly readingParts = computed(() => readingParts(this.plan(), this.revealed(), this.questionsShown()));
+  private readonly injector = inject(Injector);
+  private readingFrame = 0;
 
   private readonly presentation = inject(PresentationService);
   /**
@@ -588,11 +664,7 @@ export class SessionPageComponent {
   /** The ID to give an agent about this step: that of its question, else that of the session. */
   protected readonly stepId = computed(() => this.screen().question?.id ?? this.session());
   /** A question of a lesson still waits for its answer: Check is the strong button, going on without answering a quiet one. */
-  protected readonly unanswered = computed(() => {
-    const screen = this.screen();
-    return !this.timed() && screen.kind === 'question' && !this.run.verdicts().has(screen.question!.id)
-      && (this.run.replay() || !this.answeredBefore(screen));
-  });
+  protected readonly unanswered = computed(() => this.unansweredAt(this.index()));
   protected readonly thirds = Array.from({ length: MAX_STARS }, (_, index) => index);
   /** The steps of each part, as the ribbon under the bar shows them: done, here, or still to come, with the stars of those answered. */
   protected readonly ribbon = computed(() => {
@@ -737,6 +809,13 @@ export class SessionPageComponent {
       this.aside.forget();
       this.stats.studying.set(false);
       cancelAnimationFrame(this.countFrame);
+      cancelAnimationFrame(this.readingFrame);
+    });
+    effect(() => {
+      // Opened, the page starts at the step the learner was on.
+      if (this.reading()) {
+        untracked(() => this.scrollToStep(this.index()));
+      }
     });
     effect(() => {
       const shown = this.screen()?.kind === 'end';
@@ -750,6 +829,7 @@ export class SessionPageComponent {
       untracked(() => {
         this.aside.begin(subject, session);
         this.finishedIn.set(null);
+        this.reached.set(0);
         this.stats.studying.set(true);
         void this.learn.openSession(subject, session).then(
           () => {
@@ -773,7 +853,10 @@ export class SessionPageComponent {
       const index = this.index();
       const session = this.opened();
       if (session) {
-        untracked(() => this.run.see(index));
+        untracked(() => {
+          this.run.see(index);
+          this.reached.update((reached) => Math.max(reached, index));
+        });
         if (!untracked(() => this.run.replay())) {
           storeValue(positionKey(session.subject, session.id), String(index + 1));
         }
@@ -850,12 +933,75 @@ export class SessionPageComponent {
     storeValue('trail', folded ? 'folded' : 'shown');
   }
 
+  protected toggleReading(): void {
+    const reading = !this.readingChosen();
+    this.readingChosen.set(reading);
+    storeValue('sessionView', reading ? 'reading' : 'steps');
+    if (!reading) {
+      scrollTo({ top: 0 });
+    }
+  }
+
+  protected showQuestions(shown: boolean): void {
+    this.questionsChosen.set(shown);
+    storeValue('readingQuestions', shown ? 'shown' : 'hidden');
+  }
+
+  /** As the page scrolls, the step being read becomes the current one: the ribbon, the Aside and the next visit follow. */
+  protected followReading(): void {
+    if (!this.reading() || this.readingFrame !== 0) {
+      return;
+    }
+    this.readingFrame = requestAnimationFrame(() => {
+      this.readingFrame = 0;
+      const steps = Array.from(document.querySelectorAll<HTMLElement>('.reading-step'), (step) =>
+        ({ at: Number(step.dataset['at']), top: step.getBoundingClientRect().top }));
+      const read = Math.min(stepAt(steps, innerHeight * 0.4) ?? steps[0]?.at ?? this.index(), this.gate());
+      if (this.reading() && read !== this.index()) {
+        void this.router.navigate([], { queryParams: { screen: read + 1 }, queryParamsHandling: 'merge', replaceUrl: true });
+      }
+    });
+  }
+
+  /** Brings a step of the reading page under the bar, with the title of its part when it opens one. */
+  private scrollToStep(index: number): void {
+    afterNextRender(() => {
+      const step = document.querySelector<HTMLElement>(`.reading-step[data-at="${index}"]`);
+      const opens = step?.previousElementSibling?.tagName === 'H2';
+      const target = opens ? step?.parentElement : step;
+      if (target) {
+        target.scrollIntoView({ block: 'start' });
+      } else {
+        scrollTo({ top: 0 });
+      }
+    }, { injector: this.injector });
+  }
+
+  private unansweredAt(index: number): boolean {
+    const screen = this.plan().screens[index];
+    return !this.timed() && screen.kind === 'question' && !this.run.verdicts().has(screen.question!.id)
+      && (this.run.replay() || !this.answeredBefore(screen));
+  }
+
   protected goTo(index: number): void {
     if (index > this.gate()) {
       return;
     }
-    void this.router.navigate([], { queryParams: { screen: index + 1 }, queryParamsHandling: 'merge', replaceUrl: true });
-    scrollTo({ top: 0 });
+    const kind = this.plan().screens[index].kind;
+    if (this.reading() && kind !== 'start' && kind !== 'end') {
+      if (kind === 'question' && !this.questionsShown()) {
+        this.showQuestions(true);
+      }
+      this.reached.update((reached) => Math.max(reached, index));
+      void this.router.navigate([], { queryParams: { screen: index + 1 }, queryParamsHandling: 'merge', replaceUrl: true });
+      this.scrollToStep(index);
+      return;
+    }
+    // Back to the top only once there: scrolled before, the page would take its first step for the one being read.
+    cancelAnimationFrame(this.readingFrame);
+    this.readingFrame = 0;
+    void this.router.navigate([], { queryParams: { screen: index + 1 }, queryParamsHandling: 'merge', replaceUrl: true })
+      .then(() => scrollTo({ top: 0 }));
   }
 
   /**
@@ -874,7 +1020,7 @@ export class SessionPageComponent {
       this.moveTo(zone);
       return;
     }
-    if (event.altKey || event.ctrlKey || event.metaKey || typingIn(event.target) || (this.learn.panel() && this.learn.zone() !== 'step')) {
+    if (this.reading() || event.altKey || event.ctrlKey || event.metaKey || typingIn(event.target) || (this.learn.panel() && this.learn.zone() !== 'step')) {
       return;
     }
     if (event.key === 'ArrowRight' && this.index() < this.gate() && !(this.timed() && !this.run.started())) {
@@ -928,6 +1074,7 @@ export class SessionPageComponent {
 
   /** Plays the session again from its first step, as a « Partie + »: every question afresh, for no points. */
   protected replay(): void {
+    this.reached.set(0);
     const opened = this.opened();
     if (opened) {
       this.run.forgetReplay(opened.subject, opened.id);

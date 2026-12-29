@@ -71,6 +71,7 @@ package "learn" {
     +goTo(index)
     +replay()
   }
+  class "reading.ts" as Reading <<a lesson as one page, a step added at a time: readingParts(), stepAt(); ReadingDirective marks it, a step by step inside it is unrolled>>
   class "sessionPlan()" as SessionPlan <<start, explanation, example, question…, end>>
   class "session-outline.ts" as SessionOutline <<sessionOutline(): each part with its steps and minutes, the step to resume at; foundations(): the sessions it builds on, finished or not>>
   class "step-time.ts" as StepTime <<stepMinutes(): the minutes of the blocks of a step added up; shownMinutes(): whole, at least 1>>
@@ -111,7 +112,7 @@ package "learn.blocks" {
   class GraphBlockComponent
   class PlaneBlockComponent <<axes, shapes, lines, arrows, points>>
   class AlgorithmBlockComponent <<numbered lines, keywords, comments>>
-  class WalkthroughBlockComponent <<one stage at a time, Before and After above, a rail of points>>
+  class WalkthroughBlockComponent <<one stage at a time, Before and After above, a rail of points; all of them when a lesson is one page>>
   class "algorithm-lines.ts" as AlgorithmLines <<markKeywords(), splitComment()>>
   class LinkBlockComponent
   class ProjectBlockComponent <<the command to copy, boussole project>>
@@ -199,6 +200,9 @@ SessionSearchComponent --> HeaderTools
 SettingsDrawerComponent --> HeaderTools
 SessionPageComponent *-- SessionRun : provides
 SessionPageComponent ..> SessionPlan : screens
+SessionPageComponent ..> Reading : the lesson as one page
+WalkthroughBlockComponent ..> Reading : all its stages at once
+Reading ..> SessionPlan
 SessionPageComponent ..> StepTime : the time above an explanation
 SessionPageComponent ..> SessionOutline : its first step
 SessionOutline ..> StepTime
