@@ -9948,14 +9948,20 @@ button.shared-formula-step.current {
   cursor: pointer;
 }
 
+/* Two steps stand well apart, with a fine line between them; two parts further still, under a line in the colour of the track. */
 .reading-part {
+  margin-top: 6.5rem;
+}
+
+.reading-questions + .reading-part,
+.screen-reading > h1 + .reading-part {
   margin-top: 2.5rem;
 }
 
 .reading-part > h2 {
   margin: 0 0 1rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--line);
+  padding-top: 2rem;
+  border-top: 3px solid var(--subject);
   font-family: var(--read);
   font-size: 1.6rem;
 }
@@ -9966,7 +9972,9 @@ button.shared-formula-step.current {
 }
 
 .reading-step + .reading-step {
-  margin-top: 1.75rem;
+  margin-top: 3.5rem;
+  padding-top: 3.5rem;
+  border-top: 1px solid var(--line);
 }
 
 .screen-reading .question.corrected .choices li:not(.correct):not(.wrong) {
