@@ -4,6 +4,11 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 also get a code name, minor ones their date; patch releases have neither. Until `1.0.0`, a
 minor release may break things and says so.
 
+## Unreleased
+
+### Fixed
+- **The background of a page:** the soft green light stays at the top of the window. It no longer repeats in bands while a page loads, nor stretches down a long page.
+
 ## 1.1.0 (December 24 2026)
 
 ### Added
