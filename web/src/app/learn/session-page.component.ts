@@ -65,7 +65,6 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
     '(document:keydown)': 'onKey($event)',
     '(document:keyup)': 'onKeyUp($event)',
     '(window:blur)': 'altGraphHeld = false',
-    '(window:scroll)': 'followReading()',
     '(document:focusin)': 'follow($event.target)',
     '(document:pointerdown)': 'follow($event.target)',
     '[class.zone-step]': "learn.panel() !== null && learn.zone() === 'step'",
@@ -582,7 +581,8 @@ export class SessionPageComponent {
   protected readonly questionsShown = computed(() => !this.whole() || this.questionsChosen());
   protected readonly readingParts = computed(() => readingParts(this.plan(), this.revealed(), this.questionsShown()));
   private readonly injector = inject(Injector);
-  private readingFrame = 0;
+  /** Runs out once the page has stopped scrolling. */
+  private readingPause: ReturnType<typeof setTimeout> | undefined;
 
   private readonly presentation = inject(PresentationService);
   /**
@@ -791,6 +791,12 @@ export class SessionPageComponent {
     document.documentElement.classList.add('in-session');
     inject(DestroyRef).onDestroy(() => document.documentElement.classList.remove('in-session'));
     this.learn.knowSubjects();
+    // A plain listener: through the template, each scroll would have Angular check the whole page.
+    const onScroll = () => {
+      clearTimeout(this.readingPause);
+      this.readingPause = setTimeout(() => this.followReading(), 150);
+    };
+    addEventListener('scroll', onScroll, { passive: true });
     effect(() => {
       // The landmarks of the track open beside the steps, on a screen wide enough for both, unless
       // the learner closed them in this track.
@@ -809,7 +815,8 @@ export class SessionPageComponent {
       this.aside.forget();
       this.stats.studying.set(false);
       cancelAnimationFrame(this.countFrame);
-      cancelAnimationFrame(this.readingFrame);
+      clearTimeout(this.readingPause);
+      removeEventListener('scroll', onScroll);
     });
     effect(() => {
       // Opened, the page starts at the step the learner was on.
@@ -947,20 +954,20 @@ export class SessionPageComponent {
     storeValue('readingQuestions', shown ? 'shown' : 'hidden');
   }
 
-  /** As the page scrolls, the step being read becomes the current one: the ribbon, the Aside and the next visit follow. */
-  protected followReading(): void {
-    if (!this.reading() || this.readingFrame !== 0) {
+  /**
+   * Once the page stops scrolling, the step being read becomes the current one: the ribbon, the
+   * Aside and the next visit follow. Never while it moves, which would hold the scroll back.
+   */
+  private followReading(): void {
+    if (!this.reading()) {
       return;
     }
-    this.readingFrame = requestAnimationFrame(() => {
-      this.readingFrame = 0;
-      const steps = Array.from(document.querySelectorAll<HTMLElement>('.reading-step'), (step) =>
-        ({ at: Number(step.dataset['at']), top: step.getBoundingClientRect().top }));
-      const read = Math.min(stepAt(steps, innerHeight * 0.4) ?? steps[0]?.at ?? this.index(), this.gate());
-      if (this.reading() && read !== this.index()) {
-        void this.router.navigate([], { queryParams: { screen: read + 1 }, queryParamsHandling: 'merge', replaceUrl: true });
-      }
-    });
+    const steps = Array.from(document.querySelectorAll<HTMLElement>('.reading-step'), (step) =>
+      ({ at: Number(step.dataset['at']), top: step.getBoundingClientRect().top }));
+    const read = Math.min(stepAt(steps, innerHeight * 0.4) ?? steps[0]?.at ?? this.index(), this.gate());
+    if (read !== this.index()) {
+      void this.router.navigate([], { queryParams: { screen: read + 1 }, queryParamsHandling: 'merge', replaceUrl: true });
+    }
   }
 
   /** Brings a step of the reading page under the bar, with the title of its part when it opens one. */
@@ -998,8 +1005,7 @@ export class SessionPageComponent {
       return;
     }
     // Back to the top only once there: scrolled before, the page would take its first step for the one being read.
-    cancelAnimationFrame(this.readingFrame);
-    this.readingFrame = 0;
+    clearTimeout(this.readingPause);
     void this.router.navigate([], { queryParams: { screen: index + 1 }, queryParamsHandling: 'merge', replaceUrl: true })
       .then(() => scrollTo({ top: 0 }));
   }

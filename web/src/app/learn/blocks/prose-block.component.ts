@@ -27,12 +27,6 @@ import { FillGaps } from '../question/fill-gaps';
   host: {
     class: 'prose',
     '(click)': 'onClick($event)',
-    '(mouseover)': 'showTip($event)',
-    '(focusin)': 'showTip($event)',
-    '(mouseout)': 'hideTip($event)',
-    '(focusout)': 'hideTip($event)',
-    '(window:scroll)': 'replaceTip()',
-    '(window:resize)': 'replaceTip()',
   },
   template: '',
 })
@@ -55,7 +49,22 @@ export class ProseBlockComponent {
   private tips = new Map<HTMLElement, HTMLElement>();
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.removeTips());
+    // Plain listeners: through the template, each move of the mouse and each scroll would have Angular
+    // check the whole page again, once per text on it.
+    for (const type of ['mouseover', 'focusin'] as const) {
+      this.host.addEventListener(type, (event) => this.showTip(event));
+    }
+    for (const type of ['mouseout', 'focusout'] as const) {
+      this.host.addEventListener(type, (event) => this.hideTip(event));
+    }
+    const follow = () => this.replaceTip();
+    addEventListener('scroll', follow, { passive: true });
+    addEventListener('resize', follow);
+    inject(DestroyRef).onDestroy(() => {
+      removeEventListener('scroll', follow);
+      removeEventListener('resize', follow);
+      this.removeTips();
+    });
     effect(() => {
       this.landmarks.pinned();
       untracked(() => this.markPinned());
@@ -173,7 +182,7 @@ export class ProseBlockComponent {
     });
   }
 
-  protected showTip(event: Event): void {
+  private showTip(event: Event): void {
     const term = (event.target as HTMLElement).closest<HTMLElement>('.term');
     if (term && term !== this.shownTerm) {
       if (this.shownTerm) {
@@ -186,7 +195,7 @@ export class ProseBlockComponent {
     }
   }
 
-  protected hideTip(event: FocusEvent | MouseEvent): void {
+  private hideTip(event: FocusEvent | MouseEvent): void {
     const term = (event.target as HTMLElement).closest<HTMLElement>('.term');
     if (term && term === this.shownTerm && !term.contains(event.relatedTarget as Node | null)) {
       this.tips.get(term)?.classList.remove('shown');
@@ -195,7 +204,7 @@ export class ProseBlockComponent {
   }
 
   /** Under the term, or above it near the bottom of the window, never past its sides. */
-  protected replaceTip(): void {
+  private replaceTip(): void {
     const tip = this.shownTerm ? this.tips.get(this.shownTerm) : undefined;
     if (!this.shownTerm || !tip) {
       return;

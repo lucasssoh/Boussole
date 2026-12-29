@@ -5479,6 +5479,10 @@ input:disabled {
   pointer-events: none;
 }
 
+.key-hints.moving {
+  visibility: hidden;
+}
+
 .key-hint {
   position: fixed;
   min-width: 18px;
@@ -9724,6 +9728,22 @@ button.shared-formula-step.current {
 :root.in-session {
   --stage: none;
   --glow: none;
+}
+
+/* The ground is plain, so nothing has to be held to the window or blurred: both would be drawn again at each frame of a scroll. */
+:root.in-session body,
+:root.in-session .session {
+  background-attachment: scroll;
+}
+
+:root.in-session .player::before,
+:root.in-session .screen-nav::before {
+  background-attachment: scroll;
+}
+
+:root.in-session .screen-bar {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .player > .screen-bar .documents-toggle:not(.active),

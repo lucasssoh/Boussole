@@ -50,6 +50,7 @@ export class KeyHintsComponent {
   private readonly visible = computed(() => this.wanted() && (this.setting.choice() === 'shown' || this.once() || this.keyboard()));
   protected readonly shownHints = computed(() => (this.visible() ? this.hints() : []));
   private frame = 0;
+  private moving = false;
   /** The step by step whose controls have keys, when the step has several. */
   private focused: HTMLElement | null = null;
 
@@ -58,6 +59,19 @@ export class KeyHintsComponent {
     const onKey = (event: KeyboardEvent) => this.onKey(event);
     const onPointer = () => this.keyboard.set(false);
     const later = () => this.later();
+    // The keys step aside while the page scrolls, and come back once it rests: placing them all
+    // again at each frame would make a long page jerk.
+    let pause: ReturnType<typeof setTimeout> | undefined;
+    const onScroll = () => {
+      this.moving = true;
+      host.classList.add('moving');
+      clearTimeout(pause);
+      pause = setTimeout(() => {
+        this.moving = false;
+        this.place();
+        host.classList.remove('moving');
+      }, 120);
+    };
     const onFocus = () => {
       this.typing.set(typingIn(document.activeElement));
       if (this.typing()) {
@@ -74,7 +88,7 @@ export class KeyHintsComponent {
     watcher.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true });
     addEventListener('keydown', onKey, true);
     addEventListener('pointerdown', onPointer, true);
-    addEventListener('scroll', later, { capture: true, passive: true });
+    addEventListener('scroll', onScroll, { capture: true, passive: true });
     addEventListener('resize', later);
     document.addEventListener('focusin', onFocus);
     document.addEventListener('focusout', onFocus);
@@ -92,7 +106,8 @@ export class KeyHintsComponent {
       cancelAnimationFrame(this.frame);
       removeEventListener('keydown', onKey, true);
       removeEventListener('pointerdown', onPointer, true);
-      removeEventListener('scroll', later, { capture: true });
+      removeEventListener('scroll', onScroll, { capture: true });
+      clearTimeout(pause);
       removeEventListener('resize', later);
       document.removeEventListener('focusin', onFocus);
       document.removeEventListener('focusout', onFocus);
@@ -103,7 +118,7 @@ export class KeyHintsComponent {
 
   /** Places the labels again at the next frame, once for many changes. */
   private later(): void {
-    if (this.frame === 0) {
+    if (this.frame === 0 && !this.moving) {
       this.frame = requestAnimationFrame(() => {
         this.frame = 0;
         this.place();
