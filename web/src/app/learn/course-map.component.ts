@@ -71,8 +71,8 @@ const COMPACT_THROUGH_ROOM = 10;
 /** The room a block wants on its floor: past what the width holds, blocks go to the floor below. */
 const ROOM = 215;
 const COMPACT_ROOM = 150;
-const ZOOM_MS = 380;
-const LEAVE_MS = 240;
+const ZOOM_MS = 200;
+const LEAVE_MS = 140;
 
 /**
  * The map of a track: its chapters as blocks linked by what comes before what, a chapter waiting

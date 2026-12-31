@@ -4,6 +4,11 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 also get a code name, minor ones their date; patch releases have neither. Until `1.0.0`, a
 minor release may break things and says so.
 
+## Unreleased
+
+### Changed
+- **Boussole answers faster:** *Next*, *Check* and *Resume* no longer make you wait for the end of an animation. The steps, the stars and the correction arrive with the same movements, in a third of the time, and the page glides to the correction at once. The map of a track and the settings open faster too, and an answer is corrected without going through the whole track again.
+
 ## 1.2.0 (December 29 2026)
 
 ### Added

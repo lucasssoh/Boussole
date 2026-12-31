@@ -15,6 +15,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { IconComponent } from '../shared/icon.component';
+import { glideTo } from '../shared/glide';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BlockView, Session, Verdict } from '../core/api';
 import { RichTextComponent } from '../shared/rich-text.component';
@@ -173,7 +174,7 @@ const FIRST_NODE = 52;
           </span>
           @if (node.stars; as stars) {
             <span class="path-stars" [class.arriving]="node.arriving">
-              <app-stars [count]="stars.count" [tone]="stars.tone" [play]="node.arriving" [delay]="node.arriving ? 0.3 : 0" [earned]="stars.earned" decorative />
+              <app-stars [count]="stars.count" [tone]="stars.tone" [play]="node.arriving" [earned]="stars.earned" decorative />
             </span>
           }
           <span class="path-label">{{ node.label }}</span>
@@ -286,7 +287,7 @@ export class SessionPathComponent {
     effect(() => {
       this.current();
       const top = this.target();
-      untracked(() => this.viewport().nativeElement.scrollTo({ top, behavior: 'smooth' }));
+      untracked(() => glideTo(this.viewport().nativeElement, top));
     });
   }
 

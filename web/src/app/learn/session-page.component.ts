@@ -341,7 +341,7 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
                 <section class="bilan-stars" [attr.aria-label]="'session.starsTitle' | transloco">
                   @if (starred.possible > 0) {
                     <div class="bilan-stars-total">
-                      <app-stars [count]="starred.average" [play]="true" [delay]="0.15" [earned]="starred.earned" decorative />
+                      <app-stars [count]="starred.average" [play]="true" [earned]="starred.earned" decorative />
                       <strong>{{ shownStars() }} / {{ starred.possible }}</strong>
                       <span>{{ 'session.starsTotal' | transloco }}</span>
                     </div>
@@ -352,7 +352,7 @@ import { SelectionPillsDirective } from '../shared/selection-pills.directive';
                         <span class="bilan-stars-part"><app-rich-text [text]="part.title" /></span>
                         <span class="bilan-stars-questions">
                           @for (question of part.questions; track question.id) {
-                            <app-stars [count]="question.count" [tone]="question.tone" [play]="true" [delay]="0.3 + $index * 0.2" [earned]="question.earned" />
+                            <app-stars [count]="question.count" [tone]="question.tone" [play]="true" [delay]="0.1 + $index * 0.05" [earned]="question.earned" />
                           }
                         </span>
                         <span class="bilan-stars-count">{{ part.possible > 0 ? part.stars + ' / ' + part.possible : '' }}</span>
@@ -1116,7 +1116,7 @@ export class SessionPageComponent {
     }
     const start = performance.now();
     const step = (now: number) => {
-      const progress = Math.min(1, (now - start) / 900);
+      const progress = Math.min(1, (now - start) / 600);
       this.shownStars.set(Math.round(target * (1 - (1 - progress) ** 3)));
       if (progress < 1) {
         this.countFrame = requestAnimationFrame(step);

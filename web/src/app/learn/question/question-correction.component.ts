@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, forwardRef, inject, input } from '@angular/core';
 import { LanguageService } from '../../core/language.service';
+import { glideIntoView } from '../../shared/glide';
 import { formatPoints } from '../../shared/ranks';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { BlockListComponent } from '../blocks/block-list.component';
@@ -73,10 +74,7 @@ export class QuestionCorrectionComponent {
       requestAnimationFrame(() => {
         const bounds = this.host.getBoundingClientRect();
         if (bounds.top < 0 || bounds.bottom > window.innerHeight) {
-          this.host.scrollIntoView({
-            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-            block: bounds.height > window.innerHeight ? 'start' : 'nearest',
-          });
+          glideIntoView(this.host, bounds.height > window.innerHeight ? 'start' : 'nearest');
         }
         state.clearCorrectionFocus();
       });

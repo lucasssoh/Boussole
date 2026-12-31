@@ -2635,7 +2635,7 @@ a:focus-visible {
   height: 5px;
   border-radius: 3px;
   background: var(--line);
-  transition: background 0.3s, height 0.2s;
+  transition: background 0.12s, height 0.12s;
 }
 
 .screen-ribbon i.done {
@@ -3057,30 +3057,30 @@ a:focus-visible {
 }
 
 .stars.play .star.on {
-  animation: star-pop 0.42s var(--spring) both;
-  animation-delay: calc(var(--delay, 0s) + 0.15s + var(--i) * 0.14s);
+  animation: star-pop 0.24s var(--spring) both;
+  animation-delay: calc(var(--delay, 0s) + var(--i) * 0.05s);
 }
 
 .stars.play .star.off {
-  animation: star-settle 0.26s ease-out both;
-  animation-delay: calc(var(--delay, 0s) + 0.15s + var(--i) * 0.14s);
+  animation: star-settle 0.16s ease-out both;
+  animation-delay: calc(var(--delay, 0s) + var(--i) * 0.05s);
 }
 
 .stars.play .star.on .star-glint {
-  animation: star-glint 0.5s ease-out both;
-  animation-delay: calc(var(--delay, 0s) + 0.45s + var(--i) * 0.14s);
+  animation: star-glint 0.24s ease-out both;
+  animation-delay: calc(var(--delay, 0s) + 0.1s + var(--i) * 0.05s);
 }
 
 .stars.full.play .star-rays {
-  animation: star-burst 0.55s ease-out both;
-  animation-delay: calc(var(--delay, 0s) + 0.78s);
+  animation: star-burst 0.3s ease-out both;
+  animation-delay: calc(var(--delay, 0s) + 0.18s);
 }
 
 .stars.blue.play .star.on {
   animation-name: star-rise;
-  animation-duration: 0.5s;
+  animation-duration: 0.24s;
   animation-timing-function: ease-out;
-  animation-delay: calc(var(--delay, 0s) + 0.15s + var(--i) * 0.16s);
+  animation-delay: calc(var(--delay, 0s) + var(--i) * 0.05s);
 }
 
 .stars.outline.play .star {
@@ -3089,8 +3089,8 @@ a:focus-visible {
 
 .stars.outline.play .star-trace {
   stroke-dasharray: 1;
-  animation: star-draw 0.6s ease-in-out both;
-  animation-delay: calc(var(--delay, 0s) + 0.15s + var(--i) * 0.2s);
+  animation: star-draw 0.24s ease-in-out both;
+  animation-delay: calc(var(--delay, 0s) + var(--i) * 0.05s);
 }
 
 @keyframes star-pop {
@@ -3147,7 +3147,7 @@ a:focus-visible {
 }
 
 .path-stars.arriving {
-  animation: plate-up 0.35s var(--spring) both;
+  animation: plate-up 0.2s var(--spring) both;
 }
 
 @keyframes plate-up {
@@ -5037,14 +5037,14 @@ mark.mark-focus {
 .choices li.correct {
   border-color: var(--correct-strong);
   background: var(--correct-bg);
-  animation: pop 0.3s ease-out;
+  animation: pop 0.2s ease-out;
 }
 
 /* A wrong pick says so by its edge only: the eye goes to the right choice, in green, and to why. */
 .choices li.wrong {
   border-color: var(--wrong-strong);
   background: var(--surface);
-  animation: shake 0.35s ease-in-out;
+  animation: shake 0.24s ease-in-out;
 }
 
 .question.corrected .choices li:not(.correct):not(.wrong) {
@@ -5344,7 +5344,7 @@ input:disabled {
   padding: 1.1rem 1.4rem;
   border-radius: 20px;
   background: var(--surface-2);
-  animation: bubble 0.45s var(--spring) backwards;
+  animation: bubble var(--bubble-time) var(--spring) backwards;
 }
 
 .correction > *,
@@ -5560,7 +5560,7 @@ input:disabled {
   background: var(--surface);
   box-shadow: 0 12px 28px rgb(0 0 0 / 0.16);
   transform-origin: top right;
-  animation: pull-down 0.3s var(--spring);
+  animation: pull-down 0.2s var(--spring);
 }
 
 .search-field {
@@ -5738,7 +5738,7 @@ app-settings-drawer {
   background: var(--surface);
   box-shadow: 0 12px 28px rgb(0 0 0 / 0.16);
   transform-origin: top right;
-  animation: pull-down 0.3s var(--spring);
+  animation: pull-down 0.2s var(--spring);
 }
 
 .settings-drawer::before {
@@ -5756,8 +5756,8 @@ app-settings-drawer {
 }
 
 .settings-drawer .pop {
-  animation: bubble 0.4s var(--spring) backwards;
-  animation-delay: calc(80ms + var(--i, 0) * 40ms);
+  animation: bubble var(--bubble-time) var(--spring) backwards;
+  animation-delay: calc(40ms + var(--i, 0) * var(--bubble-step));
 }
 
 /*
@@ -5765,13 +5765,13 @@ app-settings-drawer {
  * its own animation, the longest, ends (animate.leave).
  */
 .settings-drawer.leaving {
-  animation: pull-up 0.18s ease-in forwards;
-  animation-delay: 300ms;
+  animation: pull-up 0.14s ease-in forwards;
+  animation-delay: 60ms;
 }
 
 .settings-drawer.leaving .pop {
-  animation: bubble-out 0.16s ease-in forwards;
-  animation-delay: calc(var(--o, 0) * 30ms);
+  animation: bubble-out 0.1s ease-in forwards;
+  animation-delay: calc(var(--o, 0) * 8ms);
 }
 
 .drawer-head {
@@ -5849,19 +5849,20 @@ app-settings-drawer {
 
 :root {
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --bubble-step: 65ms;
+  --bubble-time: 0.2s;
+  --bubble-step: 15ms;
 }
 
 @keyframes bubble {
   from {
     opacity: 0;
-    scale: 0.82;
-    translate: 0 12px;
+    scale: 0.92;
+    translate: 0 8px;
   }
 
   60% {
     opacity: 1;
-    scale: 1.035;
+    scale: 1.015;
     translate: 0 -2px;
   }
 
@@ -5886,7 +5887,7 @@ app-settings-drawer {
     .specialty,
     .medal
   ) {
-  animation: bubble 0.45s var(--spring) backwards;
+  animation: bubble var(--bubble-time) var(--spring) backwards;
   animation-delay: calc(min(var(--i, 0), 14) * var(--bubble-step));
 }
 
@@ -5916,8 +5917,8 @@ app-settings-drawer {
 /* The path pops in once, node after node, when the session opens. */
 .path-node,
 .path-sign {
-  animation: bubble 0.45s var(--spring) backwards;
-  animation-delay: calc(min(var(--i, 0), 24) * 35ms);
+  animation: bubble var(--bubble-time) var(--spring) backwards;
+  animation-delay: calc(min(var(--i, 0), 24) * 4ms);
 }
 
 /* Icons: inline, in the colour of the text, sitting on its baseline. */
@@ -6134,7 +6135,7 @@ app-settings-drawer {
   border: 3px solid var(--partly-strong);
   border-radius: 14px;
   background: var(--partly-bg);
-  animation: bubble 0.3s ease-out both;
+  animation: bubble var(--bubble-time) ease-out both;
 }
 
 .confirm-text {
@@ -7258,11 +7259,11 @@ details.written-by p {
 
 /* A click on a chapter: the map grows from it and fades, its sessions come in. */
 .map-canvas.zooming {
-  animation: map-zoom 0.38s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+  animation: map-zoom 0.2s cubic-bezier(0.6, 0, 0.3, 1) forwards;
 }
 
 .map-canvas.leaving {
-  animation: map-leave 0.24s ease-in forwards;
+  animation: map-leave 0.14s ease-in forwards;
 }
 
 @keyframes map-leave {
@@ -7291,8 +7292,8 @@ details.written-by p {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-dasharray: 1;
-  animation: map-draw 0.35s ease-out backwards;
-  animation-delay: calc(var(--i, 0) * 140ms - 90ms);
+  animation: map-draw 0.2s ease-out backwards;
+  animation-delay: calc(min(var(--i, 0), 8) * 15ms);
 }
 
 .map-links path.lit {
@@ -7353,8 +7354,8 @@ details.written-by p {
   text-align: left;
   text-decoration: none;
   cursor: pointer;
-  animation: bubble 0.45s var(--spring) backwards;
-  animation-delay: calc(var(--i, 0) * 140ms);
+  animation: bubble var(--bubble-time) var(--spring) backwards;
+  animation-delay: calc(min(var(--i, 0), 8) * 15ms);
   transition: opacity 0.15s, border-color 0.15s;
 }
 
@@ -7646,7 +7647,7 @@ span.map-node.unwritten {
 /* From one page to another: a short cross-fade rather than a cut. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.18s;
+  animation-duration: 0.12s;
   animation-timing-function: ease-out;
 }
 

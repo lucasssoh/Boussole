@@ -452,6 +452,12 @@ web/src/app/
   `bubble` keyframes, a rank `--i` per element). They animate `scale`, `translate` and
   `opacity`, never `transform`, so that centring and pressing are left alone; nothing moves when
   the system asks for reduced motion.
+- **Motion never makes the learner wait**: after *Next* or *Resume*, everything is still in
+  about 300 ms, and after *Check* the correction reads as soon and the last star lands within half a
+  second. `--bubble-time` and `--bubble-step` set the pace of the bubbles,
+  the stars follow it, and a scroll Boussole decides goes through `glideTo()` or
+  `glideIntoView()` (`shared/glide.ts`, 200 ms, stopped by the wheel, a finger or a key), never
+  through the smooth scroll of the browser. Only a new division takes its time.
 - **Icons** are SVG paths of `shared/icon.component.ts` (`<app-icon name="…">`, or `iconSvg()` in
   markup built outside templates). No emoji or pictographic character anywhere in the code.
 - **Two themes** from CSS variables: *Brume*, a soft light ground for reading, and *Nuit*, very dark (near black, soft grey text, dimmed colours) for reading at night. `ThemeService` follows the system unless the learner chose (*System*, *Day*, *Night* in the settings) and sets `data-theme` on the root; `index.html` sets it before the app starts, so a night page never flashes white. The night of the places of the game (the high tiers, the achievements, a new division) is the same in both.

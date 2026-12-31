@@ -4,6 +4,7 @@ import io.github.lucasssoh.boussole.core.learn.CourseQuestions;
 import io.github.lucasssoh.boussole.format.model.Course;
 import io.github.lucasssoh.boussole.format.model.CourseSession;
 import io.github.lucasssoh.boussole.format.model.TrackLevel;
+import io.github.lucasssoh.boussole.format.model.block.Block;
 import io.github.lucasssoh.boussole.format.model.block.ExerciseRefBlock;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -58,13 +59,14 @@ public final class TrackScores {
                 firstHere.putIfAbsent(attempt.session().get() + "/" + attempt.exercise(), attempt.points());
             }
         }
+        Map<String, Block> questions = CourseQuestions.byId(course);
         List<Occasion> occasions = new ArrayList<>();
         for (CourseSession session : course.sessions()) {
             String id = session.entry().id();
             Map<String, Double> here = new LinkedHashMap<>();
             session.session().blocks().forEach(block -> {
                 if (block instanceof ExerciseRefBlock ref) {
-                    CourseQuestions.find(course, ref.id())
+                    Optional.ofNullable(questions.get(ref.id()))
                             .ifPresent(question -> here.putIfAbsent(ref.id(), PointRules.AGAIN * QuestionScore.possible(question)));
                 } else {
                     CourseQuestions.id(block).ifPresent(question -> here.put(question, QuestionScore.possible(block)));
