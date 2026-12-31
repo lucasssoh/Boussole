@@ -141,7 +141,8 @@ pour lister ces commandes.
 **« Comment on est passé de ce tableau à celui-là ? »** Quand une explication va d'un état à un
 autre, un cadre **Pas à pas** montre chaque état l'un après l'autre, avec le geste qui y mène :
 **Après** avance, **Avant** revient pour comparer, et les numéros du haut mènent droit à un
-geste. Les couleurs disent ce qui change : le pivot :mark[encadré]{as=pivot}, ce qui sort
+geste. Dans une leçon en page continue, tous les états s'affichent, l'un sous l'autre ; s'ils remplissent
+le même tableau, il reste à côté du texte et suit l'étape que tu lis. Les couleurs disent ce qui change : le pivot :mark[encadré]{as=pivot}, ce qui sort
 :mark[barré en rouge]{as=out}, ce qui entre :mark[en vert]{as=in}, où regarder :mark[en bleu]{as=focus}.
 
 **« Ça se fait dans mon éditeur ? »** Quand un exercice part de fichiers (un modèle, un programme,

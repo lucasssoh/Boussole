@@ -10073,6 +10073,93 @@ button.shared-formula-step.current {
   padding-inline: 0;
 }
 
+/*
+ * The stages fill the same table: it stays beside the text and shows the state of the stage being
+ * read. The two together may go past the width of the page: the component only does it where there is room.
+ */
+.walkthrough-fixed {
+  display: grid;
+  grid-template-columns: min(100%, 36rem) max-content;
+  column-gap: 2rem;
+  align-items: start;
+}
+
+.walkthrough-fixed .walkthrough-stack > li + li {
+  margin-top: 2.5rem;
+}
+
+.walkthrough-fixed .walkthrough-stack > li:not(.current) .walkthrough-number {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.walkthrough-figure {
+  position: sticky;
+  top: calc(var(--below-bars) + 2rem);
+  display: grid;
+  width: max-content;
+  /* Room for the name of the stage over a small table. */
+  min-width: 15rem;
+  box-sizing: border-box;
+  padding: 0.8rem 0.9rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  /* A ground of its own: beside a correction, it goes past the edge of its colour. */
+  background: var(--surface);
+}
+
+.walkthrough-figure .table-frame {
+  margin-block: 0;
+}
+
+/* « 4–5 » stays whole. */
+.walkthrough-figure th {
+  white-space: nowrap;
+}
+
+.session .walkthrough-figure .table-frame :is(th, td) {
+  padding-inline: 0.4rem;
+}
+
+/* The pin of the table stands on the line of its name, never over a column. */
+.screen .walkthrough-figure .pinnable-piece:has(> .pin-button):has(table) {
+  position: relative;
+  padding: 0;
+}
+
+.screen .walkthrough-figure .pinnable-piece > .pin-button {
+  inset: -2.35rem -0.4rem auto auto;
+}
+
+.walkthrough-state {
+  grid-area: 1 / 1;
+  min-width: 0;
+  visibility: hidden;
+}
+
+.walkthrough-state.shown {
+  visibility: visible;
+}
+
+.walkthrough-state-name {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  /* The title never widens the table: it wraps in the width the table takes. */
+  width: 0;
+  min-width: 100%;
+  margin: 0 0 0.7rem;
+  padding-right: 2rem;
+  box-sizing: border-box;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.walkthrough-state-name .walkthrough-number {
+  flex: none;
+}
+
 .reading-end {
   display: flex;
   align-items: center;

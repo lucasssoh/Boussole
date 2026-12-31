@@ -414,6 +414,11 @@ colonne de $y$ »), never a jump of two moves at once. A walkthrough may sit in 
 the `solution` of an exercise or an MCQ: the correction then unrolls the resolution one move at a
 time (a proof line by line, an algorithm run to its end).
 
+When the stages fill the **same table** (the same header, one table per stage, from the first stage
+on), a lesson on one page keeps it beside the text and shows the state of the stage being read: keep
+the header word for word from one stage to the next. A stage without a table leaves the state before
+it in place.
+
 #### The `project` directive
 
 For work done away from Boussole, in the learner's own editor: an OPL model and its data, a

@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, ElementRef, TemplateRef, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, TemplateRef, afterRenderEffect, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { BlockView, WalkthroughBlockView } from '../../core/api';
 import { PresentationService } from '../../core/presentation.service';
-import { ReadingDirective } from '../reading';
+import { ReadingDirective, stepAt } from '../reading';
+import { fixedTable, stateAt, tableFits } from './fixed-table';
 import { markChanges } from './stage-changes';
 import { IconComponent } from '../../shared/icon.component';
 import { RichTextComponent } from '../../shared/rich-text.component';
@@ -17,7 +18,8 @@ import { RichTextComponent } from '../../shared/rich-text.component';
  * the drawing, then reads the move. Its tables come last, below the sentences: the learner reads
  * the move, then checks it in the cells, where Boussole lights what changed since the stage
  * before. Side by side, in the settings, the stages scroll sideways in a band, an arrow from each
- * to the next. On the reading page, every stage shows, one under the other.
+ * to the next. On the reading page, every stage shows, one under the other; when they all fill the
+ * same table and there is room, the table stays beside them and changes with the stage being read.
  */
 @Component({
   selector: 'app-walkthrough-block',
@@ -32,7 +34,34 @@ import { RichTextComponent } from '../../shared/rich-text.component';
           <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: shownStages()[at] }" />
         </div>
       </ng-template>
-      @if (stacked) {
+      @if (fixedTable(); as fixed) {
+        <div [class.walkthrough-fixed]="fits()" #fixedStages>
+          <ol class="walkthrough-stack">
+            @for (stage of walkthrough().stages; track $index) {
+              <li [class.current]="$index === reading()">
+                <div class="walkthrough-stage" [attr.data-at]="$index">
+                  <h5 class="walkthrough-title"><span class="walkthrough-number">{{ $index + 1 }}</span> <app-rich-text [text]="stageTitle(stage.title, $index + 1)" /></h5>
+                  <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: fixed.texts[$index] }" />
+                  @if (!fits() && fixed.tables[$index]; as table) {
+                    <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: table }" />
+                  }
+                </div>
+              </li>
+            }
+          </ol>
+          @if (fits()) {
+          <!-- Every state is drawn once, in the same place, the one of the stage being read in view: nothing is drawn while the page scrolls. -->
+          <div class="walkthrough-figure" #figure [style.max-width.px]="room()">
+            @for (state of fixed.states; track $index) {
+              <div class="walkthrough-state" [class.shown]="$index === shownState()">
+                <p class="walkthrough-state-name"><span class="walkthrough-number">{{ state.stage + 1 }}</span> <app-rich-text [text]="stageTitle(walkthrough().stages[state.stage].title, state.stage + 1)" /></p>
+                <ng-container *ngTemplateOutlet="blocks(); context: { $implicit: [state.block] }" />
+              </div>
+            }
+          </div>
+          }
+        </div>
+      } @else if (stacked) {
         <ol class="walkthrough-stack">
           @for (stage of walkthrough().stages; track $index) {
             <li><ng-container *ngTemplateOutlet="stageCard; context: { $implicit: $index }" /></li>
@@ -131,6 +160,73 @@ export class WalkthroughBlockComponent {
     const stages = this.walkthrough().stages.map((stage) => stageOrder(stage.blocks));
     return stages.map((blocks, index) => (index === 0 ? blocks : markChanges(stages[index - 1], blocks)));
   });
+  /** The table the stages fill, to keep beside them; none when each stage has its own figure. */
+  protected readonly fixedTable = computed(() => (this.stacked ? fixedTable(this.shownStages()) : null));
+  /** Whether the table has room beside the text: tried first, given up when it does not fit. */
+  protected readonly fits = signal(true);
+  /** The room left beside the text: the table takes its natural width, never more than that. */
+  protected readonly room = signal<number | null>(null);
+  /** The stage being read, the last one to pass the middle of the window. */
+  protected readonly reading = signal(0);
+  protected readonly shownState = computed(() => stateAt(this.fixedTable()?.states ?? [], this.reading()));
+  private readonly host: HTMLElement = inject(ElementRef).nativeElement;
+  private readonly fixedRef = viewChild<ElementRef<HTMLElement>>('fixedStages');
+  private readonly figureRef = viewChild<ElementRef<HTMLElement>>('figure');
+  /** What the table asks for, kept to try again when the page widens. */
+  private asked = { narrowest: 0, natural: 0, height: 0 };
+
+  private readonly placeFigure = afterRenderEffect((onCleanup) => {
+    const session = this.host.closest<HTMLElement>('.session');
+    if (!this.fixedTable() || !session || typeof ResizeObserver === 'undefined') {
+      return;
+    }
+    const figure = this.figureRef()?.nativeElement;
+    const place = () => {
+      const list = this.fixedRef()?.nativeElement.querySelector<HTMLElement>(':scope > .walkthrough-stack');
+      if (figure && list) {
+        this.asked = askedBy(figure);
+        this.textRight = list.getBoundingClientRect().right - this.host.getBoundingClientRect().left;
+      }
+      const right = session.getBoundingClientRect().right - parseFloat(getComputedStyle(session).paddingRight);
+      const room = right - this.host.getBoundingClientRect().left - this.textRight - FIGURE_GAP;
+      this.fits.set(this.asked.height <= innerHeight * 0.7 && tableFits(this.asked.narrowest, this.asked.natural, room));
+      this.room.set(Math.floor(room));
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(session);
+    // The table widens once the letters of its formulas are there.
+    if (figure) {
+      observer.observe(figure);
+    }
+    onCleanup(() => observer.disconnect());
+  });
+  /** Where the text ends, from the left of the step by step, when the table is beside it. */
+  private textRight = 0;
+
+  private readonly followStages = effect((onCleanup) => {
+    const fixed = this.fixedRef()?.nativeElement;
+    if (!fixed) {
+      return;
+    }
+    let frame = 0;
+    const follow = () => {
+      const stages = Array.from(fixed.querySelectorAll<HTMLElement>('.walkthrough-stage'), (stage) =>
+        ({ at: Number(stage.dataset['at']), top: stage.getBoundingClientRect().top }));
+      this.reading.set(stepAt(stages, innerHeight * 0.45) ?? 0);
+    };
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(follow);
+    };
+    follow();
+    addEventListener('scroll', onScroll, { passive: true });
+    onCleanup(() => {
+      cancelAnimationFrame(frame);
+      removeEventListener('scroll', onScroll);
+    });
+  });
+
   /** The stages of the band in view, in order: the browser says which, as the band scrolls. */
   protected readonly inView = signal<number[]>([0]);
   protected readonly first = computed(() => this.inView()[0] ?? 0);
@@ -209,6 +305,29 @@ export class WalkthroughBlockComponent {
   protected move(by: number): void {
     this.current.update((index) => Math.max(0, Math.min(this.walkthrough().stages.length - 1, index + by)));
   }
+}
+
+/** The space between the text and the table beside it, as in the styles (2rem). */
+const FIGURE_GAP = 32;
+
+/**
+ * The narrowest and the natural width of what stands beside the text, and its height. The tables are
+ * asked, squeezed then free: capped at the width of their box, they would never widen it.
+ */
+function askedBy(figure: HTMLElement): { narrowest: number; natural: number; height: number } {
+  const tables = Array.from(figure.querySelectorAll('table'));
+  const { width: kept, maxWidth: limit } = figure.style;
+  figure.style.maxWidth = 'none';
+  const widest = (width: string) => {
+    figure.style.width = width;
+    return Math.max(...tables.map((table) => table.getBoundingClientRect().width));
+  };
+  const natural = widest('200rem');
+  const around = figure.getBoundingClientRect().width - (figure.querySelector('.walkthrough-state')?.getBoundingClientRect().width ?? 0);
+  const narrowest = widest('0');
+  figure.style.width = kept;
+  figure.style.maxWidth = limit;
+  return { narrowest: Math.ceil(narrowest + around), natural: Math.ceil(natural + around), height: figure.offsetHeight };
 }
 
 const CIRCLED = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';

@@ -135,7 +135,8 @@ start a new conversation, **/resume** to pick up an earlier one, **/help** to li
 **"How did we get from this table to that one?"** When an explanation goes from one state to
 another, a **Step by step** frame shows each state one after the other, with the move that leads
 to it: **After** goes forward, **Before** goes back to compare, and the numbers at the top go
-straight to a move. The colours say what changes: the pivot :mark[framed]{as=pivot}, what leaves
+straight to a move. In a lesson on one page, every state shows, one under the other; when they all
+fill the same table, it stays beside the text and follows the stage you read. The colours say what changes: the pivot :mark[framed]{as=pivot}, what leaves
 :mark[struck in red]{as=out}, what enters :mark[in green]{as=in}, where to look :mark[in blue]{as=focus}.
 
 **"Is this done in my editor?"** When an exercise starts from files (a model, a program, the data

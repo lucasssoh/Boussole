@@ -112,7 +112,8 @@ package "learn.blocks" {
   class GraphBlockComponent
   class PlaneBlockComponent <<axes, shapes, lines, arrows, points>>
   class AlgorithmBlockComponent <<numbered lines, keywords, comments>>
-  class WalkthroughBlockComponent <<one stage at a time, Before and After above, a rail of points; all of them when a lesson is one page>>
+  class WalkthroughBlockComponent <<one stage at a time, Before and After above, a rail of points; all of them when a lesson is one page, the table they share beside them>>
+  class "fixed-table.ts" as FixedTables <<fixedTable(), stateAt(), tableFits(): the stages that fill one table>>
   class "algorithm-lines.ts" as AlgorithmLines <<markKeywords(), splitComment()>>
   class LinkBlockComponent
   class ProjectBlockComponent <<the command to copy, boussole project>>
@@ -202,6 +203,7 @@ SessionPageComponent *-- SessionRun : provides
 SessionPageComponent ..> SessionPlan : screens
 SessionPageComponent ..> Reading : the lesson as one page
 WalkthroughBlockComponent ..> Reading : all its stages at once
+WalkthroughBlockComponent ..> FixedTables : a table that stays beside the text
 Reading ..> SessionPlan
 SessionPageComponent ..> StepTime : the time above an explanation
 SessionPageComponent ..> SessionOutline : its first step
