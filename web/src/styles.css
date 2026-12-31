@@ -124,10 +124,8 @@
   --practice-zone: #f3f0ff;
   --practice-sign: #6741d9;
   --partly-dot: #adb5bd;
-  --partly-dot-edge: #868e96;
   --end-line: #fcc419;
   --end-bg: #fff3bf;
-  --end-edge: #f59f00;
   --end-ink: #e67700;
   /* The edges and titles of the framed blocks. */
   --example-line: #74c0fc;
@@ -268,10 +266,8 @@
   --practice-zone: rgb(151 117 250 / 0.09);
   --practice-sign: #a993ec;
   --partly-dot: #5c6670;
-  --partly-dot-edge: #3d444c;
   --end-line: #9a7a14;
   --end-bg: #2a2410;
-  --end-edge: #6b5409;
   --end-ink: #e6c25a;
   --example-line: #2c5f8a;
   --example-ink: #7cb6e8;
@@ -413,7 +409,7 @@ textarea {
   color: inherit;
 }
 
-/* Buttons in relief: they sink when pressed. */
+/* One relief per screen: the button of what comes next, which sinks when pressed. Every other one is flat. */
 
 button,
 a.button {
@@ -426,32 +422,36 @@ a.button {
   border: 2px solid var(--line);
   border-radius: 14px;
   background: var(--surface);
-  box-shadow: 0 4px 0 var(--line);
   color: var(--text);
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none;
   cursor: pointer;
-  transition: transform 0.08s, box-shadow 0.08s;
+  transition: transform 0.08s, box-shadow 0.08s, background-color 0.08s;
 }
 
-button:active:not(:disabled),
-a.button:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--line);
+button:where(:hover:not(:disabled)),
+a.button:where(:hover) {
+  background-color: var(--surface-2);
+}
+
+button:where(:active:not(:disabled)),
+a.button:where(:active) {
+  background-color: var(--line);
 }
 
 button.primary,
 a.button.primary {
   border-color: var(--subject-ink);
   background: var(--subject-fill);
-  box-shadow: 0 5px 0 var(--subject-deep);
+  box-shadow: 0 4px 0 var(--subject-deep);
   color: var(--on-subject);
-  font-weight: 900;
+  font-weight: 800;
 }
 
 button.primary:active:not(:disabled),
 a.button.primary:active {
-  box-shadow: 0 2px 0 var(--subject-deep);
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--subject-deep);
 }
 
 button.quiet {
@@ -461,11 +461,10 @@ button.quiet {
   box-shadow: none;
 }
 
-/* Relief means "you can press this": what cannot be pressed (now) is flat. */
+/* What cannot be pressed now is flat, and stays in its place. */
 button:disabled {
   opacity: 0.45;
   box-shadow: none;
-  transform: translateY(4px);
   cursor: default;
 }
 
@@ -478,7 +477,7 @@ textarea {
   font-weight: 700;
 }
 
-/* Drop-down lists (ChoiceMenuComponent): a button in relief like every other control, and under
+/* Drop-down lists (ChoiceMenuComponent): a flat button like every other control, and under
    it a list drawn by the interface, in its colours and its font, not the system's; the empty
    choice (« Choisir… ») reads as a prompt, not as an answer. */
 .choice-menu {
@@ -495,7 +494,6 @@ button.choice-trigger {
   min-height: 2.4rem;
   padding: 0.3rem 0.6rem 0.3rem 0.8rem;
   border-radius: 12px;
-  box-shadow: 0 3px 0 var(--line);
   font-weight: 700;
   text-align: left;
   transition: transform 0.08s, box-shadow 0.08s, border-color 0.08s;
@@ -514,11 +512,6 @@ button.choice-trigger .icon-host {
 button.choice-trigger:hover:not(:disabled),
 .choice-menu.open button.choice-trigger {
   border-color: color-mix(in srgb, var(--subject) 55%, var(--line));
-}
-
-button.choice-trigger:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--line);
 }
 
 .choice-menu.open button.choice-trigger .icon-host {
@@ -552,7 +545,7 @@ button.choice-trigger:disabled .icon-host {
   border-radius: 14px;
   background: var(--surface);
   color: inherit;
-  box-shadow: 0 4px 0 var(--line), 0 12px 28px rgb(0 0 0 / 0.12);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.12);
   animation: choice-list-in 0.12s ease-out;
 }
 
@@ -2357,7 +2350,6 @@ a:focus-visible {
   border-radius: 50%;
   border: 3px solid color-mix(in srgb, var(--subject) 45%, var(--surface));
   background: var(--surface);
-  box-shadow: 0 5px 0 color-mix(in srgb, var(--subject) 45%, var(--surface));
   color: var(--subject-ink);
   font-weight: 900;
   font-size: 1.3rem;
@@ -2396,14 +2388,12 @@ a:focus-visible {
 .path-node.correct .path-dot {
   border-color: var(--correct-strong);
   background: var(--correct-strong);
-  box-shadow: 0 5px 0 var(--correct);
   color: var(--on-subject);
 }
 
 .path-node.wrong .path-dot {
   border-color: var(--wrong-strong);
   background: var(--wrong-strong);
-  box-shadow: 0 5px 0 var(--wrong);
   color: var(--on-subject);
 }
 
@@ -2411,7 +2401,6 @@ a:focus-visible {
 .path-node.partly .path-dot {
   border-color: var(--partly-dot);
   background: var(--partly-dot);
-  box-shadow: 0 5px 0 var(--partly-dot-edge);
   color: var(--on-subject);
 }
 
@@ -2420,7 +2409,7 @@ a:focus-visible {
   height: 66px;
   border-color: var(--subject-ink);
   background: var(--subject-fill);
-  box-shadow: 0 6px 0 var(--subject-deep), 0 0 0 8px color-mix(in srgb, var(--subject) 22%, transparent);
+  box-shadow: 0 4px 0 var(--subject-deep), 0 0 0 7px color-mix(in srgb, var(--subject) 22%, transparent);
   color: var(--on-subject);
 }
 
@@ -2447,7 +2436,6 @@ a:focus-visible {
   border-radius: 18px;
   border-color: var(--end-line);
   background: var(--end-bg);
-  box-shadow: 0 5px 0 var(--end-edge);
   color: var(--end-ink);
 }
 
@@ -4817,7 +4805,6 @@ mark.mark-focus {
 
 .media-card.active {
   border-color: var(--subject-ink);
-  box-shadow: 0 4px 0 var(--subject-deep);
 }
 
 .media-card .media-picture {
@@ -5003,7 +4990,6 @@ mark.mark-focus {
   border: 3px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: 0 5px 0 var(--line);
   transition: transform 0.08s;
 }
 
@@ -5031,7 +5017,6 @@ mark.mark-focus {
 .choices li.picked:not(.correct):not(.wrong) {
   border-color: var(--subject-ink);
   background: var(--subject-soft);
-  box-shadow: 0 5px 0 var(--subject);
 }
 
 .choices li.correct {
@@ -5816,6 +5801,13 @@ app-settings-drawer {
   font-size: 0.92rem;
 }
 
+/* A setting chosen is a state, not the next thing to do: filled, without relief. */
+.choice-row button.primary,
+.choice-row button.primary:active {
+  box-shadow: none;
+  transform: none;
+}
+
 @keyframes bubble-out {
   to {
     opacity: 0;
@@ -6175,7 +6167,6 @@ app-settings-drawer {
   border: 2px solid var(--line);
   border-radius: 999px;
   background: var(--surface);
-  box-shadow: 0 2px 0 var(--line);
   color: var(--muted);
   font-size: 0.85rem;
   font-weight: 800;
@@ -6892,18 +6883,13 @@ details.written-by p {
   height: 2.6rem;
   border-radius: 50%;
   background: var(--surface);
-  box-shadow: inset 0 0 0 2px var(--line), 0 3px 0 var(--line);
+  box-shadow: inset 0 0 0 2px var(--line);
   color: var(--brand);
   transition: transform 0.2s var(--spring);
 }
 
 .back:hover {
   transform: translateX(-4px) rotate(-8deg);
-}
-
-.back:active {
-  transform: translateY(2px);
-  box-shadow: inset 0 0 0 2px var(--line);
 }
 
 .ranks h1 {
@@ -7421,14 +7407,8 @@ details.written-by p {
 .map-node.next {
   border-color: transparent;
   background: var(--subject-fill);
-  box-shadow: 0 5px 0 color-mix(in srgb, var(--subject-fill) 70%, black);
   color: var(--on-subject);
   transform: scale(1.05);
-}
-
-.map-node.next:active {
-  transform: scale(1.05) translateY(3px);
-  box-shadow: 0 2px 0 color-mix(in srgb, var(--subject-fill) 70%, black);
 }
 
 .map-node.next .map-line {
@@ -8116,7 +8096,7 @@ app-pin-button {
   gap: 0.45rem;
 }
 
-/* The send button: a rounded square in relief, grey while there is nothing to send. */
+/* The send button: a rounded square, grey while there is nothing to send. */
 button.aside-send {
   flex: 0 0 auto;
   justify-content: center;
@@ -8128,13 +8108,8 @@ button.aside-send {
   border: 0;
   border-radius: 12px;
   background: var(--subject-fill);
-  box-shadow: 0 3px 0 var(--subject-deep);
+  box-shadow: none;
   color: var(--on-subject);
-}
-
-button.aside-send:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--subject-deep);
 }
 
 button.aside-send:disabled {

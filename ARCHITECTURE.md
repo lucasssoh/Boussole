@@ -439,7 +439,7 @@ web/src/app/
 - **Translations** with Transloco, so the language changes without reloading. The interface is
   in English and French (the learner's choice, else `language:` of `config.yaml`, else the
   browser's); course content keeps its own language.
-- **The look**: rounded, colourful; relief marks what can be pressed, and only that, the Nunito font bundled with the
+- **The look**: rounded, colourful; relief marks one thing, what comes next (*Resume*, *Check*, *Next*, the step the learner is on in the Trail), and every other control is flat, the Nunito font bundled with the
   interface. A session is calmer: a plain ground, the text of the course in STIX Two Text (`--read`, close to the letters of KaTeX) on lines of about 70 characters, frames reduced to a line in the colour of their kind, one strong button at a time (*Check*, then *Next*), the Trail folded until asked for. Each track has its colour (`trackColor()`), one of seven places whose neighbours stay told apart, colour-blind eyes included: `TrackColors` gives it the first time a track is listed, never twice in a domain while the palette lasts, and keeps it (`V8__track_color.sql`); the learner may choose another. It is set as `--subject` (lines, dots, text) and `--subject-fill` (the ground of a text), with shades of its own for Nuit. The map of a track keeps to that one colour; in a session, its chapter and its notions take two shades of it, alternating (`chapterTint()`).
   The header, one quiet bar, shows the time, the rank (`RankEmblemComponent`), the level and the streak from its first day
   (`StatsService`), and leads to the profile (`ProfilePageComponent`: the card, the route of

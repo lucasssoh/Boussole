@@ -7,6 +7,7 @@ minor release may break things and says so.
 ## Unreleased
 
 ### Changed
+- **One button in relief:** only what comes next sinks under your finger: *Resume*, *Check*, *Next*. The other buttons, the choices of a question and the steps already done in the Trail are flat.
 - **Boussole answers faster:** *Next*, *Check* and *Resume* no longer make you wait for the end of an animation. The steps, the stars and the correction arrive with the same movements, in a third of the time, and the page glides to the correction at once. The map of a track and the settings open faster too, and an answer is corrected without going through the whole track again.
 
 ## 1.2.0 (December 29 2026)
