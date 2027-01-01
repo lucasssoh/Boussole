@@ -109,18 +109,38 @@ export class LearnFacade {
     this.course.set(await this.reach(this.api.course(subject, this.trackLanguage(subject))));
   }
 
+  /** A session read ahead of its opening, so that it shows at once: one at a time, used once. */
+  private ahead: { key: string; read: Promise<[Course, Session]> } | null = null;
+
+  /** Reads a session the learner is about to open. */
+  readAhead(subject: string, session: string): void {
+    const key = this.sessionKey(subject, session);
+    if (this.ahead?.key !== key) {
+      const read = this.readSession(subject, session);
+      read.catch(() => undefined);
+      this.ahead = { key, read };
+    }
+  }
+
   async openSession(subject: string, session: string): Promise<void> {
     this.session.set(null);
     this.panel.set(null);
     this.lastShown.set(null);
-    const lang = this.trackLanguage(subject);
-    const [course, opened] = await Promise.all([
-      this.reach(this.api.course(subject, lang)),
-      this.reach(this.api.session(subject, session, lang)),
-    ]);
+    const ahead = this.ahead?.key === this.sessionKey(subject, session) ? this.ahead.read.catch(() => this.readSession(subject, session)) : null;
+    this.ahead = null;
+    const [course, opened] = await this.reach(ahead ?? this.readSession(subject, session));
     this.course.set(course);
     this.landmarksClosed.set(storedText(`landmarks-closed.${subject}`) === 'true');
     this.session.set(opened);
+  }
+
+  private readSession(subject: string, session: string): Promise<[Course, Session]> {
+    const lang = this.trackLanguage(subject);
+    return Promise.all([this.api.course(subject, lang), this.api.session(subject, session, lang)]);
+  }
+
+  private sessionKey(subject: string, session: string): string {
+    return `${subject}/${session}/${this.trackLanguage(subject)}`;
   }
 
   /**

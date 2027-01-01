@@ -1,6 +1,7 @@
 package io.github.lucasssoh.boussole.server.exercise;
 
 import io.github.lucasssoh.boussole.core.learn.AttemptOutcome;
+import io.github.lucasssoh.boussole.core.learn.ForgetAnswer;
 import io.github.lucasssoh.boussole.core.learn.OpenCourse;
 import io.github.lucasssoh.boussole.core.learn.RevealNextHint;
 import io.github.lucasssoh.boussole.core.learn.RevealSolution;
@@ -24,12 +25,15 @@ class ExerciseController {
     private final RevealNextHint revealNextHint;
     private final RevealSolution revealSolution;
     private final OpenCourse openCourse;
+    private final ForgetAnswer forgetAnswer;
 
-    ExerciseController(SubmitAttempt submitAttempt, RevealNextHint revealNextHint, RevealSolution revealSolution, OpenCourse openCourse) {
+    ExerciseController(SubmitAttempt submitAttempt, RevealNextHint revealNextHint, RevealSolution revealSolution, OpenCourse openCourse,
+            ForgetAnswer forgetAnswer) {
         this.submitAttempt = submitAttempt;
         this.revealNextHint = revealNextHint;
         this.revealSolution = revealSolution;
         this.openCourse = openCourse;
+        this.forgetAnswer = forgetAnswer;
     }
 
     @PostMapping("/attempts")
@@ -42,6 +46,14 @@ class ExerciseController {
             @RequestBody AttemptRequest request) {
         ExerciseKey key = new ExerciseKey(subject, exercise);
         AttemptOutcome outcome = submitAttempt.submit(key, request.toResponse(), session, lang, replay);
+        return AttemptView.of(outcome, SolutionView.of(revealSolution.reveal(key, lang), mapper(subject, lang)));
+    }
+
+    /** The learner no longer knows the answer, in the review: it shows, and counts as wrong. */
+    @PostMapping("/forgotten")
+    AttemptView forgotten(@PathVariable String subject, @PathVariable String exercise, @RequestParam Optional<String> lang) {
+        ExerciseKey key = new ExerciseKey(subject, exercise);
+        AttemptOutcome outcome = forgetAnswer.forget(key);
         return AttemptView.of(outcome, SolutionView.of(revealSolution.reveal(key, lang), mapper(subject, lang)));
     }
 

@@ -23,6 +23,20 @@ export interface SessionPlan {
   screens: SessionScreen[];
 }
 
+/**
+ * Where a question is explained, as an index in {@link SessionPlan.screens}: the last explanation
+ * or example before it in its part, and null in a part that only asks.
+ */
+export function explanationOf(plan: SessionPlan, question: string): number | null {
+  const at = plan.screens.findIndex((screen) => screen.question?.id === question);
+  for (let index = at - 1; index >= 0 && plan.screens[index].part === plan.screens[at].part; index--) {
+    if (plan.screens[index].kind === 'explanation' || plan.screens[index].kind === 'example') {
+      return index;
+    }
+  }
+  return null;
+}
+
 /** Text shorter than this, just before a question or an example, is its lead rather than a screen of its own. */
 const LEAD_LENGTH = 320;
 

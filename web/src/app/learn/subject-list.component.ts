@@ -8,6 +8,7 @@ import { LearnFacade } from './learn.facade';
 import { LoadingComponent } from '../shared/loading.component';
 import { CapFacade } from '../cap/cap.facade';
 import { CapTonightComponent } from '../cap/cap-tonight.component';
+import { ReviewCardComponent } from '../review/review-card.component';
 import { StatsService } from '../core/stats.service';
 import { LanguageService } from '../core/language.service';
 import { storeValue, storedText } from '../core/local-preferences';
@@ -23,14 +24,14 @@ export type TrackSort = 'domain' | 'state';
 
 /**
  * The home page. On top, the session to resume, even while the Heading plans, and the next session
- * of two other tracks. Then the learner's tracks, one line each (its next session, a ribbon of its
+ * of two other tracks, then the questions to review. Then the learner's tracks, one line each (its next session, a ribbon of its
  * chapters, how many sessions are finished, when it was last studied), grouped by domain with the
  * learner's specialty in it, or by progress. Beside them, the Heading. Below, the tracks built into
  * Boussole, on two shelves. The guide is what to resume only while there is no other track.
  */
 @Component({
   selector: 'app-subject-list',
-  imports: [IconComponent, LoadingComponent, RouterLink, TranslocoPipe, RichTextComponent, CapTonightComponent],
+  imports: [IconComponent, LoadingComponent, RouterLink, TranslocoPipe, RichTextComponent, CapTonightComponent, ReviewCardComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="page wide home">
@@ -69,6 +70,7 @@ export type TrackSort = 'domain' | 'state';
               }
             </nav>
           }
+          <app-review-card />
 
           @if (learn.subjects() === null && !learn.unreachable()) {
             <app-loading />

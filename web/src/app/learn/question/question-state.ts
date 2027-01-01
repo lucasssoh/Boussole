@@ -25,11 +25,14 @@ export class QuestionState {
   readonly result = signal<AttemptResult | null>(null);
   readonly hints: WritableSignal<BlockView[][]>;
   readonly hintTotal: number;
-  /** In a replay, the hints revealed in an earlier sitting, shown again only when asked for. */
+  /** In a replay or the review, the hints revealed in an earlier sitting, shown again only when asked for. */
   private readonly hintsKept: BlockView[][];
   private readonly replay: boolean;
+  private readonly review: boolean;
   readonly solution = signal<RevealedSolution | null>(null);
   readonly correctionFocus = signal(false);
+  /** In the review, the learner asked for the answer instead of giving one. */
+  readonly forgotten = signal(false);
   readonly busy = signal(false);
 
   /** The response as the learner is writing it, kept with the question rather than its component. */
@@ -88,14 +91,16 @@ export class QuestionState {
   ) {
     this.order = signal([...shuffledItems]);
     this.replay = run?.replay() ?? false;
+    this.review = run?.review() ?? false;
+    const afresh = this.replay || this.review;
     this.progress = signal(progress);
-    this.hints = signal(this.replay ? [] : hints.revealed);
-    this.hintsKept = this.replay ? [...hints.revealed] : [];
+    this.hints = signal(afresh ? [] : hints.revealed);
+    this.hintsKept = afresh ? [...hints.revealed] : [];
     this.hintTotal = hints.total;
-    this.starTone = starTone({ hook, reused, free: isFree });
-    this.earlierStars = signal(this.replay ? null : (progress.answeredStars ?? null));
+    this.starTone = starTone({ hook, reused: reused || this.review, free: isFree });
+    this.earlierStars = signal(afresh ? null : (progress.answeredStars ?? null));
     this.firstStars = this.replay ? (progress.answeredStars ?? 0) : null;
-    const earlier = this.replay ? undefined : progress.answeredHere;
+    const earlier = afresh ? undefined : progress.answeredHere;
     if (earlier) {
       // A question is created while a page computes what it shows, where signals cannot be written.
       untracked(() => this.restore(earlier));
@@ -120,20 +125,33 @@ export class QuestionState {
 
   async attempt(request: AttemptRequest): Promise<void> {
     await this.call(async () => {
-      const result = await this.api.attempt(this.subject, this.id, request, this.session, this.language, this.replay);
-      this.result.set(result);
-      this.fresh.set(true);
-      this.solution.set(result.solution);
-      this.progress.set(result.progress);
-      if (this.correctionShown()) {
-        this.correctionFocus.set(true);
-      }
-      if (this.run?.kind() === 'lesson' && !this.replay) {
+      const result = await this.api.attempt(this.subject, this.id, request, this.review ? null : this.session, this.language, this.replay);
+      this.receive(result);
+      if (this.run?.kind() === 'lesson' && !this.replay && !this.review) {
         storeValue(this.keptKey(), JSON.stringify({ request, result } satisfies KeptAnswer));
       }
-      this.run?.record(this.id, result.verdict, result.pointsGained, result.stars);
-      this.stats?.refresh();
     });
+  }
+
+  /** « I no longer know », in the review: the answer shows, and counts as wrong. */
+  async forget(): Promise<void> {
+    await this.call(async () => {
+      const result = await this.api.forgotten(this.subject, this.id, this.language);
+      this.forgotten.set(true);
+      this.receive(result);
+    });
+  }
+
+  private receive(result: AttemptResult): void {
+    this.result.set(result);
+    this.fresh.set(true);
+    this.solution.set(result.solution);
+    this.progress.set(result.progress);
+    if (this.correctionShown()) {
+      this.correctionFocus.set(true);
+    }
+    this.run?.record(this.id, result.verdict, result.pointsGained, result.stars);
+    this.stats?.refresh();
   }
 
   async nextHint(): Promise<void> {

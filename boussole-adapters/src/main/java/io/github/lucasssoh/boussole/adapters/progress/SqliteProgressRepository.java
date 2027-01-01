@@ -161,13 +161,13 @@ public final class SqliteProgressRepository implements ProgressRepository {
 
     @Override
     public List<AttemptRecord> attemptHistory() {
-        return query("SELECT subject, exercise, session, at, verdict, points FROM attempt ORDER BY at, id", statement -> {
+        return query("SELECT subject, exercise, session, at, verdict, points, stars FROM attempt ORDER BY at, id", statement -> {
             List<AttemptRecord> found = new ArrayList<>();
             try (ResultSet rows = statement.executeQuery()) {
                 while (rows.next()) {
                     found.add(new AttemptRecord(rows.getString("subject"), rows.getString("exercise"),
                             Optional.ofNullable(rows.getString("session")), Instant.parse(rows.getString("at")),
-                            Verdict.valueOf(rows.getString("verdict")), rows.getDouble("points")));
+                            Verdict.valueOf(rows.getString("verdict")), rows.getDouble("points"), rows.getInt("stars")));
                 }
             }
             return found;
@@ -191,10 +191,11 @@ public final class SqliteProgressRepository implements ProgressRepository {
     @Override
     public Optional<LastActivity> lastActivity(String subject) {
         return query("""
-                SELECT at, session, 0 AS finished FROM attempt WHERE subject = ?
-                UNION ALL
-                SELECT at, session, 1 FROM session_finished WHERE subject = ?
-                ORDER BY at DESC LIMIT 1
+                SELECT at, session, finished FROM (
+                    SELECT at, session, 0 AS finished FROM attempt WHERE subject = ?
+                    UNION ALL
+                    SELECT at, session, 1 FROM session_finished WHERE subject = ?)
+                ORDER BY session IS NULL, at DESC LIMIT 1
                 """, statement -> {
             statement.setString(1, subject);
             statement.setString(2, subject);

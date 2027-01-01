@@ -122,6 +122,24 @@ A finished session can be played again (`replay` on the attempt; the interface c
 attempt with no session, so that the first answers, the stars and the score of the session stay
 those of the first time. The interface opens every question afresh, the hints included.
 
+**The review** (`learn.review`; *To review* in English, *À revoir* in French) asks again the
+questions that were not got right. Nothing of it is stored but the tracks left out
+(`ReviewRepository`): `ReviewQueue` reads the history of answers.
+
+- **When a question comes back**: 7 days after it was missed or partly right, then 7 days after
+  each time it is found again; the third time, it leaves. Missed again, it starts over. A right
+  answer before its day (a warmup, a replay) changes nothing; on its day, it counts.
+- **The questions of the day**: 8 (`ReadReview.SIZE`), the same until they are done, whatever is
+  reloaded; 8 more only when the learner asks. `ReviewPick` takes half from the questions that
+  came back before, half from those never asked again, so that a backlog goes down without
+  forgetting what was found; the tracks take turns.
+- **Left out**: the hooks, guessed before the lesson; the questions over 5 minutes; those an
+  agent must fix before they can be answered; the built-in tracks; the tracks the learner unticks
+  (`ChooseReviewedTracks`).
+- **What an answer is worth**: blue stars, no points. It is kept with no session, as in a replay,
+  so the score of the session and the session to resume stay as they were (`LastActivity`).
+  `ForgetAnswer` (*I no longer know*) shows the solution and counts as wrong.
+
 A response is a sealed `LearnerResponse` (choices, a value, gaps, an order, pairs, a self
 grade). `QuestionChecker` hands it to the `ResponseChecker` of the question's kind, which
 returns a `CheckResult`: a `Verdict` (correct, partly, wrong) and each part judged, never the
@@ -198,6 +216,7 @@ The implementations of the ports:
 |---|---|
 | `ContentRepository` | `FileContentRepository`: reads the folders of `config.yaml` with `boussole-format`, each again only when one of its course files changed (no watcher: a fingerprint of the files, compared on each request) |
 | `CapRepository` | `SqliteCapRepository`: the settings of the Heading and its last plans, beside the progress (`V7__cap.sql`), never in the folders of the tracks |
+| `ReviewRepository` | `SqliteReviewRepository`: the tracks left out of the review (`V9__review.sql`) |
 | `ProgressRepository`, later `EventRepository` | `Sqlite…Repository`: plain JDBC; `SqliteDatabase` runs the migrations of `db/V*.sql` once each, counted by `PRAGMA user_version` |
 | `ReminderScheduler` (V2) | `SystemdReminderScheduler`, `LaunchdReminderScheduler`, `WindowsTaskReminderScheduler` |
 | `VideoCatalog` (of `boussole-format`) | `YoutubeOEmbedCatalog` |
@@ -361,6 +380,7 @@ web/src/app/
 ├── core/        BoussoleApi and the types of the API (api.ts), language, theme, settings panel
 ├── i18n/        the interface in English and French, compiled in
 ├── cap/         the Heading: its pages (/cap, /cap/days/:day, /cap/later, /cap/settings), the card of the home page
+├── review/      the questions to review: the page /review, the card of the home page
 ├── learn/       subjects, course outline, session player, side panel (video, PDF)
 │   ├── blocks/     BlockListComponent and one component per kind of block
 │   └── question/   MCQ and exercises, sharing QuestionState and QuestionFooterComponent
@@ -371,7 +391,8 @@ web/src/app/
 - **The home page** puts on top the session to resume (in the track studied last: the session
   answered in last, unless finished, else the next one whose `prerequisites` are finished), with
   how many of its questions are answered, and the next session of the two tracks studied after
-  it. Then every track on a line: its next session, a ribbon of its chapters (each as wide as its
+  it. Under them, the questions to review, once one was missed: how many today and from which
+  tracks. Then every track on a line: its next session, a ribbon of its chapters (each as wide as its
   sessions, filled as far as they are finished, the one to resume ringed), how many sessions are
   finished, when it was last studied. The tracks are grouped by domain, each with the learner's
   specialty in it (`FieldStanding`), the tracks without `domain` last, or by progress
@@ -387,6 +408,11 @@ web/src/app/
   screen lists the objectives, the sessions it builds on (finished or not) and how it goes: each
   part with its explanations, examples, questions and minutes (`session-outline.ts`). Once
   questions are answered, its button goes on at the step after the last of them.
+- **The review** (`/review`, `ReviewPageComponent`) draws each question from the session that
+  holds it, opened through `LearnFacade` so that its landmarks, its lexicon and its images work;
+  the session of the next question is read ahead (`readAhead()`), so that *Next* shows it at
+  once. `SessionRun.beginReview()` makes every `QuestionState` start afresh and answer with no
+  session.
 - **In a session**, the bar of the session is the only one (`in-session` on the root): the track
   and the session, the time large in the middle, the streak and the rank small beside the tools of
   the study, and a menu
@@ -480,6 +506,7 @@ GET  …?lang=                             chapters (the chapters each waits for
 GET  …/sessions/{session}                parts and blocks; questions without answers, with the verdict and stars of one already answered in a lesson
 POST …/sessions/{session}/finish         { spentSeconds }
 POST …/exercises/{id}/attempts?session=  verdict, each part judged, the stars and the correction, recorded
+POST …/exercises/{id}/forgotten?lang=    the learner no longer knows: the correction, counted as wrong (only once the question was answered)
 POST …/exercises/{id}/hints              the next hint, recorded
 GET  …/exercises/{id}/solution           after an attempt (at once for a free exercise)
 GET  …/files/{path}                      a file of the subject folder: PDFs, videos (range requests), images; a Word or PowerPoint document as its PDF (`ShowDocument`), 404 without LibreOffice; `?original` for the file itself
@@ -493,6 +520,8 @@ PUT  /api/cap/week                       { days: [{ weekday: 1..7, slots: [{ sta
 PUT, DELETE /api/cap/days/{day}          the free time of one day { slots }; DELETE gives it back to the week
 PUT  /api/cap/importance/{subject}/{chapter} { importance: key | useful | none | null (as the plan says) }
 POST /api/cap/notice/close               the notice of a day without a session, closed for today
+GET  /api/review?lang=&another=          the questions to review today: answered, left, another, returns, nextDay, tracks; another=true begins 8 more
+PUT  /api/review/tracks/{subject}?lang=  { reviewed: true | false }: a track in the review or out of it
 GET  /api/references/preview?url=        whether a web page a course cites may show beside the text
 GET  /api/stats                          points, culture rank, specialty of each field, streak, records, route
 GET  /api/ranks                          both ladders: every division, where it starts, its first level

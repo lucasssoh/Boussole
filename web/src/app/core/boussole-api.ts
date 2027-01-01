@@ -22,6 +22,7 @@ import {
   PairingRequestMade,
   PairingStatus,
   RevealedHint,
+  Review,
   RevealedSolution,
   ServerInfo,
   Session,
@@ -97,6 +98,21 @@ export class BoussoleApi {
    */
   attempt(subject: string, exercise: string, request: AttemptRequest, session: string | null, lang: string | null = null, replay = false): Promise<AttemptResult> {
     return this.post(`${exercisePath(subject, exercise)}/attempts${query({ session, lang, replay: replay ? 'true' : null })}`, request);
+  }
+
+  /** The learner no longer knows the answer, in the review: it comes back with the correction, counted as wrong. */
+  forgotten(subject: string, exercise: string, lang: string | null = null): Promise<AttemptResult> {
+    return this.post(`${exercisePath(subject, exercise)}/forgotten${query({ lang })}`, {});
+  }
+
+  /** The questions to ask again today; {@code another}: one more series, once that of the day is done. */
+  review(lang: string | null = null, another = false): Promise<Review> {
+    return this.get(`/api/review${query({ lang, another: another ? 'true' : null })}`);
+  }
+
+  /** Takes a track out of the review, or puts it back. */
+  reviewTrack(subject: string, reviewed: boolean, lang: string | null = null): Promise<Review> {
+    return this.put(`/api/review/tracks/${enc(subject)}${query({ lang })}`, { reviewed });
   }
 
   nextHint(subject: string, exercise: string, lang: string | null = null): Promise<RevealedHint> {

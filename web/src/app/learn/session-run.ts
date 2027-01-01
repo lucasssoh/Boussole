@@ -30,6 +30,8 @@ export class SessionRun implements OnDestroy {
   readonly kind = signal<SessionKind>('lesson');
   /** A finished session played again: every question opens afresh, and no answer earns points. */
   readonly replay = signal(false);
+  /** A question of the review: asked afresh, outside any session, and its answer earns no points. */
+  readonly review = signal(false);
   readonly started = signal(false);
   /** The learner ended the session (in an exam, before the time is up). */
   readonly ended = signal(false);
@@ -92,6 +94,7 @@ export class SessionRun implements OnDestroy {
     this.seenKey = `seen.${subject}.${session}`;
     this.kind.set(kind);
     this.replay.set(replay);
+    this.review.set(false);
     this.spent.set(0);
     this.replayKey = `replay.${subject}.${session}`;
     this.firstAnswers.set(replay ? storedAnswers(this.replayKey) : new Map(answered));
@@ -107,6 +110,17 @@ export class SessionRun implements OnDestroy {
     this.ended.set(false);
     this.allowedSeconds.set(kind === 'lesson' ? null : minutes * 60);
     this.started.set(kind === 'lesson');
+  }
+
+  /** A question of the review: the session that holds it is open, without being studied. */
+  beginReview(subject: string, session: string): void {
+    this.begin('lesson', 0, subject, session);
+    this.review.set(true);
+  }
+
+  /** The state of a question already drawn in this sitting. */
+  drawn(id: string): QuestionState | undefined {
+    return this.questions.get(id);
   }
 
   /**

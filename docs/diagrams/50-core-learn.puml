@@ -5,7 +5,7 @@ skinparam nodesep 40
 skinparam ranksep 50
 hide empty members
 hide circle
-title boussole-core — studying a course (packages learn, learn.check, learn.progress, learn.reward, learn.assistant, learn.cap) and the web pages it cites (reference)
+title boussole-core — studying a course (packages learn, learn.check, learn.progress, learn.reward, learn.assistant, learn.cap, learn.review) and the web pages it cites (reference)
 
 package "learn" {
   interface ContentRepository <<port>> {
@@ -33,6 +33,9 @@ package "learn" {
   }
   class RevealNextHint <<use case>> {
     +reveal(ExerciseKey, language) : RevealedHint
+  }
+  class ForgetAnswer <<use case: I no longer know, in the review>> {
+    +forget(ExerciseKey) : AttemptOutcome <<wrong, no points, kept with no session>>
   }
   class RevealSolution <<use case>> {
     +reveal(ExerciseKey, language) : RevealedSolution
@@ -313,6 +316,30 @@ package "learn.assistant" {
   class LanguageModelException
 }
 
+package "learn.review" <<the missed questions asked again>> {
+  class ReadReview <<use case>> {
+    +read(Optional<String> lang, another) : Review
+  }
+  class ChooseReviewedTracks <<use case>> {
+    +choose(subject, reviewed)
+  }
+  interface ReviewRepository <<port>> {
+    +leftOut() : Set<String>
+    +saveLeftOut(subject, leftOut)
+  }
+  class ReviewQueue <<record: cards, answers of today; 7 days apart, found 3 times>> {
+    ~{static} of(history, day, zone) : ReviewQueue
+  }
+  class ReviewPick <<helpers: half seen again, half first ones, the tracks in turns>> {
+    ~{static} of(due, size) : List<ReviewCard>
+  }
+  class ReviewCard <<record: question, found, seen, due, missed>>
+  class Review <<record: answered, left, another, returns, nextDay, tracks>>
+  class ReviewQuestion <<record: course, session, question, minutes, lastTime>>
+  class ReviewedQuestion <<record: question, verdict, stars>>
+  class ReviewTrack <<record: course, leftOut>>
+}
+
 package "learn.cap" <<the Heading>> {
   class ReadCap <<use case>> {
     +read(Optional<String> lang) : Cap
@@ -465,6 +492,21 @@ ResponseChecker ..> CheckResult
 CheckResult *-- CheckedItem : items
 CheckResult --> Verdict
 AskAssistant --> OpenSession : the session, its questions
+ForgetAnswer --> CourseLookup
+ForgetAnswer --> ProgressRepository
+ForgetAnswer ..> AttemptOutcome
+ReadReview --> ContentRepository : questions
+ReadReview --> ProgressRepository : history of answers
+ReadReview --> ReviewRepository : tracks left out
+ReadReview --> RewardedSubjects : built-in tracks left out
+ReadReview ..> ReviewQueue
+ReadReview ..> ReviewPick
+ReadReview ..> Review
+ReviewQueue *-- ReviewCard : cards
+Review *-- ReviewQuestion : left
+Review *-- ReviewedQuestion : answered
+Review *-- ReviewTrack : tracks
+ChooseReviewedTracks --> ReviewRepository
 ReadCap --> ContentRepository : tracks
 ReadCap --> ProgressRepository : sessions finished
 ReadCap --> CapRepository : settings, plans

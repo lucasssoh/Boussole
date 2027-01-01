@@ -27,6 +27,13 @@ package "core" {
   class "api.ts" as Api <<types of the HTTP API>>
 }
 
+package "review" <<the missed questions asked again>> {
+  class ReviewFacade <<service: the questions of the day, for the card and the page>>
+  class ReviewPageComponent <<page /review: one question at a time from several tracks, then what was found again>>
+  class ReviewCardComponent <<the card of the home page: how many today, from which tracks, the tracks ticked>>
+  class "review-series.ts" as ReviewSeries <<what the card says, minutes, tracks>>
+}
+
 package "cap" <<the Heading>> {
   class CapFacade <<service: the Heading read once, made again after each change; active while an exam date is ahead>>
   class CapPageComponent <<page /cap: the days at a glance, the essential sessions placed, day by day>>
@@ -59,6 +66,8 @@ package "learn" {
     spentSeconds, remainingSeconds : Signal
     seen, verdicts, stars, lastAnswered : Signal
     replay : Signal <<a finished session played again>>
+    review : Signal <<questions asked afresh, answers with no session>>
+    +beginReview(subject, session)
     +question(id, create) : QuestionState
     +responses() : the answers given, for the Aside
     +record(question, verdict, points, stars)
@@ -139,6 +148,7 @@ package "learn.question" {
     progress, result, hints, solution : Signal
     picked, value, order, pairs, gaps, met : Signal
     +attempt(AttemptRequest)
+    +forget() : I no longer know, in the review
     +given() : GivenResponse
     +nextHint()
     +showSolution() : free exercise
@@ -316,6 +326,15 @@ SettingsDrawerComponent ..> KeyHintsService : show, hide
 KeyHintsComponent ..> SessionPageComponent : keys taken before the arrow keys
 PdfBlockComponent ..> LearnFacade : opens panel
 CapFacade --> BoussoleApi
+ReviewFacade --> BoussoleApi
+SubjectListComponent ..> ReviewCardComponent : under the session to resume
+ReviewCardComponent --> ReviewFacade
+ReviewCardComponent ..> ReviewSeries
+ReviewPageComponent --> ReviewFacade
+ReviewPageComponent *-- SessionRun : provides, begun again for each question
+ReviewPageComponent ..> LearnFacade : opens the session of the question, reads the next one ahead
+ReviewPageComponent ..> BlockListComponent
+ReviewPageComponent ..> SidePanelComponent : landmarks
 SubjectListComponent ..> CapTonightComponent : beside the tracks, while the Heading plans
 CapPageComponent --> CapFacade
 CapPageComponent ..> CapStripComponent

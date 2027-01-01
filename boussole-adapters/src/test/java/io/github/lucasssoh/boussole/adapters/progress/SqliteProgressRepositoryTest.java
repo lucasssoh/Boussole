@@ -58,6 +58,30 @@ class SqliteProgressRepositoryTest {
     }
 
     @Test
+    void an_answer_outside_any_session_leaves_the_last_session_to_resume() {
+        repository().recordAttempt(KEY, Optional.empty(), Verdict.WRONG, 0, 0, NOW);
+        assertThat(repository().lastActivity("oc")).contains(new LastActivity(NOW, Optional.empty(), false));
+
+        repository().recordAttempt(KEY, Optional.of("s39"), Verdict.WRONG, 0, 0, NOW.plusSeconds(10));
+        repository().recordAttempt(KEY, Optional.empty(), Verdict.CORRECT, 0, 3, NOW.plusSeconds(60));
+
+        assertThat(repository().lastActivity("oc")).contains(new LastActivity(NOW.plusSeconds(10), Optional.of("s39"), false));
+    }
+
+    @Test
+    void keeps_the_tracks_left_out_of_the_review() {
+        SqliteReviewRepository review = new SqliteReviewRepository(SqliteDatabase.open(folder.resolve("data/state.db")));
+        assertThat(review.leftOut()).isEmpty();
+
+        review.saveLeftOut("oc", true);
+        review.saveLeftOut("oc", true);
+        review.saveLeftOut("ac", true);
+        review.saveLeftOut("ac", false);
+
+        assertThat(review.leftOut()).containsExactly("oc");
+    }
+
+    @Test
     void keeps_the_history_of_attempts_and_finished_sessions() {
         repository().recordAttempt(KEY, Optional.empty(), Verdict.WRONG, 0, 0, NOW);
         repository().recordAttempt(KEY, Optional.of("s34"), Verdict.CORRECT, 1.5, 3, NOW.plusSeconds(10));
@@ -65,6 +89,7 @@ class SqliteProgressRepositoryTest {
 
         assertThat(repository().attemptHistory()).extracting(AttemptRecord::verdict).containsExactly(Verdict.WRONG, Verdict.CORRECT);
         assertThat(repository().attemptHistory()).extracting(AttemptRecord::points).containsExactly(0.0, 1.5);
+        assertThat(repository().attemptHistory()).extracting(AttemptRecord::stars).containsExactly(0, 3);
         assertThat(repository().attemptHistory()).extracting(AttemptRecord::session).containsExactly(Optional.empty(), Optional.of("s34"));
         assertThat(repository().sessionsFinished()).containsExactly(new SessionFinishedRecord("oc", "s34", NOW.plusSeconds(60), Duration.ofMinutes(40), 1));
     }

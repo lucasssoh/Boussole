@@ -58,8 +58,10 @@ public final class InMemoryProgressRepository implements ProgressRepository {
 
     @Override
     public void recordAttempt(ExerciseKey key, Optional<String> session, Verdict verdict, double points, int stars, Instant at) {
-        last.put(key.subject(), new LastActivity(at, session, false));
-        history.add(new AttemptRecord(key.subject(), key.exercise(), session, at, verdict, points));
+        if (session.isPresent() || last.get(key.subject()) == null || last.get(key.subject()).session().isEmpty()) {
+            last.put(key.subject(), new LastActivity(at, session, false));
+        }
+        history.add(new AttemptRecord(key.subject(), key.exercise(), session, at, verdict, points, stars));
         session.ifPresent(id -> firstInSession.computeIfAbsent(new SessionKey(key.subject(), id), unused -> new HashMap<>())
                 .putIfAbsent(key.exercise(), new FirstAnswer(verdict, stars)));
     }

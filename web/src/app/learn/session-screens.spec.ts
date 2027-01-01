@@ -1,5 +1,5 @@
 import { BlockView, SessionPart } from '../core/api';
-import { sessionPlan } from './session-screens';
+import { explanationOf, sessionPlan } from './session-screens';
 
 const prose = (markdown: string): BlockView => ({ type: 'prose', markdown });
 const example: BlockView = { type: 'example', label: '', blocks: [], minutes: 1 };
@@ -33,5 +33,18 @@ describe('sessionPlan', () => {
     const plan = sessionPlan([part('notion', [mcq('q1')]), part('text', [prose(long)])]);
     expect(plan.parts).toHaveLength(1);
     expect(plan.screens.map((screen) => screen.kind)).toEqual(['start', 'question', 'explanation', 'end']);
+  });
+});
+
+describe('explanationOf', () => {
+  const long = 'Le rapport compare la solution trouvée à la meilleure. '.repeat(12);
+
+  it('finds the explanation above a question, in its part only', () => {
+    const plan = sessionPlan([part('notion', [prose(long), mcq('q1'), mcq('q2')]), part('checkpoint', [mcq('q3')])]);
+    const at = plan.screens.findIndex((screen) => screen.kind === 'explanation');
+    expect(at).toBeGreaterThan(-1);
+    expect(explanationOf(plan, 'q1')).toBe(at);
+    expect(explanationOf(plan, 'q2')).toBe(at);
+    expect(explanationOf(plan, 'q3')).toBeNull();
   });
 });

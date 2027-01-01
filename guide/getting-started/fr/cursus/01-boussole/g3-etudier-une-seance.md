@@ -4,7 +4,7 @@ objectives:
   - Avancer dans une séance étape par étape, en suivant le Tracé.
   - Répondre du premier coup, avec les coups de pouce, et lire la correction expliquée.
   - Donner la date d'un examen et suivre le Cap.
-terms: [etape, trace, mode-guide, premier-coup, coup-de-pouce, derniere-verification, serie, palier, revision-express, partie-plus, landmark, cap]
+terms: [etape, trace, mode-guide, premier-coup, coup-de-pouce, derniere-verification, serie, palier, revision-express, partie-plus, a-revoir, landmark, cap]
 written_by:
   - model: claude-opus-5-5
     tool: Claude Code
@@ -197,6 +197,14 @@ t'entraîner encore, rejoue une séance terminée en :term[Partie +]{id=partie-p
 repart de zéro, sans points, et les étoiles gagnées en plus de la première fois sont en pointillé. Avec les
 points, tu gravis les :term[paliers]{id=palier}, de Curieux à Grand Sage, et tu gagnes des succès, sur ton profil. Ta :term[série]{id=serie}
 avance chaque jour où tu étudies.
+
+**« Ce que j'ai raté, je l'oublie. »** Les questions manquées reviennent. Sur la page d'accueil,
+:term[À revoir]{id=a-revoir} t'en repose 8 par jour, prises dans tous tes parcours :
+
+- une question revient tous les 7 jours, et s'en va quand tu l'as retrouvée 3 fois ;
+- *Je ne sais plus* montre la réponse, et *Voir l'explication* ouvre l'étape du cours ;
+- tes réponses donnent des étoiles bleues, sans points ;
+- *Parcours à revoir* choisit les parcours qui y participent.
 
 :::note
 Les :term[révisions express]{id=revision-express} et les examens blancs sont chronométrés. Dans un examen blanc, la

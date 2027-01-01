@@ -129,7 +129,7 @@ class RewardTest {
         }
 
         private void answer(String subject, String exercise, String at, double points) {
-            history.add(new AttemptRecord(subject, exercise, Optional.of("s1"), Instant.parse(at), points > 0 ? Verdict.CORRECT : Verdict.WRONG, points));
+            history.add(new AttemptRecord(subject, exercise, Optional.of("s1"), Instant.parse(at), points > 0 ? Verdict.CORRECT : Verdict.WRONG, points, points > 0 ? 3 : 0));
         }
 
         @Test

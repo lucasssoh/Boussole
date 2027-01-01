@@ -11,6 +11,7 @@ import io.github.lucasssoh.boussole.core.reference.PreviewWebPage;
 import io.github.lucasssoh.boussole.core.reference.WebPages;
 import io.github.lucasssoh.boussole.adapters.progress.SqliteDatabase;
 import io.github.lucasssoh.boussole.adapters.progress.SqliteProgressRepository;
+import io.github.lucasssoh.boussole.adapters.progress.SqliteReviewRepository;
 import io.github.lucasssoh.boussole.adapters.progress.SqliteDeviceRepository;
 import io.github.lucasssoh.boussole.adapters.progress.SqliteCapRepository;
 import io.github.lucasssoh.boussole.core.learn.cap.CapRepository;
@@ -36,6 +37,7 @@ import io.github.lucasssoh.boussole.core.device.RequestPairing;
 import io.github.lucasssoh.boussole.core.learn.ChooseTrackColor;
 import io.github.lucasssoh.boussole.core.learn.ContentRepository;
 import io.github.lucasssoh.boussole.core.learn.FinishSession;
+import io.github.lucasssoh.boussole.core.learn.ForgetAnswer;
 import io.github.lucasssoh.boussole.core.learn.ListCourses;
 import io.github.lucasssoh.boussole.core.learn.OpenCourse;
 import io.github.lucasssoh.boussole.core.learn.OpenSession;
@@ -51,6 +53,9 @@ import io.github.lucasssoh.boussole.core.learn.progress.ProgressRepository;
 import io.github.lucasssoh.boussole.core.learn.reward.ReadAchievements;
 import io.github.lucasssoh.boussole.core.learn.reward.ReadStudyStats;
 import io.github.lucasssoh.boussole.core.learn.reward.RewardedSubjects;
+import io.github.lucasssoh.boussole.core.learn.review.ChooseReviewedTracks;
+import io.github.lucasssoh.boussole.core.learn.review.ReadReview;
+import io.github.lucasssoh.boussole.core.learn.review.ReviewRepository;
 import java.time.Clock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -107,6 +112,26 @@ class LearningConfiguration {
     @Bean
     CloseCapNotice closeCapNotice(CapRepository cap, Clock clock) {
         return new CloseCapNotice(cap, clock);
+    }
+
+    @Bean
+    ReviewRepository reviewRepository(SqliteDatabase database) {
+        return new SqliteReviewRepository(database);
+    }
+
+    @Bean
+    ReadReview readReview(ContentRepository content, ProgressRepository progress, ReviewRepository review, RewardedSubjects rewarded, Clock clock) {
+        return new ReadReview(content, progress, review, rewarded, clock);
+    }
+
+    @Bean
+    ChooseReviewedTracks chooseReviewedTracks(ReviewRepository review) {
+        return new ChooseReviewedTracks(review);
+    }
+
+    @Bean
+    ForgetAnswer forgetAnswer(ContentRepository content, ProgressRepository progress, Clock clock) {
+        return new ForgetAnswer(content, progress, clock);
     }
 
     @Bean

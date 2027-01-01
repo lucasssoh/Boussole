@@ -42,7 +42,7 @@ package "session" {
   class "SessionView.PartView" as PartView <<record>>
 }
 package "exercise" {
-  class ExerciseController <<…/exercises/{id}, attempts?session&lang&replay>>
+  class ExerciseController <<…/exercises/{id}, attempts?session&lang&replay, forgotten?lang>>
   interface AttemptRequest <<sealed, JSON kind>>
   class AttemptView <<record>> {
     verdict, items, progress
@@ -64,6 +64,10 @@ package "cap" <<the Heading>> {
   class CapController <<GET /api/cap?lang, PUT …/tracks/{subject}, …/week, …/days/{day} (DELETE: back to the week), …/importance/{subject}/{chapter}, POST …/notice/close>>
   class CapView <<record: days and times as text, absent as null>>
   class CapRequests <<records: Track, Week, Day, Importance>>
+}
+package "review" <<the missed questions asked again>> {
+  class ReviewController <<GET /api/review?lang&another, PUT …/tracks/{subject}>>
+  class ReviewView <<record: the questions named, drawn from their sessions>>
 }
 package "reward" {
   class StatsController <<GET /api/stats, /api/ranks, /api/achievements>>
@@ -177,6 +181,8 @@ AssistantController --> core : AskAssistant, ReadAssistant, ChangeAssistantSetti
 CapController --> core : ReadCap, ChangeCapTrack, ChangeCapWeek, ChangeCapDay, ChangeExamImportance, CloseCapNotice
 CapController ..> CapView : each change answers with the Heading
 CapController ..> CapRequests
+ReviewController --> core : ReadReview, ChooseReviewedTracks
+ReviewController ..> ReviewView
 AssistantController ..> AssistantView
 AssistantController ..> AssistantAnswerView
 AssistantController ..> AssistantEvents : Accept: text/event-stream

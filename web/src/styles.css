@@ -1566,6 +1566,167 @@ a:focus-visible {
   white-space: nowrap;
 }
 
+/* The review on the home page: flat under the session to resume, which stays the next thing to do. */
+.review-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  margin-top: 1rem;
+  padding: 1.1rem 1.75rem;
+  border: 2px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+}
+
+.review-card h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.review-card-meta {
+  margin: 0.1rem 0 0;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.review-card-tracks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.1rem;
+  margin: 0.45rem 0 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.review-card-tracks > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.review-card-choice {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.review-card-choice summary {
+  padding: 0.4rem 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.review-card-choice label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.6rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .review-card {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem 1.2rem;
+  }
+
+  .review-card > .button {
+    justify-content: center;
+    margin-top: 0.5rem;
+  }
+}
+
+/* The series: where the question comes from, and what becomes of it once answered. */
+.review-from {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.45rem;
+}
+
+.review .question-header {
+  display: none;
+}
+
+.review-fate {
+  margin-right: 1rem;
+  margin-left: auto;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.review .screen-nav .review-fate + .next {
+  margin-left: 0;
+}
+
+@media (max-width: 640px) {
+  .review .screen-nav {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .review-fate {
+    flex-basis: 100%;
+    order: -1;
+    margin: 0;
+  }
+
+  .review .screen-nav .review-fate + .next {
+    margin-left: auto;
+  }
+}
+
+.review-found {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0 0 1.5rem;
+}
+
+.review-found strong {
+  font-size: 1.5rem;
+}
+
+.review-found span {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.review-list {
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.review-list li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.review-list-name {
+  display: grid;
+}
+
+.review-list-name a {
+  color: var(--text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.review-list-name a:hover {
+  text-decoration: underline;
+}
+
+.review-list-name small {
+  color: var(--muted);
+}
+
 .tracks-head {
   display: flex;
   flex-wrap: wrap;
@@ -9764,7 +9925,7 @@ button.shared-formula-step.current {
   height: 3px;
 }
 
-.player > .screen-bar .screen-ribbon i.done {
+.player > .screen-bar .screen-ribbon i.done:not(.starred) {
   background: color-mix(in srgb, var(--subject) 50%, var(--bg));
 }
 

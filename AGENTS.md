@@ -137,6 +137,7 @@ words (no abbreviations).
 | confirm before a multiple MCQ | final check / dernière vérification |
 | review | quick review / révision express |
 | a finished session played again (`replay`) | Replay / Partie + |
+| `learn.review`, the missed questions asked again | To review / À revoir |
 | `free_navigation: false` | guided mode / mode guidé |
 | skills | playbooks / fiches méthode |
 | `boussole validate` | validator / validateur |

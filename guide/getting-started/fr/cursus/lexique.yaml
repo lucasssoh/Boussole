@@ -95,6 +95,12 @@
     Une séance terminée, rejouée : chaque question repart de zéro, sans points. Tes premières
     réponses et tes étoiles restent celles de la première fois.
 
+- id: a-revoir
+  term: À revoir
+  definition: >
+    Les questions manquées, reposées chaque jour : 8 à la fois, 7 jours après, jusqu'à ce que tu
+    les aies retrouvées 3 fois.
+
 - id: serie
   term: Série
   definition: >

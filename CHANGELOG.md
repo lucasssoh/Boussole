@@ -7,6 +7,7 @@ minor release may break things and says so.
 ## Unreleased
 
 ### Added
+- **The questions you missed come back:** *To review*, on the home page, asks you again 8 questions a day that you did not get right, from all your tracks. A question returns every 7 days, and leaves once you found it 3 times. *I no longer know* shows the answer at once, and *See the explanation* opens the step of the lesson that explains it. The answers give blue stars and no points: the score of your sessions stays as it is. Questions of more than 5 minutes are left out, and *Tracks to review* lets you untick a track. Done for today, *More questions* gives you 8 more.
 - **A table that stays beside its steps:** when the stages of a step by step all fill the same table, it stays in view on the right and shows the state of the stage you are reading, its number above it. On a narrow screen, or beside an open panel, each stage keeps its own table under its text.
 
 ### Changed

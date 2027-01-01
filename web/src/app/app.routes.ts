@@ -7,6 +7,7 @@ export const routes: Routes = [
     path: 'subjects/:subject/sessions/:session',
     loadComponent: () => import('./learn/session-page.component').then((m) => m.SessionPageComponent),
   },
+  { path: 'review', loadComponent: () => import('./review/review-page.component').then((m) => m.ReviewPageComponent) },
   { path: 'cap', loadComponent: () => import('./cap/cap-page.component').then((m) => m.CapPageComponent) },
   { path: 'cap/days/:day', loadComponent: () => import('./cap/cap-day-page.component').then((m) => m.CapDayPageComponent) },
   { path: 'cap/later', loadComponent: () => import('./cap/cap-later-page.component').then((m) => m.CapLaterPageComponent) },

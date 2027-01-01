@@ -739,3 +739,37 @@ export interface Cap {
   exceptions: { day: string; slots: CapSlot[] }[];
   settings: CapTrackSettings[];
 }
+
+/** A question of the review, named by its track and the session that holds it. */
+export interface ReviewQuestion {
+  subject: string;
+  subjectName: string;
+  lang: string;
+  session: string;
+  sessionTitle: string;
+  id: string;
+  minutes: number;
+  /** A right answer takes the question out of the review. */
+  lastTime: boolean;
+}
+
+/** A question answered in the series of the day. */
+export interface ReviewAnswered {
+  question: ReviewQuestion;
+  verdict: Verdict;
+  stars: number;
+}
+
+/**
+ * The review of the day: the series, what is {@code answered} and what is {@code left} (nothing once
+ * it is done), whether {@code another} could follow today, the day a question answered now comes back
+ * ({@code returns}), and when nothing is due, the next day with questions.
+ */
+export interface Review {
+  answered: ReviewAnswered[];
+  left: ReviewQuestion[];
+  another: boolean;
+  returns: string;
+  nextDay: string | null;
+  tracks: { id: string; name: string; lang: string; reviewed: boolean }[];
+}

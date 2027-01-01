@@ -286,6 +286,24 @@ class ServerApiTest {
     }
 
     @Test
+    void a_missed_question_waits_in_the_review_and_its_track_can_be_left_out() throws Exception {
+        post("/api/subjects/reseaux/exercises/s11-a2/attempts", "{\"kind\":\"choices\",\"picked\":[0]}");
+
+        assertThat(get("/api/review").body()).contains("\"answered\":[]", "\"left\":[]", "\"another\":false", "\"nextDay\":\"" + LocalDate.now().plusDays(7) + "\"",
+                "\"tracks\":[{\"id\":\"reseaux\"", "\"reviewed\":true}]");
+        assertThat(put("/api/review/tracks/reseaux", "{\"reviewed\":false}").body()).contains("\"nextDay\":null", "\"reviewed\":false}]");
+        assertThat(put("/api/review/tracks/reseaux", "{\"reviewed\":true}").body()).contains("\"reviewed\":true}]");
+    }
+
+    @Test
+    void an_answer_no_longer_known_counts_as_wrong_and_shows_the_solution() throws Exception {
+        post("/api/subjects/reseaux/exercises/s11-a2/attempts", "{\"kind\":\"choices\",\"picked\":[0]}");
+
+        assertThat(post("/api/subjects/reseaux/exercises/s11-a2/forgotten", "").body())
+                .contains("\"verdict\":\"wrong\"", "\"expected\":{\"kind\":\"choices\"", "\"pointsGained\":0.0", "\"stars\":0");
+    }
+
+    @Test
     void a_rubric_comes_with_the_solution_and_its_criteria_give_the_stars() throws Exception {
         String session = get("/api/subjects/reseaux/sessions/s11").body();
         assertThat(session).contains("\"kind\":\"free\",\"paper\":true,\"rubric\":true").doesNotContain("Un argument pour");

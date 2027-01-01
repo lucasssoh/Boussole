@@ -18,17 +18,17 @@ import { StarsComponent } from '../stars.component';
   selector: 'app-question-correction',
   imports: [IconComponent, TranslocoPipe, StarsComponent, forwardRef(() => BlockListComponent)],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'correction', role: 'status', '[class]': "'correction ' + (state().isFree ? 'neutral' : verdict() ?? 'neutral')" },
+  host: { class: 'correction', role: 'status', '[class]': "'correction ' + (state().isFree || state().forgotten() ? 'neutral' : verdict() ?? 'neutral')" },
   template: `
     <div class="correction-head">
       <span class="correction-verdict">
         <span class="correction-title">
-          @if (!state().isFree && verdict(); as result) {
+          @if (!state().isFree && !state().forgotten() && verdict(); as result) {
             <app-icon [name]="result === 'correct' ? 'check' : result === 'partly' ? 'minus' : 'close'" [size]="20" />
           }
-          {{ (state().isFree ? 'question.proposedCorrection' : verdict() ? 'verdict.' + verdict() : 'question.solutionTitle') | transloco }}
+          {{ (state().forgotten() ? 'question.theAnswer' : state().isFree ? 'question.proposedCorrection' : verdict() ? 'verdict.' + verdict() : 'question.solutionTitle') | transloco }}
         </span>
-        @if (state().starTone && state().stars() !== null && verdict()) {
+        @if (state().starTone && state().stars() !== null && verdict() && !state().forgotten()) {
           <app-stars [count]="state().stars()!" [tone]="state().starTone!" [play]="state().fresh()" [earned]="state().firstStars" />
         }
       </span>
@@ -37,7 +37,7 @@ import { StarsComponent } from '../stars.component';
         @if (state().hook) {
           <span class="score-pill">{{ 'question.hook' | transloco }}</span>
         } @else {
-          @if (result.possible > 1) {
+          @if (result.possible > 1 && !state().forgotten()) {
             <span class="score-pill">{{ (result.earned === 1 ? 'question.sentence' : 'question.sentences') | transloco: { earned: result.earned, possible: result.possible } }}</span>
           } @else if (result.earned > 0 && result.earned < result.possible) {
             <span class="score-pill">{{ 'question.share' | transloco: { earned: points(result.earned) } }}</span>

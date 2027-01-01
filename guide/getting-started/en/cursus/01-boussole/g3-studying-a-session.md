@@ -4,7 +4,7 @@ objectives:
   - Move through a session step by step, following the Trail.
   - Answer on the first try, with nudges, and read the explained answer.
   - Give the date of an exam and follow the Heading.
-terms: [step, trail, guided-mode, first-try, nudge, final-check, streak, tier, quick-review, replay, landmark, heading]
+terms: [step, trail, guided-mode, first-try, nudge, final-check, streak, tier, quick-review, replay, to-review, landmark, heading]
 written_by:
   - model: claude-opus-5-5
     tool: Claude Code
@@ -187,6 +187,14 @@ first answer missed stays missed: no going back. To practise again, play a finis
 :term[Replay]{id=replay}: every question starts fresh, for no points, and stars earned above those of the first time are dotted. With points you climb the
 :term[tiers]{id=tier}, from Curious to Grand Sage, and you collect achievements on your profile. Your :term[streak]{id=streak} grows each day
 you study.
+
+**"What I missed, I forget."** The questions you missed come back. On the home page,
+:term[To review]{id=to-review} asks you 8 of them again each day, from all your tracks:
+
+- a question comes back every 7 days, and leaves once you found it 3 times;
+- *I no longer know* shows the answer, and *See the explanation* opens the step of the lesson;
+- your answers give blue stars, and no points;
+- *Tracks to review* picks the tracks that take part.
 
 :::note
 :term[Quick reviews]{id=quick-review} and mock exams are timed. In a mock exam, the corrections come at the end, as in a
