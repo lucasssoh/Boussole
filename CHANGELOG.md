@@ -4,7 +4,7 @@ Versions follow `MAJOR.MINOR.PATCH`, and each release is a git tag (`v1.0.0`). M
 also get a code name, minor ones their date; patch releases have neither. Until `1.0.0`, a
 minor release may break things and says so.
 
-## Unreleased
+## 1.3.0 (January 2 2027)
 
 ### Added
 - **The questions you missed come back:** *To review*, on the home page, asks you again 8 questions a day that you did not get right, from all your tracks. A question returns every 7 days, and leaves once you found it 3 times. *I no longer know* shows the answer at once, and *See the explanation* opens the step of the lesson that explains it. The answers give blue stars and no points: the score of your sessions stays as it is. Questions of more than 5 minutes are left out, and *Tracks to review* lets you untick a track. Done for today, *More questions* gives you 8 more.
